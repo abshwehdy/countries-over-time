@@ -1,0 +1,82 @@
+import Link from 'next/link';
+
+export const SITE_NAME = 'Libya Over Time';
+export const SITE_DESCRIPTION =
+  'Explore the modern history of Libya through an interactive timeline documenting the events, people, and turning points that have shaped the country.';
+export const CONTACT_EMAIL = 'LOT@shwehdy.ly';
+
+export function SiteHeader({ active }: { active?: 'timeline' | 'events' }) {
+  const link = (href: string, label: string, on: boolean) => (
+    <Link
+      href={href}
+      aria-current={on ? 'page' : undefined}
+      className={`rounded-md px-2.5 py-2 text-sm sm:px-3 ${on ? 'bg-tint font-medium text-ink' : 'text-ink-soft hover:text-ink'}`}
+    >
+      {label}
+    </Link>
+  );
+  return (
+    <header className="sticky top-0 z-30 border-b border-line border-t-[3px] border-t-oxblood bg-white/95 backdrop-blur">
+      <div className="mx-auto flex min-h-[60px] max-w-[1180px] flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
+        <Link href="/" className="font-serif text-xl font-medium tracking-tight text-ink">{SITE_NAME}</Link>
+        <nav className="flex gap-1" aria-label="Main">
+          {link('/', 'Timeline', active === 'timeline')}
+          {link('/events', 'All events', active === 'events')}
+          {link('/#about', 'About', false)}
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer id="about" className="mt-24 scroll-mt-20 border-t border-line bg-tint">
+      <div className="mx-auto grid max-w-[1180px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
+        <div>
+          <h2 className="font-serif text-xl font-medium">About</h2>
+          <p className="mt-3 text-[14.5px] leading-relaxed text-ink-soft">
+            Libya Over Time is an independent digital historical archive dedicated to documenting and exploring Libya&rsquo;s modern history.
+            It brings together significant events, key historical figures, and documentary resources in one accessible platform, encouraging
+            learning, research, and a deeper understanding of Libya&rsquo;s past.
+          </p>
+        </div>
+        <div>
+          <h2 className="font-serif text-xl font-medium">Methodology</h2>
+          <p className="mt-3 text-[14.5px] leading-relaxed text-ink-soft">
+            Events are organised chronologically and documented using historical records, academic publications, official documents, and
+            credible media sources. The platform aims to maintain historical accuracy, distinguish documented facts from contested
+            interpretations, and provide references wherever possible.
+          </p>
+        </div>
+        <div>
+          <h2 className="font-serif text-xl font-medium">Corrections and Contact</h2>
+          <p className="mt-3 text-[14.5px] leading-relaxed text-ink-soft">
+            History is an ongoing conversation. If you identify an error, have additional historical evidence, or wish to suggest an event or
+            resource, we welcome your contribution. Contact us to submit corrections, recommendations, or feedback.
+          </p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className="mt-3 inline-block border-b border-oxblood/30 font-medium text-oxblood hover:border-oxblood">
+            {CONTACT_EMAIL}
+          </a>
+        </div>
+      </div>
+      <div className="border-t border-line">
+        <div className="mx-auto flex max-w-[1180px] flex-wrap justify-between gap-2 px-4 py-4 text-[13px] text-ink-mute sm:px-6">
+          <span>{SITE_NAME}</span>
+          <span>External links open in a new tab.</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+export function DemoNotice({ show }: { show: boolean }) {
+  if (!show) return null;
+  return (
+    <div className="border-b border-line bg-cream">
+      <p className="mx-auto max-w-[1180px] px-4 py-2 text-[12.5px] text-ink-soft sm:px-6">
+        Some entries are demonstration content awaiting editorial review.
+      </p>
+    </div>
+  );
+}

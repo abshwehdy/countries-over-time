@@ -1,0 +1,129 @@
+import type { Category, Period, TimelineEvent } from '@/lib/types';
+import { RESOURCE_TYPES } from '@/lib/types';
+import { formatEventDate, formatTimestamp, periodFor } from '@/lib/dates';
+import { hostname, safeUrl } from '@/lib/url';
+
+/** Full event content. Pure/presentational: used in the modal, on /events/[id] and in admin preview. */
+export default function EventDetail({ event: e, periods, categories, headingLevel = 'h2' }: {
+  event: TimelineEvent; periods: Period[]; categories: Category[]; headingLevel?: 'h1' | 'h2';
+}) {
+  const cat = categories.find((c) => c.id === e.category_id);
+  const period = periodFor(e, periods);
+  const H = headingLevel;
+  const img = safeUrl(e.image_url);
+  const grouped = RESOURCE_TYPES.map((t) => ({ ...t, items: e.resources.filter((r) => r.resource_type === t.value && safeUrl(r.url)) })).filter((g) => g.items.length);
+
+  return (
+    <article>
+      <div className="flex flex-wrap items-center gap-2">
+        {cat && (
+          <span className="chip border-transparent" style={{ background: (cat.color ?? '#4a4640') + '1a', color: cat.color ?? '#4a4640' }}>
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: cat.color ?? '#4a4640' }} />
+            {cat.name}
+          </span>
+        )}
+        {period && <span className="chip border-sand-300 text-ink-soft">{period.name}</span>}
+        <VerificationBadge e={e} />
+      </div>
+
+      <p className="mt-4 text-sm font-medium tabular-nums text-ink-mute">
+        {formatEventDate(e)}
+        {e.date_precision === 'approximate' && !e.date_label?.startsWith('c.') && <span className="ml-1 text-xs">(approximate)</span>}
+        {e.location && <> · {e.location}</>}
+      </p>
+      <H className="mt-1 font-serif text-[28px] font-medium leading-tight text-ink sm:text-[32px]">{e.title}</H>
+
+      {e.short_description && <p className="mt-4 text-[17px] leading-relaxed text-ink-soft">{e.short_description}</p>}
+
+      {img && (
+        <figure className="mt-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={img} alt={e.image_caption ?? e.title} className="w-full rounded-md border border-sand-300 object-cover" loading="lazy" referrerPolicy="no-referrer" />
+          {(e.image_caption || e.image_attribution) && (
+            <figcaption className="mt-2 text-xs text-ink-mute">
+              {e.image_caption}
+              {e.image_attribution && <span className="block">Source: {e.image_attribution}</span>}
+            </figcaption>
+          )}
+        </figure>
+      )}
+
+      {e.full_description && (
+        <div className="prose-archive mt-6 text-[15px] text-ink">
+          {e.full_description.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+        </div>
+      )}
+
+      {e.contested_notes && (
+        <section className="mt-6 rounded-md border-l-4 border-olive bg-olive-soft/60 px-4 py-3">
+          <h3 className="eyebrow !text-olive">Disputed points & differing interpretations</h3>
+          <div className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+            {e.contested_notes.split(/\n{2,}/).map((para, i) => <p key={i} className="mb-2 last:mb-0">{para}</p>)}
+          </div>
+        </section>
+      )}
+
+      {e.actors.length > 0 && (
+        <section className="mt-6">
+          <h3 className="eyebrow">Main actors</h3>
+          <ul className="mt-2 flex flex-wrap gap-1.5">
+            {e.actors.map((a) => <li key={a.id} className="rounded-md bg-sand-200 px-2.5 py-1 text-sm text-ink">{a.name}</li>)}
+          </ul>
+        </section>
+      )}
+
+      <section className="mt-6">
+        <h3 className="eyebrow">References & resources</h3>
+        {grouped.length === 0 ? (
+          <p className="mt-2 text-sm italic text-ink-mute">No references have been attached to this entry yet.</p>
+        ) : (
+          <div className="mt-2 space-y-4">
+            {grouped.map((g) => (
+              <div key={g.value}>
+                <div className="text-xs font-medium text-ink-mute">{g.label}</div>
+                <ul className="mt-1 divide-y divide-sand-200 rounded-md border border-sand-300 bg-white">
+                  {g.items.map((r, i) => (
+                    <li key={r.id ?? i}>
+                      <a href={safeUrl(r.url)!} target="_blank" rel="noopener noreferrer nofollow" className="group flex items-start justify-between gap-3 px-3 py-2.5 hover:bg-tint">
+                        <span>
+                          <span className="block text-sm font-medium text-ink group-hover:text-pine group-hover:underline">{r.title}</span>
+                          <span className="block text-xs text-ink-mute">
+                            {[r.publisher, r.publication_date, hostname(r.url)].filter(Boolean).join(' · ')}
+                          </span>
+                        </span>
+                        <span aria-hidden className="mt-0.5 text-ink-mute">↗</span>
+                        <span className="sr-only">(opens in a new tab)</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {e.tags.length > 0 && (
+        <p className="mt-6 text-xs text-ink-mute">Keywords: {e.tags.join(', ')}</p>
+      )}
+      <p className="mt-2 text-xs text-ink-mute">Last updated {formatTimestamp(e.updated_at)}</p>
+    </article>
+  );
+}
+
+export function VerificationBadge({ e }: { e: Pick<TimelineEvent, 'verification_status' | 'is_demo'> }) {
+  return (
+    <>
+      {e.verification_status === 'placeholder' && (
+        <span className="chip border-oxblood/30 bg-oxblood-soft text-oxblood" title="Fictional sample content – not a historical event">Placeholder – not historical</span>
+      )}
+      {e.verification_status === 'needs_review' && (
+        <span className="chip border-olive/30 bg-olive-soft text-olive" title="Awaiting editorial verification">Under editorial review</span>
+      )}
+      {e.verification_status === 'verified' && (
+        <span className="chip border-pine/25 bg-pine-soft text-pine" title="Content checked against the listed references">Referenced</span>
+      )}
+      {e.is_demo && <span className="chip border-sand-300 bg-sand-200 text-ink-soft" title="Seeded demonstration entry">Demo entry</span>}
+    </>
+  );
+}

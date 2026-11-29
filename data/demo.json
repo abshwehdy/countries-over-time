@@ -1,0 +1,973 @@
+{
+  "_note": "DEMONSTRATION DATA. Every event below is flagged is_demo=true. Events marked 'verified' describe widely documented history, but their references are general overviews (encyclopedias, UN documents) and should be reviewed and replaced with fuller academic/primary sources by the editorial team before launch. The single 'placeholder' entry is fictional sample content and must be deleted.",
+  "periods": [
+    {
+      "key": "contemporary",
+      "name": "Contemporary Libya",
+      "start_year": 2011,
+      "end_year": null,
+      "color": "#9b2c2c",
+      "display_order": 1,
+      "description": "From the 2011 uprising and the end of the Gaddafi government to the present: transitional institutions, rival governments and UN-facilitated political processes."
+    },
+    {
+      "key": "gaddafi",
+      "name": "The Gaddafi Era",
+      "start_year": 1969,
+      "end_year": 2011,
+      "color": "#1e5a44",
+      "display_order": 2,
+      "description": "From the September 1969 coup to 2011: the Libyan Arab Republic and, from 1977, the Jamahiriya system."
+    },
+    {
+      "key": "kingdom",
+      "name": "The Kingdom of Libya",
+      "start_year": 1951,
+      "end_year": 1969,
+      "color": "#7a7426",
+      "display_order": 3,
+      "description": "Independent constitutional monarchy under King Idris I, federal until 1963 and unitary thereafter."
+    },
+    {
+      "key": "allied",
+      "name": "Allied Administration",
+      "start_year": 1943,
+      "end_year": 1951,
+      "color": "#4f6378",
+      "display_order": 4,
+      "description": "British administration of Tripolitania and Cyrenaica and French administration of Fezzan, ending with UN-supervised independence."
+    },
+    {
+      "key": "italian",
+      "name": "The Italian Colonial Period",
+      "start_year": 1911,
+      "end_year": 1943,
+      "color": "#a4652a",
+      "display_order": 5,
+      "description": "Italian invasion, colonial rule and armed resistance, ending with Allied military victory in North Africa."
+    },
+    {
+      "key": "ottoman",
+      "name": "Ottoman Period and Earlier Modern History",
+      "start_year": 1551,
+      "end_year": 1911,
+      "color": "#6c4a6e",
+      "display_order": 6,
+      "description": "Ottoman rule from Tripoli, including the semi-autonomous Karamanli dynasty (1711–1835) and the restoration of direct Ottoman administration."
+    }
+  ],
+  "categories": [
+    {
+      "name": "Political",
+      "color": "#9b2c2c",
+      "description": "Changes of government, political movements and power."
+    },
+    {
+      "name": "Military",
+      "color": "#3e4349",
+      "description": "Wars, conflicts, ceasefires and security events."
+    },
+    {
+      "name": "Economic",
+      "color": "#b07d1a",
+      "description": "Resources, trade, finance and economic policy."
+    },
+    {
+      "name": "Social",
+      "color": "#2b7a70",
+      "description": "Society, population, humanitarian events."
+    },
+    {
+      "name": "Constitutional",
+      "color": "#1e5a44",
+      "description": "Constitutions, legal foundations of the state, elections."
+    },
+    {
+      "name": "Diplomatic",
+      "color": "#2f5d8a",
+      "description": "International relations, treaties, UN decisions, sanctions."
+    },
+    {
+      "name": "Cultural",
+      "color": "#7a4e85",
+      "description": "Culture, heritage, education and religion."
+    },
+    {
+      "name": "Institutional",
+      "color": "#7a7426",
+      "description": "Creation and transformation of state institutions."
+    }
+  ],
+  "events": [
+    {
+      "key": "placeholder-sample",
+      "title": "[PLACEHOLDER] Sample entry – replace or delete",
+      "event_date": "2025-01-01",
+      "date_precision": "year",
+      "short_description": "This is fictional placeholder content created to show how an unverified entry is labelled on the timeline. It does not describe a real event.",
+      "full_description": "Placeholder entries are displayed with a distinct 'Placeholder' badge and dashed marker so they cannot be mistaken for documented history. Delete this entry from the admin dashboard once real content has been added.",
+      "period": "contemporary",
+      "category": "Institutional",
+      "location": null,
+      "actors": [],
+      "tags": [
+        "demo",
+        "placeholder"
+      ],
+      "verification_status": "placeholder",
+      "is_featured": false,
+      "editorial_notes": "Fictional. Delete before launch.",
+      "resources": []
+    },
+    {
+      "key": "storm-daniel-2023",
+      "title": "Storm Daniel and the collapse of the Derna dams",
+      "event_date": "2023-09-10",
+      "date_precision": "exact",
+      "date_label": "Night of 10–11 September 2023",
+      "short_description": "Mediterranean storm Daniel brought extreme rainfall to north-eastern Libya; two dams above Derna failed, causing catastrophic flooding in the city.",
+      "full_description": "The flooding destroyed large parts of central Derna and caused thousands of deaths, with many people missing. The disaster prompted international humanitarian assistance and renewed public attention to infrastructure maintenance and governance in a country divided between rival administrations.",
+      "contested_notes": "Casualty figures differed substantially between Libyan authorities, UN agencies and humanitarian organisations, and changed over time. Responsibility for dam maintenance became the subject of judicial proceedings.",
+      "period": "contemporary",
+      "category": "Social",
+      "location": "Derna",
+      "actors": [
+        "Libyan Red Crescent",
+        "United Nations"
+      ],
+      "tags": [
+        "flood",
+        "humanitarian",
+        "Derna"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "editorial_notes": "Add OCHA / WMO situation reports and a peer-reviewed hydrology source. Keep casualty figures attributed to named sources with dates.",
+      "resources": [
+        {
+          "title": "Storm Daniel",
+          "url": "https://en.wikipedia.org/wiki/Storm_Daniel",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        },
+        {
+          "title": "UN Support Mission in Libya (UNSMIL)",
+          "url": "https://unsmil.unmissions.org",
+          "resource_type": "un",
+          "publisher": "United Nations"
+        }
+      ]
+    },
+    {
+      "key": "elections-postponed-2021",
+      "title": "Planned national elections not held",
+      "event_date": "2021-12-24",
+      "date_precision": "exact",
+      "short_description": "Presidential and parliamentary elections scheduled for 24 December 2021 under the UN-facilitated roadmap did not take place.",
+      "full_description": "Days before the scheduled vote, Libya's High National Elections Commission indicated that the election could not proceed on the planned date amid disputes over the legal framework and candidate eligibility. The postponement left the question of a unified, elected government unresolved.",
+      "period": "contemporary",
+      "category": "Constitutional",
+      "location": null,
+      "actors": [
+        "High National Elections Commission",
+        "House of Representatives"
+      ],
+      "tags": [
+        "elections"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "editorial_notes": "Add HNEC statement and UN Secretary-General reporting.",
+      "resources": [
+        {
+          "title": "UN Support Mission in Libya (UNSMIL)",
+          "url": "https://unsmil.unmissions.org",
+          "resource_type": "un",
+          "publisher": "United Nations"
+        }
+      ]
+    },
+    {
+      "key": "gnu-2021",
+      "title": "Government of National Unity endorsed",
+      "event_date": "2021-03-10",
+      "date_precision": "exact",
+      "short_description": "The House of Representatives approved a Government of National Unity headed by Prime Minister Abdul Hamid Dbeibah.",
+      "full_description": "The interim executive had been selected in February 2021 by the UN-facilitated Libyan Political Dialogue Forum, with a mandate to unify institutions and prepare national elections.",
+      "period": "contemporary",
+      "category": "Political",
+      "location": "Sirte",
+      "actors": [
+        "Abdul Hamid Dbeibah",
+        "House of Representatives",
+        "Libyan Political Dialogue Forum"
+      ],
+      "tags": [
+        "transition",
+        "government"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Government of National Unity (Libya)",
+          "url": "https://en.wikipedia.org/wiki/Government_of_National_Unity_(Libya)",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "ceasefire-2020",
+      "title": "Permanent ceasefire agreement signed in Geneva",
+      "event_date": "2020-10-23",
+      "date_precision": "exact",
+      "short_description": "Military delegations of the main rival sides, meeting as the 5+5 Joint Military Commission, signed a nationwide permanent ceasefire under UN auspices.",
+      "full_description": "The agreement followed the end of fighting around Tripoli earlier in 2020 and provided for the departure of foreign fighters and the reopening of transport routes. Its implementation remained incomplete.",
+      "period": "contemporary",
+      "category": "Military",
+      "location": "Geneva",
+      "actors": [
+        "5+5 Joint Military Commission",
+        "United Nations"
+      ],
+      "tags": [
+        "ceasefire"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "UN Support Mission in Libya (UNSMIL)",
+          "url": "https://unsmil.unmissions.org",
+          "resource_type": "un",
+          "publisher": "United Nations"
+        }
+      ]
+    },
+    {
+      "key": "tripoli-offensive-2019",
+      "title": "Offensive on Tripoli begins",
+      "event_date": "2019-04-04",
+      "date_precision": "exact",
+      "short_description": "Forces under Khalifa Haftar's Libyan National Army launched a military campaign towards Tripoli, seat of the UN-recognised Government of National Accord.",
+      "full_description": "The fighting lasted until mid-2020, involved significant foreign military support to both sides, and displaced large numbers of civilians.",
+      "contested_notes": "The parties described the campaign in sharply different terms (as counter-terrorism or as an attack on the recognised government). The scale and nature of foreign involvement was documented by the UN Panel of Experts but disputed by the states concerned.",
+      "period": "contemporary",
+      "category": "Military",
+      "location": "Tripoli",
+      "actors": [
+        "Khalifa Haftar",
+        "Libyan National Army",
+        "Government of National Accord",
+        "Fayez al-Sarraj"
+      ],
+      "tags": [
+        "civil war"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Second Libyan Civil War",
+          "url": "https://en.wikipedia.org/wiki/Second_Libyan_Civil_War",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "lpa-2015",
+      "title": "Libyan Political Agreement signed at Skhirat",
+      "event_date": "2015-12-17",
+      "date_precision": "exact",
+      "short_description": "UN-facilitated agreement signed in Skhirat, Morocco, providing for a Presidency Council and a Government of National Accord.",
+      "full_description": "The agreement sought to end the institutional split that followed 2014. It was endorsed by the UN Security Council, but its implementation was contested, and the House of Representatives never formally approved the resulting government.",
+      "period": "contemporary",
+      "category": "Diplomatic",
+      "location": "Skhirat, Morocco",
+      "actors": [
+        "United Nations",
+        "Presidency Council",
+        "House of Representatives",
+        "General National Congress"
+      ],
+      "tags": [
+        "agreement",
+        "UN"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Libyan Political Agreement",
+          "url": "https://en.wikipedia.org/wiki/Libyan_Political_Agreement",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        },
+        {
+          "title": "Security Council resolution 2259 (2015)",
+          "url": "https://undocs.org/S/RES/2259(2015)",
+          "resource_type": "un",
+          "publisher": "United Nations Security Council",
+          "publication_date": "2015-12-23"
+        }
+      ]
+    },
+    {
+      "key": "hor-2014",
+      "title": "House of Representatives elected",
+      "event_date": "2014-06-25",
+      "date_precision": "exact",
+      "short_description": "Elections were held for a House of Representatives to replace the General National Congress.",
+      "full_description": "The new chamber convened in Tobruk. Disputes over the handover, a court ruling and fighting in Tripoli in the second half of 2014 resulted in rival legislatures and governments in the east and west of the country.",
+      "contested_notes": "The legitimacy of the House of Representatives after a November 2014 Supreme Court ruling was disputed between the rival camps.",
+      "period": "contemporary",
+      "category": "Constitutional",
+      "location": "Tobruk",
+      "actors": [
+        "House of Representatives",
+        "General National Congress"
+      ],
+      "tags": [
+        "elections",
+        "parliament"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "House of Representatives (Libya)",
+          "url": "https://en.wikipedia.org/wiki/House_of_Representatives_(Libya)",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "gnc-2012",
+      "title": "General National Congress elected",
+      "event_date": "2012-07-07",
+      "date_precision": "exact",
+      "short_description": "Libya's first national elections in decades chose a 200-member General National Congress.",
+      "full_description": "The Congress took over legislative authority from the National Transitional Council in August 2012, with a mandate to oversee the transition and the drafting of a constitution.",
+      "period": "contemporary",
+      "category": "Constitutional",
+      "location": null,
+      "actors": [
+        "General National Congress",
+        "National Transitional Council"
+      ],
+      "tags": [
+        "elections"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Libya – history (encyclopedia overview)",
+          "url": "https://www.britannica.com/place/Libya",
+          "resource_type": "other",
+          "publisher": "Encyclopaedia Britannica"
+        }
+      ]
+    },
+    {
+      "key": "liberation-2011",
+      "title": "National Transitional Council declares liberation",
+      "event_date": "2011-10-23",
+      "date_precision": "exact",
+      "short_description": "In Benghazi, the National Transitional Council formally declared the liberation of Libya, three days after the death of Muammar Gaddafi.",
+      "period": "contemporary",
+      "category": "Political",
+      "location": "Benghazi",
+      "actors": [
+        "National Transitional Council",
+        "Mustafa Abdul Jalil"
+      ],
+      "tags": [
+        "2011",
+        "transition"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Libya – history (encyclopedia overview)",
+          "url": "https://www.britannica.com/place/Libya",
+          "resource_type": "other",
+          "publisher": "Encyclopaedia Britannica"
+        }
+      ]
+    },
+    {
+      "key": "gaddafi-death-2011",
+      "title": "Death of Muammar Gaddafi",
+      "event_date": "2011-10-20",
+      "date_precision": "exact",
+      "short_description": "Muammar Gaddafi was captured and killed near Sirte by opposition fighters after the fall of the city.",
+      "contested_notes": "The exact circumstances of his death were the subject of investigation and calls for accountability by human rights organisations.",
+      "period": "contemporary",
+      "category": "Political",
+      "location": "Sirte",
+      "actors": [
+        "Muammar Gaddafi"
+      ],
+      "tags": [
+        "2011"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Death of Muammar Gaddafi",
+          "url": "https://en.wikipedia.org/wiki/Death_of_Muammar_Gaddafi",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "unsc-1973",
+      "title": "UN Security Council adopts Resolution 1973",
+      "event_date": "2011-03-17",
+      "date_precision": "exact",
+      "short_description": "The Security Council authorised member states to take 'all necessary measures' to protect civilians and established a no-fly zone over Libya.",
+      "full_description": "Adopted with ten votes in favour and five abstentions, the resolution provided the legal basis for the military intervention that began on 19 March 2011, later led by NATO. It followed Resolution 1970 (26 February 2011), which imposed an arms embargo and referred the situation to the International Criminal Court.",
+      "contested_notes": "Whether the subsequent military operations remained within the resolution's civilian-protection mandate has been widely debated by governments and scholars.",
+      "period": "contemporary",
+      "category": "Diplomatic",
+      "location": "New York",
+      "actors": [
+        "United Nations Security Council",
+        "NATO"
+      ],
+      "tags": [
+        "UN",
+        "intervention",
+        "2011"
+      ],
+      "verification_status": "verified",
+      "is_featured": true,
+      "resources": [
+        {
+          "title": "Security Council resolution 1973 (2011)",
+          "url": "https://undocs.org/S/RES/1973(2011)",
+          "resource_type": "un",
+          "publisher": "United Nations Security Council",
+          "publication_date": "2011-03-17"
+        },
+        {
+          "title": "Security Council resolution 1970 (2011)",
+          "url": "https://undocs.org/S/RES/1970(2011)",
+          "resource_type": "un",
+          "publisher": "United Nations Security Council",
+          "publication_date": "2011-02-26"
+        }
+      ]
+    },
+    {
+      "key": "uprising-2011",
+      "title": "Uprising against the Gaddafi government begins",
+      "event_date": "2011-02-17",
+      "date_precision": "exact",
+      "short_description": "Protests that began in Benghazi in mid-February 2011, with a 'Day of Rage' called for 17 February, spread across the country and developed into armed conflict.",
+      "full_description": "Opposition forces took control of much of eastern Libya and established the National Transitional Council in Benghazi. The conflict continued until October 2011.",
+      "period": "contemporary",
+      "category": "Political",
+      "location": "Benghazi",
+      "actors": [
+        "National Transitional Council",
+        "Muammar Gaddafi"
+      ],
+      "tags": [
+        "2011",
+        "revolution",
+        "Arab Spring"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Libyan civil war (2011)",
+          "url": "https://en.wikipedia.org/wiki/Libyan_civil_war_(2011)",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "wmd-2003",
+      "title": "Libya announces end of weapons of mass destruction programmes",
+      "event_date": "2003-12-19",
+      "date_precision": "exact",
+      "short_description": "Following secret negotiations with the United Kingdom and the United States, Libya announced it would dismantle its WMD programmes and accept international inspections.",
+      "full_description": "The announcement was followed by the gradual lifting of US sanctions and the restoration of diplomatic relations with Western states during the mid-2000s.",
+      "period": "gaddafi",
+      "category": "Diplomatic",
+      "location": "Tripoli",
+      "actors": [
+        "Muammar Gaddafi",
+        "United Kingdom",
+        "United States",
+        "IAEA"
+      ],
+      "tags": [
+        "sanctions",
+        "non-proliferation"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Libya and weapons of mass destruction",
+          "url": "https://en.wikipedia.org/wiki/Libya_and_weapons_of_mass_destruction",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "unsc-748",
+      "title": "UN sanctions imposed over the Lockerbie and UTA bombings",
+      "event_date": "1992-03-31",
+      "date_precision": "exact",
+      "short_description": "Security Council Resolution 748 imposed an air embargo, an arms embargo and diplomatic restrictions after Libya did not surrender suspects for trial.",
+      "full_description": "Sanctions were tightened in 1993 (Resolution 883) and suspended in 1999 after the two suspects were handed over for trial before a Scottish court sitting in the Netherlands.",
+      "period": "gaddafi",
+      "category": "Diplomatic",
+      "location": "New York",
+      "actors": [
+        "United Nations Security Council"
+      ],
+      "tags": [
+        "sanctions",
+        "Lockerbie"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Security Council resolution 748 (1992)",
+          "url": "https://undocs.org/S/RES/748(1992)",
+          "resource_type": "un",
+          "publisher": "United Nations Security Council",
+          "publication_date": "1992-03-31"
+        }
+      ]
+    },
+    {
+      "key": "lockerbie-1988",
+      "title": "Bombing of Pan Am Flight 103 over Lockerbie",
+      "event_date": "1988-12-21",
+      "date_precision": "exact",
+      "short_description": "A bomb destroyed Pan Am Flight 103 over Lockerbie, Scotland, killing 270 people on board and on the ground.",
+      "full_description": "In 2001 a Libyan intelligence officer, Abdelbaset al-Megrahi, was convicted of murder by Scottish judges sitting at Camp Zeist in the Netherlands; his co-accused was acquitted. In 2003 Libya formally accepted responsibility for the actions of its officials in a letter to the UN Security Council and agreed compensation.",
+      "contested_notes": "The conviction remains contested by some victims' relatives and commentators; the case was referred back to appeal more than once. Libya's 2003 acceptance of responsibility was framed in terms of its officials' actions.",
+      "period": "gaddafi",
+      "category": "Diplomatic",
+      "location": "Lockerbie, Scotland",
+      "actors": [
+        "Abdelbaset al-Megrahi"
+      ],
+      "tags": [
+        "Lockerbie",
+        "sanctions"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "editorial_notes": "Sensitive and partly disputed. Keep wording strictly factual; add court judgments and SCCRC material as primary sources.",
+      "resources": [
+        {
+          "title": "Pan Am Flight 103",
+          "url": "https://en.wikipedia.org/wiki/Pan_Am_Flight_103",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "jamahiriya-1977",
+      "title": "Declaration of the Jamahiriya",
+      "event_date": "1977-03-02",
+      "date_precision": "exact",
+      "short_description": "At Sabha, the General People's Congress proclaimed the 'Declaration of the Establishment of the Authority of the People', renaming the state the Socialist People's Libyan Arab Jamahiriya.",
+      "full_description": "The system of people's congresses and committees drew on the ideas set out in Gaddafi's Green Book. Formal and actual authority diverged: real power remained concentrated around Gaddafi and the revolutionary leadership.",
+      "period": "gaddafi",
+      "category": "Constitutional",
+      "location": "Sabha",
+      "actors": [
+        "Muammar Gaddafi",
+        "General People's Congress"
+      ],
+      "tags": [
+        "Jamahiriya",
+        "Green Book"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Great Socialist People's Libyan Arab Jamahiriya",
+          "url": "https://en.wikipedia.org/wiki/Great_Socialist_People%27s_Libyan_Arab_Jamahiriya",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "coup-1969",
+      "title": "Monarchy overthrown in military coup",
+      "event_date": "1969-09-01",
+      "date_precision": "exact",
+      "short_description": "A group of army officers led by Captain Muammar Gaddafi seized power while King Idris was abroad, abolishing the monarchy and proclaiming the Libyan Arab Republic.",
+      "full_description": "Power passed to a Revolutionary Command Council. The new government closed British and US military bases in 1970 and moved towards greater state control of the oil sector.",
+      "period": "gaddafi",
+      "category": "Political",
+      "location": "Benghazi",
+      "actors": [
+        "Muammar Gaddafi",
+        "Revolutionary Command Council",
+        "Free Officers Movement",
+        "King Idris I"
+      ],
+      "tags": [
+        "coup",
+        "revolution"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "1969 Libyan coup d'état",
+          "url": "https://en.wikipedia.org/wiki/1969_Libyan_coup_d%27%C3%A9tat",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "unitary-1963",
+      "title": "Federal system abolished",
+      "event_date": "1963-04-01",
+      "date_precision": "month",
+      "short_description": "A constitutional amendment replaced the federal structure of three provinces with a unitary state, renamed the Kingdom of Libya.",
+      "period": "kingdom",
+      "category": "Constitutional",
+      "location": null,
+      "actors": [
+        "King Idris I"
+      ],
+      "tags": [
+        "constitution",
+        "federalism"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "editorial_notes": "Confirm exact day of the amendment from the official gazette.",
+      "resources": [
+        {
+          "title": "Kingdom of Libya",
+          "url": "https://en.wikipedia.org/wiki/Kingdom_of_Libya",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "oil-1959",
+      "title": "Commercial oil discovered at Zelten",
+      "event_date": "1959-01-01",
+      "date_precision": "year",
+      "short_description": "The discovery of a major oil field at Zelten (Nasser field) in Cyrenaica transformed Libya's economic prospects; exports began in 1961.",
+      "period": "kingdom",
+      "category": "Economic",
+      "location": "Zelten, Cyrenaica",
+      "actors": [
+        "Esso (Standard Oil of New Jersey)"
+      ],
+      "tags": [
+        "oil",
+        "economy"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Libya – economy (encyclopedia overview)",
+          "url": "https://www.britannica.com/place/Libya",
+          "resource_type": "other",
+          "publisher": "Encyclopaedia Britannica"
+        }
+      ]
+    },
+    {
+      "key": "independence-1951",
+      "title": "Independence of the United Kingdom of Libya",
+      "event_date": "1951-12-24",
+      "date_precision": "exact",
+      "short_description": "King Idris I proclaimed the independence of the United Kingdom of Libya, a federation of Tripolitania, Cyrenaica and Fezzan.",
+      "full_description": "Libya was the first country to achieve independence through a decision of the United Nations General Assembly. The constitution, adopted in October 1951 by a National Assembly, established a hereditary constitutional monarchy.",
+      "period": "kingdom",
+      "category": "Constitutional",
+      "location": "Benghazi",
+      "actors": [
+        "King Idris I",
+        "National Assembly of Libya",
+        "United Nations"
+      ],
+      "tags": [
+        "independence",
+        "monarchy"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Kingdom of Libya",
+          "url": "https://en.wikipedia.org/wiki/Kingdom_of_Libya",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        },
+        {
+          "title": "Libya – history (encyclopedia overview)",
+          "url": "https://www.britannica.com/place/Libya",
+          "resource_type": "other",
+          "publisher": "Encyclopaedia Britannica"
+        }
+      ]
+    },
+    {
+      "key": "unga-289",
+      "title": "UN General Assembly decides on Libyan independence",
+      "event_date": "1949-11-21",
+      "date_precision": "exact",
+      "short_description": "General Assembly Resolution 289 (IV) recommended that Libya become an independent and sovereign state no later than 1 January 1952.",
+      "full_description": "The resolution appointed a UN Commissioner, Adrian Pelt, to assist in drafting a constitution and establishing an independent government.",
+      "period": "allied",
+      "category": "Diplomatic",
+      "location": "New York",
+      "actors": [
+        "United Nations General Assembly",
+        "Adrian Pelt"
+      ],
+      "tags": [
+        "UN",
+        "independence"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "General Assembly resolution 289 (IV)",
+          "url": "https://undocs.org/A/RES/289(IV)",
+          "resource_type": "un",
+          "publisher": "United Nations General Assembly",
+          "publication_date": "1949-11-21"
+        }
+      ]
+    },
+    {
+      "key": "tripoli-1943",
+      "title": "British forces enter Tripoli",
+      "event_date": "1943-01-23",
+      "date_precision": "exact",
+      "short_description": "The British Eighth Army entered Tripoli during the North African campaign, ending Italian control of Tripolitania.",
+      "full_description": "After the Axis defeat in North Africa, Tripolitania and Cyrenaica were placed under British military administration and Fezzan under French administration.",
+      "period": "allied",
+      "category": "Military",
+      "location": "Tripoli",
+      "actors": [
+        "British Eighth Army",
+        "Bernard Montgomery"
+      ],
+      "tags": [
+        "Second World War"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Libya – history (encyclopedia overview)",
+          "url": "https://www.britannica.com/place/Libya",
+          "resource_type": "other",
+          "publisher": "Encyclopaedia Britannica"
+        }
+      ]
+    },
+    {
+      "key": "mukhtar-1931",
+      "title": "Execution of Omar al-Mukhtar",
+      "event_date": "1931-09-16",
+      "date_precision": "exact",
+      "short_description": "Omar al-Mukhtar, leader of the armed resistance to Italian rule in Cyrenaica, was captured and publicly hanged by Italian authorities at Suluq.",
+      "full_description": "His death followed years of Italian counter-insurgency in Cyrenaica, including the forced removal of much of the population into concentration camps. He became a central figure in Libyan national memory.",
+      "period": "italian",
+      "category": "Military",
+      "location": "Suluq, Cyrenaica",
+      "actors": [
+        "Omar al-Mukhtar",
+        "Rodolfo Graziani",
+        "Senussi Order"
+      ],
+      "tags": [
+        "resistance",
+        "colonialism"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Omar al-Mukhtar",
+          "url": "https://en.wikipedia.org/wiki/Omar_Mukhtar",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "ouchy-1912",
+      "title": "Treaty of Ouchy ends the Italo-Turkish War",
+      "event_date": "1912-10-18",
+      "date_precision": "exact",
+      "short_description": "The Ottoman Empire and Italy signed a peace treaty at Ouchy, near Lausanne, under which the Ottomans withdrew from Tripolitania and Cyrenaica.",
+      "full_description": "Italian control remained largely confined to the coast for years; local resistance continued, notably in Cyrenaica.",
+      "period": "italian",
+      "category": "Diplomatic",
+      "location": "Ouchy, Switzerland",
+      "actors": [
+        "Kingdom of Italy",
+        "Ottoman Empire"
+      ],
+      "tags": [
+        "treaty",
+        "colonialism"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Treaty of Ouchy",
+          "url": "https://en.wikipedia.org/wiki/Treaty_of_Ouchy",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "italy-1911",
+      "title": "Italy declares war on the Ottoman Empire",
+      "event_date": "1911-09-29",
+      "date_precision": "exact",
+      "short_description": "Italy declared war to seize the Ottoman provinces of Tripolitania and Cyrenaica; Italian forces landed at Tripoli in early October.",
+      "period": "italian",
+      "category": "Military",
+      "location": "Tripoli",
+      "actors": [
+        "Kingdom of Italy",
+        "Ottoman Empire"
+      ],
+      "tags": [
+        "Italo-Turkish War",
+        "colonialism"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Italo-Turkish War",
+          "url": "https://en.wikipedia.org/wiki/Italo-Turkish_War",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "ottoman-1835",
+      "title": "Direct Ottoman rule restored",
+      "event_date": "1835-01-01",
+      "date_precision": "year",
+      "short_description": "The Ottoman government ended the Karamanli dynasty and reasserted direct control over Tripoli.",
+      "period": "ottoman",
+      "category": "Political",
+      "location": "Tripoli",
+      "actors": [
+        "Ottoman Empire",
+        "Karamanli dynasty"
+      ],
+      "tags": [
+        "Ottoman"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Karamanli dynasty",
+          "url": "https://en.wikipedia.org/wiki/Karamanli_dynasty",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "karamanli-1711",
+      "title": "Ahmed Karamanli takes power in Tripoli",
+      "event_date": "1711-01-01",
+      "date_precision": "year",
+      "short_description": "Ahmed Karamanli seized power and founded a hereditary dynasty that ruled Tripoli with wide autonomy under nominal Ottoman suzerainty.",
+      "period": "ottoman",
+      "category": "Political",
+      "location": "Tripoli",
+      "actors": [
+        "Ahmed Karamanli",
+        "Karamanli dynasty"
+      ],
+      "tags": [
+        "Ottoman",
+        "dynasty"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "resources": [
+        {
+          "title": "Karamanli dynasty",
+          "url": "https://en.wikipedia.org/wiki/Karamanli_dynasty",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    },
+    {
+      "key": "tripoli-1551",
+      "title": "Ottoman capture of Tripoli",
+      "event_date": "1551-08-15",
+      "date_precision": "approximate",
+      "date_label": "August 1551",
+      "short_description": "Ottoman forces under Sinan Pasha and Turgut Reis took Tripoli from the Knights of St John, beginning more than three centuries of Ottoman rule.",
+      "period": "ottoman",
+      "category": "Military",
+      "location": "Tripoli",
+      "actors": [
+        "Ottoman Empire",
+        "Turgut Reis",
+        "Sinan Pasha",
+        "Knights of St John"
+      ],
+      "tags": [
+        "Ottoman",
+        "siege"
+      ],
+      "verification_status": "verified",
+      "is_featured": false,
+      "editorial_notes": "Sources differ slightly on the exact day of surrender (mid-August 1551); stored as approximate.",
+      "resources": [
+        {
+          "title": "Siege of Tripoli (1551)",
+          "url": "https://en.wikipedia.org/wiki/Siege_of_Tripoli_(1551)",
+          "resource_type": "other",
+          "publisher": "Wikipedia (overview – replace with primary sources)"
+        }
+      ]
+    }
+  ]
+}

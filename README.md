@@ -1,0 +1,153 @@
+# Libya Over Time
+
+Explore the modern history of Libya through an interactive timeline documenting the events, people, and turning points that have shaped the country. Includes a password-protected editorial dashboard.
+
+Contact: LOT@shwehdy.ly
+
+- **Public site** (`/`): a horizontal timeline that starts at the current year and moves back to 1551. The time axis runs through the middle, with events alternating above and below it. Below the timeline are the period list, then the search panel (keyword search, "More filters", category buttons, and a Reset filters bar), then a featured event.
+- **All events** (`/events`): every published event, grouped by period, with a filter box and newest/oldest toggle.
+- **Timeline details:** It has drag, scroll, arrow, keyboard and touch navigation, zoom, period bands and a minimap. There are event detail panels with actors, disputed points and clickable references. Each event also has its own SEO page at `/events/[id]`, and the site has a sitemap and JSON-LD.
+- **Admin** (`/admin`): Supabase Auth sign-in with role-based access (`admin` / `editor`). It includes a dashboard with stats and a searchable, sortable events table (view / edit / duplicate / publish / unpublish / delete). The full event form covers multiple actors and resources, image upload or URL, live preview, draft/publish, verification status, and internal editorial and source notes. Periods, categories and actors each have their own management page.
+
+Stack: Next.js 15 (App Router) · React 19 · Tailwind CSS · Supabase (PostgreSQL, Auth, Storage) · custom timeline component (no timeline library).
+
+---
+
+## 1. Run locally in demo mode (no database)
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Without Supabase environment variables, the public site serves the bundled demonstration data (`data/demo.json`). The admin area shows set-up instructions.
+
+## 2. Set up Supabase
+
+1. Create a project at <https://supabase.com>.
+2. In **SQL Editor**, run the whole of `supabase/migrations/0001_schema.sql`. This creates the tables, constraints, row-level security policies, the `save_event` / `duplicate_event` functions and the `event-images` storage bucket.
+3. Optionally, run `supabase/seed.sql` to load the demonstration events, periods and categories. Running it more than once is safe.
+4. In **Project Settings → API**, copy the Project URL and the `anon` public key.
+5. Create `.env.local` (see `.env.example`):
+
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+   NEXT_PUBLIC_SITE_URL=http://localhost:3000
+   ```
+
+   The service-role key is **not** used anywhere. All writes go through the signed-in user's session and are checked by row-level security.
+
+## 3. Create the first administrator
+
+1. In **Authentication → Users**, click **Add user**, enter an email and a strong password, and tick "Auto confirm".
+2. In **SQL Editor**, grant the role:
+
+   ```sql
+   insert into public.staff (user_id, role)
+   select id, 'admin' from auth.users where email = 'you@example.org';
+   ```
+
+3. Sign in at `/admin/login`.
+
+To add more people, create their user in the same way and insert a `staff` row with role `admin` or `editor`. To revoke access, delete their `staff` row. A Supabase user without a `staff` row cannot sign in to the dashboard and has no write access.
+
+Recommended: in **Authentication → Providers → Email**, turn **off** "Allow new users to sign up", so accounts can only be created by you.
+
+| Permission                                    | Visitor | Editor | Admin |
+|-----------------------------------------------|:------:|:-----:|:----:|
+| Read published events                          | ✓ | ✓ | ✓ |
+| Read drafts, editorial & source notes          |   | ✓ | ✓ |
+| Create / edit / publish / duplicate events     |   | ✓ | ✓ |
+| Manage actors, upload images                   |   | ✓ | ✓ |
+| Delete events, remove demo data                |   |   | ✓ |
+| Manage periods & categories                    |   |   | ✓ |
+
+## 4. Deploy
+
+### Cloudflare Workers (configured)
+
+The project includes the OpenNext adapter for Cloudflare (`wrangler.jsonc` and `open-next.config.ts`).
+
+1. Push the project to a GitHub repository. `.env.local` is excluded by `.gitignore` and must never be committed.
+2. In the Cloudflare dashboard, go to **Workers & Pages → Create → Import a repository** and choose the repository.
+3. Use these settings:
+   - Project name: `libya-over-time` (must match `name` in `wrangler.jsonc`)
+   - Build command: `npx opennextjs-cloudflare build`
+   - Deploy command: `npx opennextjs-cloudflare deploy`
+   - **Build variables**: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`
+4. After the first deploy, also add the same three values under the Worker's **Settings → Variables and secrets**, then redeploy.
+5. In Supabase **Authentication → URL Configuration**, set the Site URL to the live address.
+
+Every push to the main branch deploys automatically. To test the Cloudflare build on your own computer, run `npm run preview`.
+
+Public pages are rendered on each request (`dynamic = 'force-dynamic'`), so published changes appear immediately without configuring a Cloudflare cache.
+
+### Vercel (alternative)
+
+Import the repository in Vercel, add the same three environment variables and deploy. No other changes are needed.
+
+## 5. Editorial workflow
+
+- **Verification status** (shown publicly as a badge):
+  - *Verified*: checked against the listed references. Displayed as "Referenced".
+  - *Needs review*: displayed as "Under editorial review".
+  - *Placeholder*: fictional sample content. It has a dashed marker and a "Placeholder – not historical" badge.
+- **Disputed points & differing interpretations**: a public field, shown in a separate box. Use it to separate established fact from contested interpretation, and cite sources for each perspective.
+- **Editorial notes / Source information**: internal only. They are stored in a separate table that visitors cannot read.
+- **Date precision**: exact / month / year / approximate, plus an optional custom label (e.g. "Night of 10–11 September 2023"). Approximate dates are never shown as exact.
+- **Demo flag**: seeded entries are marked as demo and listed in a banner on the public site. Clear the flag on entries you have reviewed and want to keep, or use **Remove all demo events** on the dashboard.
+
+### About the demonstration data
+
+All 29 seeded entries are flagged as demo. 28 describe widely documented events, and one is a clearly labelled fictional placeholder. The references attached to them are general overviews (UN documents via undocs.org, Encyclopaedia Britannica, Wikipedia). **Before launch, an editor should review each entry and replace or supplement these with academic and primary sources.** Several entries include editorial notes on what to verify or add.
+
+To change the seed itself, edit `data/demo.json` and run `npm run seed:generate`. This regenerates `supabase/seed.sql`, and the same file powers demo mode.
+
+## 6. Data model
+
+`events` · `actors` · `event_actors` (many-to-many) · `resources` (many per event) · `historical_periods` · `categories` · `event_editorial_notes` (staff only) · `staff` (roles).
+
+Constraints enforce the following: required fields, allowed enum values, http(s)-only URLs, valid colours, period year order, unique actor names (case-insensitive) and cascading deletes. `save_event(payload jsonb)` writes an event with its actors, resources and notes in one transaction, so a failed save changes nothing.
+
+## 7. Security notes
+
+- Row-level security on every table, and the anonymous role only has `SELECT` grants.
+- `/admin/*` is protected by middleware (session check) **and** each page/action re-checks the user's `staff` role on the server.
+- Input is validated with Zod on the server, plus database constraints.
+- External links are restricted to http(s), rendered with `target="_blank" rel="noopener noreferrer nofollow"`, and never as `javascript:`/`data:` URLs.
+- Uploads are restricted to JPEG/PNG/WebP/AVIF under 5 MB, and only staff can upload.
+- Security headers (`X-Frame-Options`, `nosniff`, referrer policy) are set, and the admin area is `noindex`.
+
+## 8. Backups
+
+- Supabase takes daily backups on paid plans. Enable **Point-in-Time Recovery** for the production project if possible.
+- For an independent copy, schedule a dump (connection string in **Project Settings → Database**):
+
+  ```bash
+  pg_dump "$SUPABASE_DB_URL" --schema=public --data-only -Fc -f libya-timeline-$(date +%F).dump
+  ```
+
+  Also back up the `event-images` storage bucket.
+
+## Changing site text
+
+The site name, description and contact email are set at the top of `components/public/SiteChrome.tsx`. The footer text (About, Methodology, Corrections and Contact) is in the same file. Colours are in `tailwind.config.ts`; period and category colours can be changed from the admin dashboard.
+
+## Project structure
+
+```
+app/
+  page.tsx                  public timeline (home)
+  events/page.tsx           all events, chronologically
+  events/[id]/page.tsx      per-event SEO page
+  admin/login/              sign-in
+  admin/(protected)/        dashboard, event form, periods, categories, actors
+  admin/actions.ts          server actions (all writes)
+components/public/          Timeline, Archive (search/filters), EventsIndex, EventDetail, EventModal, SiteChrome
+components/admin/           EventForm, EventsTable, ReferenceEditor, ConfirmButton
+lib/                        data access, auth, validation, dates, URL safety
+supabase/migrations/        schema + RLS
+supabase/seed.sql           generated demo data
+data/demo.json              demo data source
+```
