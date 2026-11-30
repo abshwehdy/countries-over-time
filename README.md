@@ -87,7 +87,21 @@ Public pages are rendered on each request (`dynamic = 'force-dynamic'`), so publ
 
 Import the repository in Vercel, add the same three environment variables and deploy. No other changes are needed.
 
-## 5. Editorial workflow
+## 5. Importing many events from a spreadsheet
+
+In the dashboard, open **Import**:
+
+1. Download the template (`/import-template.xlsx`, or the CSV version). It has an Instructions sheet, drop-down lists and example rows.
+2. Fill in one row per event. Only **Title** and **Date** are required. Use semicolons to separate several people (`King Idris I; National Assembly of Libya`), and add up to five sources per row.
+3. Upload the file (.xlsx or .csv). The preview marks every row as ready, warning (e.g. no sources) or error (e.g. unknown category, broken link, unreadable date). Rows with errors are left out.
+4. Choose whether rows without a Status become drafts (recommended) or are published, and whether to skip likely duplicates (same title and year as an existing event or an earlier row).
+5. Click **Import**. Each row is saved exactly like the event form: same checks, same permissions.
+
+Dates can be written as `1951`, `1951-12`, `1951-12-24`, `24/12/1951` (day first), `December 1951`, `24 December 1951` or `c. 1551`; the date precision is worked out automatically. Leave Period blank to have it chosen from the year. Rows whose title starts with `EXAMPLE:` are never imported.
+
+If you rename periods or categories, the import uses the new names (the preview lists the valid ones). To regenerate the template after changing periods or categories, run `python3 scripts/make-import-template.py` (needs `pip install openpyxl`), or edit the file in Excel and keep the header names.
+
+## 6. Editorial workflow
 
 - **Verification status** (shown publicly as a badge):
   - *Verified*: checked against the listed references. Displayed as "Referenced".
@@ -104,13 +118,13 @@ All 29 seeded entries are flagged as demo. 28 describe widely documented events,
 
 To change the seed itself, edit `data/demo.json` and run `npm run seed:generate`. This regenerates `supabase/seed.sql`, and the same file powers demo mode.
 
-## 6. Data model
+## 7. Data model
 
 `events` · `actors` · `event_actors` (many-to-many) · `resources` (many per event) · `historical_periods` · `categories` · `event_editorial_notes` (staff only) · `staff` (roles).
 
 Constraints enforce the following: required fields, allowed enum values, http(s)-only URLs, valid colours, period year order, unique actor names (case-insensitive) and cascading deletes. `save_event(payload jsonb)` writes an event with its actors, resources and notes in one transaction, so a failed save changes nothing.
 
-## 7. Security notes
+## 8. Security notes
 
 - Row-level security on every table, and the anonymous role only has `SELECT` grants.
 - `/admin/*` is protected by middleware (session check) **and** each page/action re-checks the user's `staff` role on the server.
@@ -119,7 +133,7 @@ Constraints enforce the following: required fields, allowed enum values, http(s)
 - Uploads are restricted to JPEG/PNG/WebP/AVIF under 5 MB, and only staff can upload.
 - Security headers (`X-Frame-Options`, `nosniff`, referrer policy) are set, and the admin area is `noindex`.
 
-## 8. Backups
+## 9. Backups
 
 - Supabase takes daily backups on paid plans. Enable **Point-in-Time Recovery** for the production project if possible.
 - For an independent copy, schedule a dump (connection string in **Project Settings → Database**):
@@ -142,11 +156,12 @@ app/
   events/page.tsx           all events, chronologically
   events/[id]/page.tsx      per-event SEO page
   admin/login/              sign-in
-  admin/(protected)/        dashboard, event form, periods, categories, actors
+  admin/(protected)/        dashboard, event form, import, periods, categories, actors
   admin/actions.ts          server actions (all writes)
 components/public/          Timeline, Archive (search/filters), EventsIndex, EventDetail, EventModal, SiteChrome
 components/admin/           EventForm, EventsTable, ReferenceEditor, ConfirmButton
-lib/                        data access, auth, validation, dates, URL safety
+lib/                        data access, auth, validation, dates, URL safety, spreadsheet import
+public/import-template.*    import templates (xlsx, csv)
 supabase/migrations/        schema + RLS
 supabase/seed.sql           generated demo data
 data/demo.json              demo data source

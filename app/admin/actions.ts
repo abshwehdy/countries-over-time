@@ -194,3 +194,26 @@ export async function deleteActor(id: string) {
   refreshPublic();
   revalidatePath('/admin/actors');
 }
+
+/* ------------------------------------------------------------------ spreadsheet import */
+
+export type ImportResult = { row: number; ok: boolean; id?: string; error?: string };
+
+/** Saves a batch of already-parsed rows. Every row is re-validated here; RLS still applies. */
+export async function importEvents(rows: { row: number; payload: unknown }[]): Promise<ImportResult[]> {
+  const { supabase } = await requireStaff('editor');
+  if (!Array.isArray(rows) || rows.length > 25) throw new Error('Send at most 25 rows at a time.');
+  const results: ImportResult[] = [];
+  for (const { row, payload } of rows) {
+    const parsed = eventSchema.safeParse({ ...(payload as object), id: '' });
+    if (!parsed.success) {
+      results.push({ row, ok: false, error: parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ') });
+      continue;
+    }
+    const { data, error } = await supabase.rpc('save_event', { payload: parsed.data });
+    results.push(error ? { row, ok: false, error: friendly(error.message) } : { row, ok: true, id: data as string });
+  }
+  refreshPublic();
+  revalidatePath('/admin');
+  return results;
+}
