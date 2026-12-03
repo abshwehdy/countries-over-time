@@ -14,7 +14,7 @@ export function isoDate(e: Pick<TimelineEvent, 'event_date' | 'date_precision'>)
   return e.event_date;
 }
 
-const ORG = () => ({ '@type': 'Organization', '@id': abs('/#organization'), name: SITE_NAME, url: abs('/'), email: CONTACT_EMAIL, logo: abs('/og.png') });
+const ORG = () => ({ '@type': 'Organization', '@id': abs('/#organization'), name: SITE_NAME, url: abs('/'), email: CONTACT_EMAIL, logo: abs('/logo.png') });
 
 export function websiteLd() {
   return {

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import CookieSettingsLink from './CookieSettingsLink';
+import LogoMark from '@/components/LogoMark';
 
 import { CONTACT_EMAIL, LICENCE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
@@ -18,7 +19,10 @@ export function SiteHeader({ active }: { active?: 'timeline' | 'events' | 'data'
   return (
     <header className="sticky top-0 z-30 border-b border-line border-t-[3px] border-t-oxblood bg-white/95 backdrop-blur">
       <div className="mx-auto flex min-h-[60px] max-w-[1180px] flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
-        <Link href="/" className="font-serif text-xl font-medium tracking-tight text-ink">{SITE_NAME}</Link>
+        <Link href="/" className="-ml-1 flex items-center gap-2 font-serif text-xl font-medium tracking-tight text-ink" aria-label={`${SITE_NAME}, home`}>
+          <LogoMark size={34} className="shrink-0" />
+          <span>{SITE_NAME}</span>
+        </Link>
         <nav className="flex gap-1" aria-label="Main">
           {link('/', 'Timeline', active === 'timeline')}
           {link('/events', 'All events', active === 'events')}

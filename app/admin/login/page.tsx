@@ -1,3 +1,4 @@
+import LogoMark from '@/components/LogoMark';
 import type { Metadata } from 'next';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import LoginForm from '@/components/admin/LoginForm';
@@ -10,7 +11,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
-        <p className="text-center font-serif text-lg text-ink-soft">Libya Over Time</p>
+        <div className="flex flex-col items-center gap-2"><LogoMark size={48} /><p className="text-center font-serif text-lg text-ink-soft">Libya Over Time</p></div>
         <h1 className="mt-2 text-center font-serif text-3xl font-medium">Editorial dashboard</h1>
         <div className="card mt-8 p-6">
           {configured ? (

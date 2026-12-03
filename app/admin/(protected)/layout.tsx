@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireStaff } from '@/lib/auth';
+import LogoMark from '@/components/LogoMark';
 import { signOut } from '../actions';
 
 export const metadata: Metadata = { title: 'Dashboard', robots: { index: false, follow: false } };
@@ -23,7 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <header className="border-b border-line border-t-[3px] border-t-oxblood bg-white">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-6">
-            <Link href="/admin" className="font-serif text-lg font-medium">Libya Over Time <span className="text-ink-mute">· Editorial</span></Link>
+            <Link href="/admin" className="flex items-center gap-1.5 font-serif text-lg font-medium"><LogoMark size={28} />Libya Over Time <span className="text-ink-mute">· Editorial</span></Link>
             <nav className="flex flex-wrap gap-1 text-sm">
               {nav.map((n) => <Link key={n.href} href={n.href} className="rounded-md px-2.5 py-1.5 text-ink-soft hover:bg-sand-200 hover:text-ink">{n.label}</Link>)}
             </nav>
