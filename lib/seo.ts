@@ -1,5 +1,5 @@
 import type { Category, Period, TimelineEvent } from './types';
-import { SITE_DESCRIPTION, SITE_NAME } from '@/components/public/SiteChrome';
+import { CONTACT_EMAIL, LICENCE, SITE_DESCRIPTION, SITE_NAME } from '@/components/public/SiteChrome';
 import { formatEventDate, periodFor } from './dates';
 import { alternativeSpellings, eventPath, periodPath, personPath } from './slug';
 import { safeUrl } from './url';
@@ -14,14 +14,14 @@ export function isoDate(e: Pick<TimelineEvent, 'event_date' | 'date_precision'>)
   return e.event_date;
 }
 
-const ORG = () => ({ '@type': 'Organization', '@id': abs('/#organization'), name: SITE_NAME, url: abs('/') });
+const ORG = () => ({ '@type': 'Organization', '@id': abs('/#organization'), name: SITE_NAME, url: abs('/'), email: CONTACT_EMAIL, logo: abs('/og.png') });
 
 export function websiteLd() {
   return {
     '@context': 'https://schema.org',
     '@graph': [
       ORG(),
-      { '@type': 'WebSite', '@id': abs('/#website'), name: SITE_NAME, url: abs('/'), description: SITE_DESCRIPTION, inLanguage: 'en', publisher: { '@id': abs('/#organization') } },
+      { '@type': 'WebSite', '@id': abs('/#website'), name: SITE_NAME, url: abs('/'), description: SITE_DESCRIPTION, inLanguage: 'en', license: LICENCE.url, publisher: { '@id': abs('/#organization') } },
     ],
   };
 }
@@ -55,6 +55,7 @@ export function eventLd(e: TimelineEvent, periods: Period[], categories: Categor
         articleSection: cat?.name,
         keywords: e.tags.length ? e.tags.join(', ') : undefined,
         isPartOf: { '@id': abs('/#website') },
+        license: LICENCE.url,
         publisher: ORG(),
         image: safeUrl(e.image_url) ?? abs('/og.png'),
         about: {

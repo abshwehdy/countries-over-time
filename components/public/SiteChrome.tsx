@@ -1,11 +1,13 @@
 import Link from 'next/link';
+import CookieSettingsLink from './CookieSettingsLink';
 
 export const SITE_NAME = 'Libya Over Time';
 export const SITE_DESCRIPTION =
   'Explore the modern history of Libya through an interactive timeline documenting the events, people, and turning points that have shaped the country.';
-export const CONTACT_EMAIL = 'LOT@shwehdy.ly';
+export const CONTACT_EMAIL = 'contact@libyaovertime.org';
+export const LICENCE = { name: 'CC BY 4.0', title: 'Creative Commons Attribution 4.0 International', url: 'https://creativecommons.org/licenses/by/4.0/' };
 
-export function SiteHeader({ active }: { active?: 'timeline' | 'events' }) {
+export function SiteHeader({ active }: { active?: 'timeline' | 'events' | 'about' }) {
   const link = (href: string, label: string, on: boolean) => (
     <Link
       href={href}
@@ -22,7 +24,7 @@ export function SiteHeader({ active }: { active?: 'timeline' | 'events' }) {
         <nav className="flex gap-1" aria-label="Main">
           {link('/', 'Timeline', active === 'timeline')}
           {link('/events', 'All events', active === 'events')}
-          {link('/#about', 'About', false)}
+          {link('/about', 'About', active === 'about')}
         </nav>
       </div>
     </header>
@@ -31,7 +33,7 @@ export function SiteHeader({ active }: { active?: 'timeline' | 'events' }) {
 
 export function SiteFooter() {
   return (
-    <footer id="about" className="mt-24 scroll-mt-20 border-t border-line bg-tint">
+    <footer id="site-footer" className="mt-24 scroll-mt-20 border-t border-line bg-tint">
       <div className="mx-auto grid max-w-[1180px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-3">
         <div>
           <h2 className="font-serif text-xl font-medium">About</h2>
@@ -61,9 +63,17 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-line">
-        <div className="mx-auto flex max-w-[1180px] flex-wrap justify-between gap-2 px-4 py-4 text-[13px] text-ink-mute sm:px-6">
-          <span>{SITE_NAME}</span>
-          <span>External links open in a new tab.</span>
+        <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-4 text-[13px] text-ink-mute sm:px-6">
+          <span>
+            {SITE_NAME} · Text licensed under{' '}
+            <a href={LICENCE.url} rel="license noopener" target="_blank" className="underline-offset-2 hover:text-ink hover:underline">{LICENCE.name}</a>
+          </span>
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-1">
+            <Link href="/about" className="hover:text-ink">About us</Link>
+            <Link href="/about#licence" className="hover:text-ink">Licence and reuse</Link>
+            <Link href="/about#privacy" className="hover:text-ink">Privacy and cookies</Link>
+            <CookieSettingsLink />
+          </nav>
         </div>
       </div>
     </footer>

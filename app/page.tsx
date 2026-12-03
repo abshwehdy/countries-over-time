@@ -1,4 +1,5 @@
 import Archive from '@/components/public/Archive';
+import OnThisDay from '@/components/public/OnThisDay';
 import { DemoNotice, SITE_DESCRIPTION, SITE_NAME, SiteFooter, SiteHeader } from '@/components/public/SiteChrome';
 import { getArchiveData } from '@/lib/data';
 import { ldJson, websiteLd } from '@/lib/seo';
@@ -22,6 +23,7 @@ export default async function Home() {
           <p className="mt-2.5 max-w-[58ch] text-[16.5px] leading-relaxed text-ink-soft">{SITE_DESCRIPTION}</p>
         </section>
         <Archive data={data} />
+        <OnThisDay events={data.events} categories={data.categories} />
       </main>
       <SiteFooter />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(websiteLd()) }} />
