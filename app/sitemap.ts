@@ -12,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: abs('/'), lastModified: latest, changeFrequency: 'weekly', priority: 1 },
     { url: abs('/events'), lastModified: latest, changeFrequency: 'weekly', priority: 0.8 },
     { url: abs('/data'), lastModified: latest, changeFrequency: 'monthly', priority: 0.5 },
+    { url: abs('/suggest'), changeFrequency: 'yearly', priority: 0.3 },
     { url: abs('/about'), changeFrequency: 'yearly', priority: 0.4 },
     ...periods.filter((p) => periodPath(p)).map((p) => ({ url: abs(periodPath(p)!), changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...events.map((e) => ({ url: abs(eventPath(e)), lastModified: e.updated_at, priority: 0.6 })),

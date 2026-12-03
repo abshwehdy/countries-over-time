@@ -226,3 +226,26 @@ export async function deleteDataRequest(id: string) {
   if (error) throw new Error(friendly(error.message));
   revalidatePath('/admin/data-requests');
 }
+
+/* ------------------------------------------------------------------ suggestions */
+
+const SUBMISSION_STATUS = ['new', 'in_progress', 'done', 'dismissed'];
+
+export async function updateSubmission(id: string, form: FormData) {
+  const { supabase } = await requireStaff();
+  const status = String(form.get('status') ?? '');
+  const staff_notes = String(form.get('staff_notes') ?? '').trim().slice(0, 3000) || null;
+  if (!SUBMISSION_STATUS.includes(status)) throw new Error('Invalid status');
+  const { error } = await supabase.from('submissions').update({ status, staff_notes }).eq('id', id);
+  if (error) throw new Error(friendly(error.message));
+  revalidatePath('/admin/submissions');
+  revalidatePath('/admin');
+}
+
+export async function deleteSubmission(id: string) {
+  const { supabase } = await requireStaff('admin');
+  const { error } = await supabase.from('submissions').delete().eq('id', id);
+  if (error) throw new Error(friendly(error.message));
+  revalidatePath('/admin/submissions');
+  revalidatePath('/admin');
+}

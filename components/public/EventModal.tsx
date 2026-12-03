@@ -50,7 +50,7 @@ export default function EventModal({ event, periods, categories, onClose, onPrev
           </div>
         </div>
         <div className="px-5 py-6 sm:px-8 sm:py-8" id="event-title">
-          <EventDetail event={event} periods={periods} categories={categories} />
+          <EventDetail event={event} periods={periods} categories={categories} showSuggest />
         </div>
       </div>
     </div>

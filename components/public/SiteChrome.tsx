@@ -1,11 +1,9 @@
 import Link from 'next/link';
 import CookieSettingsLink from './CookieSettingsLink';
 
-export const SITE_NAME = 'Libya Over Time';
-export const SITE_DESCRIPTION =
-  'Explore the modern history of Libya through an interactive timeline documenting the events, people, and turning points that have shaped the country.';
-export const CONTACT_EMAIL = 'contact@libyaovertime.org';
-export const LICENCE = { name: 'CC BY 4.0', title: 'Creative Commons Attribution 4.0 International', url: 'https://creativecommons.org/licenses/by/4.0/' };
+import { CONTACT_EMAIL, LICENCE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+
+export { CONTACT_EMAIL, LICENCE, SITE_DESCRIPTION, SITE_NAME };
 
 export function SiteHeader({ active }: { active?: 'timeline' | 'events' | 'data' | 'about' }) {
   const link = (href: string, label: string, on: boolean) => (
@@ -58,9 +56,12 @@ export function SiteFooter() {
             History is an ongoing conversation. If you identify an error, have additional historical evidence, or wish to suggest an event or
             resource, we welcome your contribution. Contact us to submit corrections, recommendations, or feedback.
           </p>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="mt-3 inline-block border-b border-oxblood/30 font-medium text-oxblood hover:border-oxblood">
-            {CONTACT_EMAIL}
-          </a>
+          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+            <Link href="/suggest" className="btn-ghost !text-[13.5px]">Suggest an event or correction</Link>
+            <a href={`mailto:${CONTACT_EMAIL}`} className="border-b border-oxblood/30 text-[14px] font-medium text-oxblood hover:border-oxblood">
+              {CONTACT_EMAIL}
+            </a>
+          </div>
         </div>
       </div>
       <div className="border-t border-line">
@@ -72,6 +73,7 @@ export function SiteFooter() {
           <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-1">
             <Link href="/about" className="hover:text-ink">About us</Link>
             <Link href="/data" className="hover:text-ink">Download the data</Link>
+            <Link href="/suggest" className="hover:text-ink">Suggest a correction</Link>
             <Link href="/about#licence" className="hover:text-ink">Licence and reuse</Link>
             <Link href="/about#privacy" className="hover:text-ink">Privacy and cookies</Link>
             <CookieSettingsLink />

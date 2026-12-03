@@ -132,8 +132,9 @@ export default function AboutPage() {
             updates. We don&rsquo;t use it for anything else. Write to us to have your details deleted.
           </li>
           <li>
-            <strong className="font-medium text-ink">Emails</strong> you send us are used only to reply and to review your suggestion or
-            correction.
+            <strong className="font-medium text-ink">Suggestions and emails.</strong> What you send through the suggestion form or by
+            email is used only to review your suggestion and reply to you. Your email address is never published, and your name is mentioned
+            only if you allow it. The form&rsquo;s messages are delivered to us through Resend, an email service.
           </li>
         </ul>
 
@@ -142,7 +143,8 @@ export default function AboutPage() {
           History is an ongoing conversation. If you identify an error, have additional historical evidence, or wish to suggest an event or
           resource, we welcome your contribution. Contact us to submit corrections, recommendations, or feedback.
         </P>
-        <p className="mt-4">
+        <p className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <Link href="/suggest" className="btn-primary !px-5 !py-2.5">Suggest an event or correction</Link>
           <a href={`mailto:${CONTACT_EMAIL}`} className="border-b border-oxblood/30 text-[17px] font-medium text-oxblood hover:border-oxblood">{CONTACT_EMAIL}</a>
         </p>
         <p className="mt-10 text-sm"><Link href="/" className="text-ink-soft hover:text-ink">← Back to the timeline</Link></p>

@@ -15,8 +15,8 @@ export function citationFor(e: TimelineEvent) {
 }
 
 /** Full event content. Pure/presentational: used in the modal, on /events/[id] and in admin preview. */
-export default function EventDetail({ event: e, periods, categories, headingLevel = 'h2', showCitation = false }: {
-  event: TimelineEvent; periods: Period[]; categories: Category[]; headingLevel?: 'h1' | 'h2'; showCitation?: boolean;
+export default function EventDetail({ event: e, periods, categories, headingLevel = 'h2', showCitation = false, showSuggest = false }: {
+  event: TimelineEvent; periods: Period[]; categories: Category[]; headingLevel?: 'h1' | 'h2'; showCitation?: boolean; showSuggest?: boolean;
 }) {
   const cat = categories.find((c) => c.id === e.category_id);
   const period = periodFor(e, periods);
@@ -126,6 +126,14 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
         <p className="mt-6 text-xs text-ink-mute">Keywords: {e.tags.join(', ')}</p>
       )}
       <p className="mt-2 text-xs text-ink-mute">Last updated {formatTimestamp(e.updated_at)}</p>
+      {showSuggest && e.verification_status !== 'placeholder' && (
+        <p className="mt-4 text-sm text-ink-soft">
+          Spotted an error or have a source?{' '}
+          <a href={`/suggest?event=${encodeURIComponent(e.slug || e.id)}`} className="font-medium text-oxblood underline underline-offset-2 hover:text-ink">
+            Suggest a correction
+          </a>
+        </p>
+      )}
       {showCitation && <CiteBox citation={citationFor(e)} />}
     </article>
   );

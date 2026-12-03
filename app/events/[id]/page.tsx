@@ -52,7 +52,7 @@ export default async function EventPage({ params }: Params) {
           { name: event.title },
         ]} />
         <div className="mt-6">
-          <EventDetail event={event} periods={data.periods} categories={data.categories} headingLevel="h1" showCitation />
+          <EventDetail event={event} periods={data.periods} categories={data.categories} headingLevel="h1" showCitation showSuggest />
         </div>
 
         <nav aria-label="Earlier and later events" className="mt-10 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">

@@ -10,6 +10,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const { supabase, role } = await requireStaff();
   const { events, periods, categories } = await getAdminData(supabase);
   const sp = await searchParams;
+  // Count of new suggestions (0 if the submissions table hasn't been created yet).
+  const { count: newSuggestions } = await supabase.from('submissions').select('id', { count: 'exact', head: true }).eq('status', 'new');
   const published = events.filter((e) => e.status === 'published').length;
   const drafts = events.filter((e) => e.status === 'draft').length;
   const demo = events.filter((e) => e.is_demo).length;
@@ -27,6 +29,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   return (
     <div className="space-y-10">
       {sp.error === 'admin_only' && <p className="rounded-md bg-oxblood-soft px-3 py-2 text-sm text-oxblood">That section is restricted to administrators.</p>}
+      {!!newSuggestions && (
+        <Link href="/admin/submissions" className="flex items-center justify-between gap-3 rounded-md border border-oxblood/30 bg-oxblood-soft px-4 py-3 text-sm text-oxblood hover:border-oxblood">
+          <span><strong className="font-medium">{newSuggestions} new suggestion{newSuggestions === 1 ? '' : 's'}</strong> from visitors waiting for review.</span>
+          <span aria-hidden>→</span>
+        </Link>
+      )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-3xl font-medium">Overview</h1>

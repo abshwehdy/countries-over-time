@@ -1,5 +1,5 @@
 import type { Category, Period, TimelineEvent } from './types';
-import { CONTACT_EMAIL, LICENCE, SITE_DESCRIPTION, SITE_NAME } from '@/components/public/SiteChrome';
+import { CONTACT_EMAIL, LICENCE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 import { formatEventDate, periodFor } from './dates';
 import { alternativeSpellings, eventPath, periodPath, personPath } from './slug';
 import { safeUrl } from './url';
