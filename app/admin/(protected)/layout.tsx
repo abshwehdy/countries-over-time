@@ -15,6 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: '/admin/actors', label: 'Actors' },
     { href: '/admin/periods', label: 'Periods' },
     { href: '/admin/categories', label: 'Categories' },
+    { href: '/admin/data-requests', label: 'Data requests' },
   ];
   return (
     <div className="min-h-screen">

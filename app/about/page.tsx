@@ -90,6 +90,10 @@ export default function AboutPage() {
           <li>say if you changed anything;</li>
           <li>don&rsquo;t suggest that {SITE_NAME} endorses you or your use.</li>
         </ul>
+        <P>
+          This also applies to the dataset you can{' '}
+          <Link href="/data" className="text-oxblood underline underline-offset-2">download as a CSV file</Link>.
+        </P>
         <P>A suitable credit looks like this:</P>
         <p className="mt-3 rounded-lg border border-line bg-tint p-4 text-[15px] text-ink">{attribution}</p>
         <P>
@@ -120,6 +124,12 @@ export default function AboutPage() {
           <li>
             <strong className="font-medium text-ink">Hosting.</strong> The site is served by Cloudflare and its content is stored with
             Supabase. Like any web host, they process technical data such as IP addresses to deliver and protect the site.
+          </li>
+          <li>
+            <strong className="font-medium text-ink">Data downloads.</strong> When you{' '}
+            <Link href="/data" className="text-oxblood underline underline-offset-2">request the dataset</Link>, we store the name, email,
+            role, organisation, country and purpose you give us, so we know who uses the archive and, if you ask, can tell you about major
+            updates. We don&rsquo;t use it for anything else. Write to us to have your details deleted.
           </li>
           <li>
             <strong className="font-medium text-ink">Emails</strong> you send us are used only to reply and to review your suggestion or

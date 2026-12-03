@@ -217,3 +217,12 @@ export async function importEvents(rows: { row: number; payload: unknown }[]): P
   revalidatePath('/admin');
   return results;
 }
+
+/* ------------------------------------------------------------------ data requests */
+
+export async function deleteDataRequest(id: string) {
+  const { supabase } = await requireStaff('admin');
+  const { error } = await supabase.from('data_requests').delete().eq('id', id);
+  if (error) throw new Error(friendly(error.message));
+  revalidatePath('/admin/data-requests');
+}

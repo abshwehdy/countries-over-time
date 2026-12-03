@@ -7,7 +7,7 @@ export const SITE_DESCRIPTION =
 export const CONTACT_EMAIL = 'contact@libyaovertime.org';
 export const LICENCE = { name: 'CC BY 4.0', title: 'Creative Commons Attribution 4.0 International', url: 'https://creativecommons.org/licenses/by/4.0/' };
 
-export function SiteHeader({ active }: { active?: 'timeline' | 'events' | 'about' }) {
+export function SiteHeader({ active }: { active?: 'timeline' | 'events' | 'data' | 'about' }) {
   const link = (href: string, label: string, on: boolean) => (
     <Link
       href={href}
@@ -24,6 +24,7 @@ export function SiteHeader({ active }: { active?: 'timeline' | 'events' | 'about
         <nav className="flex gap-1" aria-label="Main">
           {link('/', 'Timeline', active === 'timeline')}
           {link('/events', 'All events', active === 'events')}
+          {link('/data', 'Data', active === 'data')}
           {link('/about', 'About', active === 'about')}
         </nav>
       </div>
@@ -70,6 +71,7 @@ export function SiteFooter() {
           </span>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-4 gap-y-1">
             <Link href="/about" className="hover:text-ink">About us</Link>
+            <Link href="/data" className="hover:text-ink">Download the data</Link>
             <Link href="/about#licence" className="hover:text-ink">Licence and reuse</Link>
             <Link href="/about#privacy" className="hover:text-ink">Privacy and cookies</Link>
             <CookieSettingsLink />
