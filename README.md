@@ -26,7 +26,8 @@ Without Supabase environment variables, the public site serves the bundled demon
 
 1. Create a project at <https://supabase.com>.
 2. In **SQL Editor**, run the whole of `supabase/migrations/0001_schema.sql`. This creates the tables, constraints, row-level security policies, the `save_event` / `duplicate_event` functions and the `event-images` storage bucket.
-3. Optionally, run `supabase/seed.sql` to load the demonstration events, periods and categories. Running it more than once is safe.
+3. Run `supabase/migrations/0002_slugs.sql` (readable addresses for events, periods and people).
+4. Optionally, run `supabase/seed.sql` to load the demonstration events, periods and categories. Running it more than once is safe.
 4. In **Project Settings → API**, copy the Project URL and the `anon` public key.
 5. Create `.env.local` (see `.env.example`):
 
@@ -143,6 +144,14 @@ Constraints enforce the following: required fields, allowed enum values, http(s)
   ```
 
   Also back up the `event-images` storage bucket.
+
+## Search engines and readable addresses
+
+- Event pages live at `/events/<year>-<title>` (e.g. `/events/1951-independence-of-the-united-kingdom-of-libya`); old `/events/<id>` links redirect permanently. Addresses are created automatically and never change when a title is edited, so shared links keep working.
+- Period pages: `/periods/<name>`; people pages: `/people/<name>` (only for people with at least one published event).
+- Every page has a canonical address, structured data (Article / Event with sources as citations, breadcrumbs, collection pages), a preview image (`public/og.png`) and a sitemap entry.
+- Any other host name (the `*.workers.dev` address, `www.`) is forwarded to `NEXT_PUBLIC_SITE_URL`.
+- Search understands common spelling variants (Gaddafi / Qaddafi / Kadhafi, Tripoli / Tarabulus, …); edit the list in `lib/slug.ts`.
 
 ## Changing site text
 

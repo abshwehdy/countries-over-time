@@ -5,6 +5,7 @@ import type { ArchiveData, Period, TimelineEvent } from '@/lib/types';
 import { eventYear, formatShortDate, periodFor } from '@/lib/dates';
 import EventModal from './EventModal';
 import { norm } from './Archive';
+import { eventPath, periodPath } from '@/lib/slug';
 
 export default function EventsIndex({ data }: { data: ArchiveData }) {
   const { periods, categories } = data;
@@ -48,7 +49,7 @@ export default function EventsIndex({ data }: { data: ArchiveData }) {
         <section key={p?.id ?? 'other'} className="mt-10">
           <h2 className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-serif text-[21px] font-medium leading-tight sm:text-2xl">
             <span className="h-2.5 w-2.5 shrink-0 self-center rounded-full" style={{ background: p?.color ?? '#72767c' }} />
-            {p?.name ?? 'Other'}
+            {p && periodPath(p) ? <a href={periodPath(p)!} className="hover:underline">{p.name}</a> : (p?.name ?? 'Other')}
             <span className="font-sans text-sm font-normal text-ink-mute">
               {p ? `${p.start_year}–${p.end_year ?? 'present'} · ` : ''}{items.length} event{items.length === 1 ? '' : 's'}
             </span>
@@ -58,7 +59,8 @@ export default function EventsIndex({ data }: { data: ArchiveData }) {
               const c = cat(e);
               return (
                 <li key={e.id}>
-                  <button onClick={() => setSelectedId(e.id)}
+                  <a href={eventPath(e)}
+                    onClick={(ev) => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return; ev.preventDefault(); setSelectedId(e.id); }}
                     className="grid w-full gap-1 border-b border-line px-1.5 py-3.5 text-left hover:bg-tint sm:grid-cols-[8em_minmax(0,1fr)_9em] sm:gap-4">
                     <span className="whitespace-nowrap text-sm tabular-nums text-ink-mute">{formatShortDate(e)}</span>
                     <span>
@@ -71,7 +73,7 @@ export default function EventsIndex({ data }: { data: ArchiveData }) {
                         {c.name}
                       </span>
                     )}
-                  </button>
+                  </a>
                 </li>
               );
             })}

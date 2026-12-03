@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import type { Category, Period, TimelineEvent } from '@/lib/types';
 import EventDetail from './EventDetail';
+import { eventPath } from '@/lib/slug';
 
 export default function EventModal({ event, periods, categories, onClose, onPrev, onNext, showPermalink = true }: {
   event: TimelineEvent; periods: Period[]; categories: Category[]; showPermalink?: boolean;
@@ -44,7 +45,7 @@ export default function EventModal({ event, periods, categories, onClose, onPrev
             <button className="btn-ghost" onClick={onNext} disabled={!onNext} aria-label="Earlier event">Earlier →</button>
           </div>
           <div className="flex items-center gap-2">
-            {showPermalink && <a className="btn-ghost hidden sm:inline-flex" href={`/events/${event.id}`}>Permalink</a>}
+            {showPermalink && <a className="btn-ghost hidden sm:inline-flex" href={eventPath(event)}>Open page</a>}
             <button className="btn-primary" onClick={onClose}>Close</button>
           </div>
         </div>

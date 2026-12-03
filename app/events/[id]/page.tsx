@@ -1,41 +1,82 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import EventDetail from '@/components/public/EventDetail';
+import Breadcrumbs from '@/components/public/Breadcrumbs';
 import { SiteFooter, SiteHeader } from '@/components/public/SiteChrome';
 import { getPublicEvent } from '@/lib/data';
-import { formatEventDate } from '@/lib/dates';
+import { formatEventDate, formatShortDate, periodFor, sortChronological } from '@/lib/dates';
+import { eventPath, periodPath } from '@/lib/slug';
+import { eventLd, ldJson, ogImages } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic'; // always fresh from the database
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+// The folder is called [id] for historical reasons: it accepts a readable address (slug)
+// and redirects old id addresses to it.
+type Params = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const found = await getPublicEvent((await params).id);
-  if (!found) return { title: 'Event not found' };
+  if (!found) return { title: 'Event not found', robots: { index: false } };
   const { event } = found;
+  const title = `${event.title} (${formatEventDate(event)})`;
+  const description = event.short_description ?? `${event.title}: an entry in Libya Over Time, a referenced archive of Libya's modern history.`;
   return {
-    title: `${event.title} (${formatEventDate(event)})`,
-    description: event.short_description ?? undefined,
-    alternates: { canonical: `/events/${event.id}` },
+    title,
+    description,
+    alternates: { canonical: eventPath(event) },
+    openGraph: { type: 'article', title, description, url: eventPath(event), modifiedTime: event.updated_at, images: ogImages(event.image_url, event.title) },
+    twitter: { card: 'summary_large_image', title, description, images: ogImages(event.image_url, event.title).map((i) => i.url) },
   };
 }
 
-export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EventPage({ params }: Params) {
   const found = await getPublicEvent((await params).id);
   if (!found) notFound();
+  if (found.redirectTo) permanentRedirect(found.redirectTo);
   const { event, data } = found;
+  const period = periodFor(event, data.periods);
+
+  // neighbours in time, for reading on
+  const chrono = sortChronological(data.events, 'asc');
+  const i = chrono.findIndex((e) => e.id === event.id);
+  const before = i > 0 ? chrono[i - 1] : null;
+  const after = i >= 0 && i < chrono.length - 1 ? chrono[i + 1] : null;
+
   return (
     <>
       <SiteHeader active="events" />
-      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-        <div className="flex gap-4 text-sm">
-        <Link href={`/?event=${event.id}`} className="text-ink-soft hover:text-ink">← View on the timeline</Link>
-          <Link href="/events" className="text-ink-soft hover:text-ink">All events</Link>
-        </div>
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+        <Breadcrumbs items={[
+          { name: 'Timeline', href: '/' },
+          ...(period ? [{ name: period.name, href: periodPath(period) ?? undefined }] : [{ name: 'All events', href: '/events' }]),
+          { name: event.title },
+        ]} />
         <div className="mt-6">
-          <EventDetail event={event} periods={data.periods} categories={data.categories} headingLevel="h1" />
+          <EventDetail event={event} periods={data.periods} categories={data.categories} headingLevel="h1" showCitation />
         </div>
+
+        <nav aria-label="Earlier and later events" className="mt-10 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
+          {before ? (
+            <a href={eventPath(before)} className="rounded-lg border border-line p-4 hover:bg-tint">
+              <span className="text-xs text-ink-mute">← Earlier · {formatShortDate(before)}</span>
+              <span className="mt-1 block font-medium text-ink">{before.title}</span>
+            </a>
+          ) : <span />}
+          {after && (
+            <a href={eventPath(after)} className="rounded-lg border border-line p-4 text-right hover:bg-tint">
+              <span className="text-xs text-ink-mute">Later · {formatShortDate(after)} →</span>
+              <span className="mt-1 block font-medium text-ink">{after.title}</span>
+            </a>
+          )}
+        </nav>
+        <p className="mt-6 flex flex-wrap gap-4 text-sm">
+          <a href={`/?event=${event.slug || event.id}`} className="text-ink-soft hover:text-ink">View on the timeline</a>
+          <a href="/events" className="text-ink-soft hover:text-ink">All events</a>
+          {period && periodPath(period) && <a href={periodPath(period)!} className="text-ink-soft hover:text-ink">More from {period.name}</a>}
+        </p>
       </main>
       <SiteFooter />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(eventLd(event, data.periods, data.categories)) }} />
     </>
   );
 }

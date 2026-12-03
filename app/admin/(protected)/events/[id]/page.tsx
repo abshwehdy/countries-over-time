@@ -4,6 +4,7 @@ import { requireStaff } from '@/lib/auth';
 import { fetchReference } from '@/lib/data';
 import { getAdminEvent } from '@/lib/admin-data';
 import EventDetail from '@/components/public/EventDetail';
+import { eventPath } from '@/lib/slug';
 
 export default async function ViewEvent({ params }: { params: Promise<{ id: string }> }) {
   const { supabase } = await requireStaff();
@@ -17,7 +18,7 @@ export default async function ViewEvent({ params }: { params: Promise<{ id: stri
         <div className="mb-4 flex items-center justify-between">
           <Link href="/admin" className="text-sm text-ink-mute hover:text-ink">← All events</Link>
           <div className="flex gap-2">
-            {event.status === 'published' && <a className="btn-ghost" href={`/events/${event.id}`} target="_blank" rel="noopener">Public page ↗</a>}
+            {event.status === 'published' && <a className="btn-ghost" href={eventPath(event)} target="_blank" rel="noopener">Public page ↗</a>}
             <Link className="btn-primary" href={`/admin/events/${event.id}/edit`}>Edit</Link>
           </div>
         </div>

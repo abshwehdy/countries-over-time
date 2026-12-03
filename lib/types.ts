@@ -29,6 +29,7 @@ export const VERIFICATION: Record<VerificationStatus, string> = {
 
 export interface Period {
   id: string;
+  slug?: string;
   name: string;
   start_year: number;
   end_year: number | null;
@@ -46,6 +47,7 @@ export interface Category {
 
 export interface Actor {
   id: string;
+  slug?: string;
   name: string;
   description?: string | null;
 }
@@ -61,6 +63,7 @@ export interface Resource {
 
 export interface TimelineEvent {
   id: string;
+  slug?: string;
   title: string;
   event_date: string; // YYYY-MM-DD
   date_precision: DatePrecision;

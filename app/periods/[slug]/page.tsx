@@ -1,0 +1,71 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import Breadcrumbs from '@/components/public/Breadcrumbs';
+import EventLinkList from '@/components/public/EventLinkList';
+import { SiteFooter, SiteHeader } from '@/components/public/SiteChrome';
+import { getPublicPeriod } from '@/lib/data';
+import { periodPath } from '@/lib/slug';
+import { collectionLd, ldJson, ogImages } from '@/lib/seo';
+
+export const dynamic = 'force-dynamic';
+type Params = { params: Promise<{ slug: string }> };
+
+const span = (p: { start_year: number; end_year: number | null }) => `${p.start_year}–${p.end_year ?? 'present'}`;
+
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const found = await getPublicPeriod((await params).slug);
+  if (!found) return { title: 'Period not found', robots: { index: false } };
+  const { period, events } = found;
+  const title = `${period.name} (${span(period)}): timeline of key events`;
+  const description = period.description
+    ? `${period.description} ${events.length} referenced events.`
+    : `${events.length} referenced events from ${period.name}, ${span(period)}.`;
+  return { title, description, alternates: { canonical: periodPath(period)! }, openGraph: { title, description, url: periodPath(period)!, images: ogImages() }, twitter: { card: 'summary_large_image', images: ['/og.png'] } };
+}
+
+export default async function PeriodPage({ params }: Params) {
+  const found = await getPublicPeriod((await params).slug);
+  if (!found) notFound();
+  const { period, events, data } = found;
+  const others = [...data.periods].sort((a, b) => b.start_year - a.start_year);
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto max-w-[1180px] px-4 sm:px-6">
+        <div className="pt-8"><Breadcrumbs items={[{ name: 'Timeline', href: '/' }, { name: 'All events', href: '/events' }, { name: period.name }]} /></div>
+        <section className="pb-6 pt-5">
+          <p className="flex items-center gap-2 text-sm tabular-nums text-ink-mute">
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: period.color ?? '#46494e' }} />
+            {span(period)} · {events.length} event{events.length === 1 ? '' : 's'}
+          </p>
+          <h1 className="mt-2 font-serif text-[36px] font-medium leading-[1.05] tracking-tight sm:text-5xl">{period.name}</h1>
+          {period.description && <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-ink-soft">{period.description}</p>}
+          <p className="mt-4 text-sm"><a href={`/?period=${period.slug}`} className="font-medium text-oxblood hover:underline">See this period on the timeline →</a></p>
+        </section>
+
+        <h2 className="mb-3 font-serif text-2xl font-medium">Events, in order</h2>
+        {events.length ? <EventLinkList events={events} categories={data.categories} /> : <p className="text-sm text-ink-mute">No published events in this period yet.</p>}
+
+        <nav aria-label="Other periods" className="mt-12 border-t border-line pt-6">
+          <h2 className="text-sm font-semibold text-ink-soft">Other periods</h2>
+          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
+            {others.filter((p) => p.id !== period.id && periodPath(p)).map((p) => (
+              <li key={p.id} className="flex items-center gap-2 text-sm">
+                <span className="h-2 w-2 rounded-full" style={{ background: p.color ?? '#46494e' }} />
+                <a href={periodPath(p)!} className="font-medium text-ink hover:underline">{p.name}</a>
+                <span className="tabular-nums text-ink-mute">{span(p)}</span>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </main>
+      <SiteFooter />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(collectionLd({
+        name: period.name, description: period.description, path: periodPath(period)!, events,
+        crumbs: [{ name: 'Libya Over Time', path: '/' }, { name: 'All events', path: '/events' }, { name: period.name, path: periodPath(period)! }],
+        about: { '@type': 'Thing', name: `${period.name} (${span(period)})` },
+      })) }} />
+    </>
+  );
+}

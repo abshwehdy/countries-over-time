@@ -1,19 +1,16 @@
 import Archive from '@/components/public/Archive';
 import { DemoNotice, SITE_DESCRIPTION, SITE_NAME, SiteFooter, SiteHeader } from '@/components/public/SiteChrome';
 import { getArchiveData } from '@/lib/data';
+import { ldJson, websiteLd } from '@/lib/seo';
+import type { Metadata } from 'next';
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export const dynamic = 'force-dynamic'; // always fresh from the database
 
 export default async function Home() {
   const data = await getArchiveData();
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    name: SITE_NAME,
-    description: SITE_DESCRIPTION,
-    hasPart: data.events.slice(0, 100).map((e) => ({ '@type': 'Event', name: e.title, startDate: e.event_date, location: e.location ?? undefined, description: e.short_description ?? undefined })),
-  };
 
   return (
     <>
@@ -27,7 +24,7 @@ export default async function Home() {
         <Archive data={data} />
       </main>
       <SiteFooter />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(websiteLd()) }} />
     </>
   );
 }

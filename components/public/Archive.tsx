@@ -7,11 +7,12 @@ import { eventYear, formatEventDate, periodFor, sortChronological } from '@/lib/
 import Timeline, { type TimelineHandle } from './Timeline';
 import EventModal from './EventModal';
 import { VerificationBadge } from './EventDetail';
+import { eventPath, searchFold } from '@/lib/slug';
 
 type Filters = { q: string; from: string; to: string; actor: string; period: string; cats: string[] };
 const EMPTY: Filters = { q: '', from: '', to: '', actor: '', period: '', cats: [] };
 
-export const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+export const norm = searchFold; // accents removed, spelling variants unified (Qaddafi → Gaddafi)
 
 export default function Archive({ data }: { data: ArchiveData }) {
   const { periods, categories } = data;
@@ -52,19 +53,25 @@ export default function Archive({ data }: { data: ArchiveData }) {
 
   /* deep links: ?event=<id> */
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('event');
-    if (id && events.some((e) => e.id === id)) {
+    const params = new URLSearchParams(window.location.search);
+    const periodKey = params.get('period');
+    const period = periodKey ? periods.find((p) => p.slug === periodKey || p.id === periodKey) : null;
+    if (period) setTimeout(() => timeline.current?.zoomToPeriod(period.id), 50);
+    const key = params.get('event');
+    const id = events.find((e) => e.id === key || e.slug === key)?.id;
+    if (id) {
       setSelectedId(id);
       setTimeout(() => timeline.current?.scrollToEvent(id), 50);
     }
-  }, [events]);
+  }, [events, periods]);
   const select = useCallback((id: string | null) => {
     setSelectedId(id);
     const url = new URL(window.location.href);
-    if (id) url.searchParams.set('event', id); else url.searchParams.delete('event');
+    const ev = id ? events.find((e) => e.id === id) : null;
+    if (ev) url.searchParams.set('event', ev.slug || ev.id); else url.searchParams.delete('event');
     window.history.replaceState(null, '', url);
     if (id) timeline.current?.scrollToEvent(id);
-  }, []);
+  }, [events]);
 
   const reset = () => {
     setF(EMPTY);
@@ -177,10 +184,14 @@ export default function Archive({ data }: { data: ArchiveData }) {
             </div>
             <div className="md:col-span-3">
               <p className="text-[13px] text-ink-mute">{formatEventDate(featured)}{featured.location && ` · ${featured.location}`}</p>
-              <h3 className="mt-1 font-serif text-[30px] font-medium leading-tight">{featured.title}</h3>
+              <h3 className="mt-1 font-serif text-[30px] font-medium leading-tight"><a href={eventPath(featured)} className="hover:underline"
+                onClick={(ev) => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); select(featured.id); }}>{featured.title}</a></h3>
               <p className="mt-2.5 max-w-[68ch] text-[17px] leading-relaxed text-ink-soft">{featured.short_description}</p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
-                <button className="btn-primary" onClick={() => select(featured.id)}>Read the full entry</button>
+                <a className="btn-primary" href={eventPath(featured)}
+                  onClick={(ev) => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); select(featured.id); }}>
+                  Read the full entry
+                </a>
                 <VerificationBadge e={featured} />
                 <span className="text-[13px] text-ink-mute">{featured.resources.length} reference{featured.resources.length === 1 ? '' : 's'}</span>
               </div>

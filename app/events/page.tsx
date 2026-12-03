@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import EventsIndex from '@/components/public/EventsIndex';
 import { DemoNotice, SiteFooter, SiteHeader } from '@/components/public/SiteChrome';
 import { getArchiveData } from '@/lib/data';
+import { collectionLd, ldJson } from '@/lib/seo';
+import { sortChronological } from '@/lib/dates';
 
 export const dynamic = 'force-dynamic'; // always fresh from the database
 
@@ -25,6 +27,11 @@ export default async function EventsPage() {
         <EventsIndex data={data} />
       </main>
       <SiteFooter />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(collectionLd({
+        name: 'All events, chronologically', description: 'Every published entry in Libya Over Time, grouped by historical period.',
+        path: '/events', events: sortChronological(data.events, 'asc'),
+        crumbs: [{ name: 'Libya Over Time', path: '/' }, { name: 'All events', path: '/events' }],
+      })) }} />
     </>
   );
 }

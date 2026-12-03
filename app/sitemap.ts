@@ -1,14 +1,18 @@
 import type { MetadataRoute } from 'next';
-import { getArchiveData } from '@/lib/data';
+import { getArchiveData, getPublicPeople } from '@/lib/data';
+import { eventPath, periodPath } from '@/lib/slug';
+import { abs } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-  const { events } = await getArchiveData();
+  const [{ events, periods }, people] = await Promise.all([getArchiveData(), getPublicPeople()]);
+  const latest = events.reduce((m, e) => (e.updated_at > m ? e.updated_at : m), '1970-01-01');
   return [
-    { url: base, changeFrequency: 'weekly', priority: 1 },
-    { url: `${base}/events`, changeFrequency: 'weekly', priority: 0.8 },
-    ...events.map((e) => ({ url: `${base}/events/${e.id}`, lastModified: e.updated_at, priority: 0.6 })),
+    { url: abs('/'), lastModified: latest, changeFrequency: 'weekly', priority: 1 },
+    { url: abs('/events'), lastModified: latest, changeFrequency: 'weekly', priority: 0.8 },
+    ...periods.filter((p) => periodPath(p)).map((p) => ({ url: abs(periodPath(p)!), changeFrequency: 'monthly' as const, priority: 0.7 })),
+    ...events.map((e) => ({ url: abs(eventPath(e)), lastModified: e.updated_at, priority: 0.6 })),
+    ...people.map((p) => ({ url: abs(`/people/${p.slug}`), lastModified: p.updated, priority: 0.5 })),
   ];
 }

@@ -2,10 +2,21 @@ import type { Category, Period, TimelineEvent } from '@/lib/types';
 import { RESOURCE_TYPES } from '@/lib/types';
 import { formatEventDate, formatTimestamp, periodFor } from '@/lib/dates';
 import { hostname, safeUrl } from '@/lib/url';
+import { eventPath, periodPath, personPath } from '@/lib/slug';
+import CiteBox from './CiteBox';
+
+const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
+
+/** Chicago-style web citation. */
+export function citationFor(e: TimelineEvent) {
+  const updated = new Date(e.updated_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const accessed = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  return `“${e.title}.” Libya Over Time. Last modified ${updated}. Accessed ${accessed}. ${SITE}${eventPath(e)}.`;
+}
 
 /** Full event content. Pure/presentational: used in the modal, on /events/[id] and in admin preview. */
-export default function EventDetail({ event: e, periods, categories, headingLevel = 'h2' }: {
-  event: TimelineEvent; periods: Period[]; categories: Category[]; headingLevel?: 'h1' | 'h2';
+export default function EventDetail({ event: e, periods, categories, headingLevel = 'h2', showCitation = false }: {
+  event: TimelineEvent; periods: Period[]; categories: Category[]; headingLevel?: 'h1' | 'h2'; showCitation?: boolean;
 }) {
   const cat = categories.find((c) => c.id === e.category_id);
   const period = periodFor(e, periods);
@@ -22,7 +33,9 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
             {cat.name}
           </span>
         )}
-        {period && <span className="chip border-sand-300 text-ink-soft">{period.name}</span>}
+        {period && (periodPath(period)
+          ? <a href={periodPath(period)!} className="chip border-sand-300 text-ink-soft hover:border-ink-mute hover:text-ink">{period.name}</a>
+          : <span className="chip border-sand-300 text-ink-soft">{period.name}</span>)}
         <VerificationBadge e={e} />
       </div>
 
@@ -67,7 +80,13 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
         <section className="mt-6">
           <h3 className="eyebrow">Main actors</h3>
           <ul className="mt-2 flex flex-wrap gap-1.5">
-            {e.actors.map((a) => <li key={a.id} className="rounded-md bg-sand-200 px-2.5 py-1 text-sm text-ink">{a.name}</li>)}
+            {e.actors.map((a) => (
+              <li key={a.id}>
+                {personPath(a)
+                  ? <a href={personPath(a)!} className="block rounded-md bg-sand-200 px-2.5 py-1 text-sm text-ink hover:bg-sand-300">{a.name}</a>
+                  : <span className="block rounded-md bg-sand-200 px-2.5 py-1 text-sm text-ink">{a.name}</span>}
+              </li>
+            ))}
           </ul>
         </section>
       )}
@@ -107,6 +126,7 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
         <p className="mt-6 text-xs text-ink-mute">Keywords: {e.tags.join(', ')}</p>
       )}
       <p className="mt-2 text-xs text-ink-mute">Last updated {formatTimestamp(e.updated_at)}</p>
+      {showCitation && <CiteBox citation={citationFor(e)} />}
     </article>
   );
 }

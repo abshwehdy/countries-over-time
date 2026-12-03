@@ -2,6 +2,7 @@ import 'server-only';
 import { createHash } from 'node:crypto';
 import demo from '@/data/demo.json';
 import type { ArchiveData, Category, Period, TimelineEvent } from './types';
+import { slugify } from './slug';
 
 /** Same ids as `md5('<ns>:<key>')::uuid` in supabase/seed.sql, so links match in both modes. */
 const uuid = (s: string) => {
@@ -11,7 +12,7 @@ const uuid = (s: string) => {
 
 export function getDemoData(): ArchiveData {
   const periods: Period[] = demo.periods.map((p) => ({
-    id: uuid(`period:${p.key}`), name: p.name, start_year: p.start_year, end_year: p.end_year,
+    id: uuid(`period:${p.key}`), slug: slugify(p.name), name: p.name, start_year: p.start_year, end_year: p.end_year,
     description: p.description, color: p.color, display_order: p.display_order,
   }));
   const categories: Category[] = demo.categories.map((c) => ({
@@ -20,6 +21,7 @@ export function getDemoData(): ArchiveData {
   const now = new Date().toISOString();
   const events: TimelineEvent[] = demo.events.map((e: any) => ({
     id: uuid(`event:${e.key}`),
+    slug: slugify(`${e.event_date.slice(0, 4)} ${e.title}`),
     title: e.title,
     event_date: e.event_date,
     date_precision: e.date_precision,
@@ -37,7 +39,7 @@ export function getDemoData(): ArchiveData {
     is_featured: !!e.is_featured,
     status: 'published',
     created_at: now, updated_at: now,
-    actors: (e.actors as string[]).map((name) => ({ id: uuid(`actor:${name.toLowerCase()}`), name })),
+    actors: (e.actors as string[]).map((name) => ({ id: uuid(`actor:${name.toLowerCase()}`), slug: slugify(name), name })),
     resources: (e.resources ?? []).map((r: any) => ({
       title: r.title, url: r.url, resource_type: r.resource_type,
       publisher: r.publisher ?? null, publication_date: r.publication_date ?? null,

@@ -3,6 +3,7 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Category, Period, TimelineEvent } from '@/lib/types';
 import { currentYear, eventYear, formatShortDate } from '@/lib/dates';
+import { eventPath } from '@/lib/slug';
 
 /* ------------------------------------------------------------------ *
  * Layout
@@ -391,10 +392,16 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
                   }}
                 />
                 {!compact && (
-                  <button
-                    onClick={open}
+                  <a
+                    href={eventPath(e)}
+                    draggable={false}
+                    onClick={(ev) => {
+                      if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return; // new tab etc.
+                      ev.preventDefault();
+                      open();
+                    }}
                     tabIndex={-1}
-                    className={`absolute overflow-hidden rounded-lg border bg-white px-[11px] py-[7px] text-left transition hover:-translate-y-0.5 hover:border-sand-300 hover:shadow-[0_4px_14px_rgba(20,20,20,0.06)] ${placeholder ? 'border-dashed' : ''}`}
+                    className={`absolute block overflow-hidden rounded-lg border bg-white px-[11px] py-[7px] text-left transition hover:-translate-y-0.5 hover:border-sand-300 hover:shadow-[0_4px_14px_rgba(20,20,20,0.06)] ${placeholder ? 'border-dashed' : ''}`}
                     style={{
                       left: x - 10, top: cardTop(lane), width: CARD_W, height: CARD_H,
                       borderColor: selected ? color : '#ebebe8',
@@ -407,7 +414,7 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
                       {placeholder && <span className="rounded-sm bg-oxblood-soft px-1 text-[9.5px] font-semibold uppercase text-oxblood">Placeholder</span>}
                     </span>
                     <span className="line-clamp-2 text-[13px] font-medium leading-[1.2] text-ink">{e.title}</span>
-                  </button>
+                  </a>
                 )}
               </div>
             );
