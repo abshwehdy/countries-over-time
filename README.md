@@ -153,6 +153,10 @@ Constraints enforce the following: required fields, allowed enum values, http(s)
 - Any other host name (the `*.workers.dev` address, `www.`) is forwarded to `NEXT_PUBLIC_SITE_URL`.
 - Search understands common spelling variants (Gaddafi / Qaddafi / Kadhafi, Tripoli / Tarabulus, …); edit the list in `lib/slug.ts`.
 
+## Google Analytics (optional)
+
+Set `NEXT_PUBLIC_GA_ID` to your Google Tag Manager ID (`GTM-XXXXXXX`) or Google tag ID (`G-XXXXXXXXXX`) in `.env.local` and in Cloudflare's build variables, then rebuild. The tag loads on public pages only, never on `/admin`. Leave it empty to turn analytics off.
+
 ## Changing site text
 
 The site name, description and contact email are set at the top of `components/public/SiteChrome.tsx`. The footer text (About, Methodology, Corrections and Contact) is in the same file. Colours are in `tailwind.config.ts`; period and category colours can be changed from the admin dashboard.
