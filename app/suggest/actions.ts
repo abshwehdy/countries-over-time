@@ -2,7 +2,7 @@
 
 import { z } from 'zod';
 import { CONTACT_EMAIL } from '@/lib/site';
-import { escapeHtml, sendEmail } from '@/lib/email';
+import { escapeHtml, sendEmail, suggestionsInbox } from '@/lib/email';
 import { abs } from '@/lib/seo';
 import { UUID_RE } from '@/lib/slug';
 import { SUGGESTION_KINDS, kindLabel } from '@/lib/suggest';
@@ -85,7 +85,7 @@ export async function submitSuggestion(_: SuggestState, form: FormData): Promise
   const subjectBits = s.kind === 'correction' && s.event_title ? `: ${s.event_title}` : s.title ? `: ${s.title}` : '';
   const footer = saved ? `Saved in the dashboard: ${abs('/admin/submissions')}` : 'Not saved in the dashboard (database unavailable).';
   const mail = await sendEmail({
-    to: process.env.SUGGESTIONS_TO || CONTACT_EMAIL,
+    to: await suggestionsInbox(CONTACT_EMAIL),
     replyTo: s.email,
     subject: `[Libya Over Time] ${kindLabel(s.kind)}${subjectBits}`.slice(0, 180),
     text: rows.map(([k, v]) => `${k}:\n${v}`).join('\n\n') + `\n\n—\n${footer}`,
