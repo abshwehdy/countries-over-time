@@ -58,13 +58,12 @@ export function eventLd(e: TimelineEvent, periods: Period[], categories: Categor
         license: LICENCE.url,
         publisher: ORG(),
         image: safeUrl(e.image_url) ?? abs('/og.png'),
-        about: {
-          '@type': 'Event',
-          name: e.title,
-          startDate: isoDate(e),
-          description: e.short_description ?? undefined,
-          location: e.location ? { '@type': 'Place', name: e.location } : undefined,
-        },
+        // A historical event is described with the Article's own fields rather than a
+        // schema.org "Event": Google treats Event markup as an upcoming event listing
+        // (tickets, performers, venue) and flags every past event as incomplete.
+        about: { '@type': 'Thing', name: e.title, description: e.short_description ?? undefined },
+        temporalCoverage: isoDate(e),
+        contentLocation: e.location ? { '@type': 'Place', name: e.location } : undefined,
         mentions: e.actors.map((a) => ({
           '@type': 'Thing',
           name: a.name,
