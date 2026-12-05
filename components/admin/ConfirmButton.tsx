@@ -12,7 +12,7 @@ export default function ConfirmButton({ action, label, confirmLabel = 'Confirm',
   if (!armed) return <button type="button" className={className} disabled={disabled} onClick={() => setArmed(true)}>{label}</button>;
   return (
     <span className="inline-flex items-center gap-1">
-      <button type="button" className="btn bg-oxblood text-white hover:bg-oxblood/90" disabled={pending}
+      <button type="button" className="btn bg-oxblood text-paper hover:bg-oxblood/90" disabled={pending}
         onClick={() => start(async () => { try { await action(); setArmed(false); } catch (e: any) { if (e?.digest?.startsWith?.('NEXT_REDIRECT')) throw e; setErr(e?.message ?? 'Failed'); } })}>
         {pending ? '…' : confirmLabel}
       </button>

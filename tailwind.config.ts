@@ -6,14 +6,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        sand: { 50: '#ffffff', 100: '#ffffff', 200: '#f7f7f5', 300: '#e2e2de' },
-        ink: { DEFAULT: '#1a1c1e', soft: '#46494e', mute: '#72767c' },
-        olive: { DEFAULT: '#6e6b24', soft: '#f4f3e6' },
-        oxblood: { DEFAULT: '#9b2c2c', soft: '#faeceb' },
-        pine: { DEFAULT: '#1e5a44', soft: '#e7f1ec' },
-        line: '#ebebe8',
-        tint: '#f7f7f5',
-        cream: '#fbf3e3',
+        paper: 'rgb(var(--c-paper) / <alpha-value>)',
+        sand: { 50: 'rgb(var(--c-paper) / <alpha-value>)', 100: 'rgb(var(--c-paper) / <alpha-value>)', 200: 'rgb(var(--c-tint) / <alpha-value>)', 300: 'rgb(var(--c-rule) / <alpha-value>)' },
+        ink: { DEFAULT: 'rgb(var(--c-ink) / <alpha-value>)', soft: 'rgb(var(--c-ink-soft) / <alpha-value>)', mute: 'rgb(var(--c-ink-mute) / <alpha-value>)' },
+        olive: { DEFAULT: 'rgb(var(--c-olive) / <alpha-value>)', soft: 'rgb(var(--c-olive-soft) / <alpha-value>)' },
+        oxblood: { DEFAULT: 'rgb(var(--c-oxblood) / <alpha-value>)', soft: 'rgb(var(--c-oxblood-soft) / <alpha-value>)' },
+        pine: { DEFAULT: 'rgb(var(--c-pine) / <alpha-value>)', soft: 'rgb(var(--c-pine-soft) / <alpha-value>)' },
+        line: 'rgb(var(--c-line) / <alpha-value>)',
+        tint: 'rgb(var(--c-tint) / <alpha-value>)',
+        cream: 'rgb(var(--c-cream) / <alpha-value>)',
       },
       fontFamily: {
         serif: ['"Newsreader Variable"', 'Georgia', 'serif'],

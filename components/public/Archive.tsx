@@ -8,6 +8,7 @@ import Timeline, { type TimelineHandle } from './Timeline';
 import EventModal from './EventModal';
 import { VerificationBadge } from './EventDetail';
 import { eventPath, searchFold } from '@/lib/slug';
+import { C, dc } from '@/lib/data-colour';
 
 type Filters = { q: string; from: string; to: string; actor: string; period: string; cats: string[] };
 const EMPTY: Filters = { q: '', from: '', to: '', actor: '', period: '', cats: [] };
@@ -104,7 +105,7 @@ export default function Archive({ data }: { data: ArchiveData }) {
           {[...periods].sort((a, b) => b.start_year - a.start_year).map((p) => (
             <button key={p.id} onClick={() => timeline.current?.zoomToPeriod(p.id)} title="Zoom to this period"
               className="flex max-w-full flex-wrap items-center gap-x-2 py-1.5 text-left text-sm">
-              <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: p.color ?? '#46494e' }} />
+              <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: dc(p.color ?? '#46494e') }} />
               <span className="font-medium text-ink hover:underline">{p.name}</span>
               <span className="text-[13px] tabular-nums text-ink-mute">{p.start_year}–{p.end_year ?? 'now'}</span>
             </button>
@@ -158,8 +159,8 @@ export default function Archive({ data }: { data: ArchiveData }) {
               const color = c.color ?? '#1a1c1e';
               return (
                 <button key={c.id} onClick={() => toggleCat(c.id)} aria-pressed={on} className="chip min-h-[32px]"
-                  style={on ? { background: color, borderColor: color, color: '#fff' } : { borderColor: '#e2e2de', color: '#46494e' }}>
-                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: on ? '#fff' : color }} />
+                  style={on ? { background: color, borderColor: color, color: '#fff' } : { borderColor: C.rule, color: C.inkSoft }}>
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: on ? '#fff' : dc(color) }} />
                   {c.name}
                 </button>
               );

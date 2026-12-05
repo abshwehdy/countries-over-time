@@ -1,7 +1,8 @@
 /** The Libya Over Time mark: an L drawn as a timeline axis, with a pin marking one moment. */
 export default function LogoMark({ size = 28, className = '', reversed = false }: { size?: number; className?: string; reversed?: boolean }) {
-  const ink = reversed ? '#f7f7f5' : '#1a1c1e';
-  const pin = reversed ? '#d9605a' : '#9b2c2c';
+  // Theme colours, so the mark follows light and dark mode.
+  const ink = reversed ? 'rgb(var(--c-paper))' : 'rgb(var(--c-ink))';
+  const pin = 'rgb(var(--c-oxblood))';
   return (
     <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" focusable="false" className={className}>
       <rect x="12" y="8" width="7" height="48" rx="1" fill={ink} />

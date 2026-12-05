@@ -6,6 +6,7 @@ import { SiteFooter, SiteHeader } from '@/components/public/SiteChrome';
 import { getPublicPeriod } from '@/lib/data';
 import { periodPath } from '@/lib/slug';
 import { collectionLd, ldJson, ogImages } from '@/lib/seo';
+import { C, dc } from '@/lib/data-colour';
 
 export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ slug: string }> };
@@ -36,7 +37,7 @@ export default async function PeriodPage({ params }: Params) {
         <div className="pt-8"><Breadcrumbs items={[{ name: 'Timeline', href: '/' }, { name: 'All events', href: '/events' }, { name: period.name }]} /></div>
         <section className="pb-6 pt-5">
           <p className="flex items-center gap-2 text-sm tabular-nums text-ink-mute">
-            <span className="h-2.5 w-2.5 rounded-full" style={{ background: period.color ?? '#46494e' }} />
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: dc(period.color ?? '#46494e') }} />
             {span(period)} · {events.length} event{events.length === 1 ? '' : 's'}
           </p>
           <h1 className="mt-2 font-serif text-[36px] font-medium leading-[1.05] tracking-tight sm:text-5xl">{period.name}</h1>
@@ -52,7 +53,7 @@ export default async function PeriodPage({ params }: Params) {
           <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2">
             {others.filter((p) => p.id !== period.id && periodPath(p)).map((p) => (
               <li key={p.id} className="flex items-center gap-2 text-sm">
-                <span className="h-2 w-2 rounded-full" style={{ background: p.color ?? '#46494e' }} />
+                <span className="h-2 w-2 rounded-full" style={{ background: dc(p.color ?? '#46494e') }} />
                 <a href={periodPath(p)!} className="font-medium text-ink hover:underline">{p.name}</a>
                 <span className="tabular-nums text-ink-mute">{span(p)}</span>
               </li>

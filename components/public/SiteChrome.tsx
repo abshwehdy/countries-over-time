@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import CookieSettingsLink from './CookieSettingsLink';
 import LogoMark from '@/components/LogoMark';
+import ThemeToggle from '@/components/ThemeToggle';
 
 import { CONTACT_EMAIL, LICENCE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
@@ -17,13 +18,14 @@ export function SiteHeader({ active }: { active?: 'timeline' | 'events' | 'data'
     </Link>
   );
   return (
-    <header className="sticky top-0 z-30 border-b border-line border-t-[3px] border-t-oxblood bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line border-t-[3px] border-t-oxblood bg-paper/95 backdrop-blur">
       <div className="mx-auto flex min-h-[60px] max-w-[1180px] flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
-        <Link href="/" className="-ml-1 flex items-center gap-2 font-serif text-xl font-medium tracking-tight text-ink" aria-label={`${SITE_NAME}, home`}>
+        <Link href="/" className="order-1 -ml-1 flex items-center gap-2 font-serif text-xl font-medium tracking-tight text-ink" aria-label={`${SITE_NAME}, home`}>
           <LogoMark size={34} className="shrink-0" />
           <span>{SITE_NAME}</span>
         </Link>
-        <nav className="flex gap-1" aria-label="Main">
+        <ThemeToggle className="order-2 sm:order-3" />
+        <nav className="order-3 flex w-full gap-1 sm:order-2 sm:ml-auto sm:w-auto" aria-label="Main">
           {link('/', 'Timeline', active === 'timeline')}
           {link('/events', 'All events', active === 'events')}
           {link('/data', 'Data', active === 'data')}

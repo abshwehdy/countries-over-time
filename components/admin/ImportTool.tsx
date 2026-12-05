@@ -130,7 +130,7 @@ export default function ImportTool({ periods, categories, existing }: {
             <div className="mt-5 flex flex-wrap gap-2 text-sm">
               {([['all', `All rows (${counts.total})`], ['errors', `Errors (${counts.errors})`], ['warnings', `Warnings only (${counts.warnings})`]] as const).map(([k, label]) => (
                 <button key={k} onClick={() => setFilter(k)} aria-pressed={filter === k}
-                  className={`chip ${filter === k ? 'border-ink bg-ink text-white' : 'border-sand-300 text-ink-soft'}`}>{label}</button>
+                  className={`chip ${filter === k ? 'border-ink bg-ink text-paper' : 'border-sand-300 text-ink-soft'}`}>{label}</button>
               ))}
             </div>
             <div className="mt-3 max-h-[480px] overflow-auto rounded-md border border-line">
@@ -146,7 +146,7 @@ export default function ImportTool({ periods, categories, existing }: {
                     <th className="px-3 py-2 text-left font-medium">Check</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line bg-white">
+                <tbody className="divide-y divide-line bg-paper">
                   {shown.map((r) => <PreviewRow key={r.row} r={r} skipped={skipDuplicates && r.duplicate} />)}
                   {shown.length === 0 && <tr><td colSpan={7} className="px-3 py-6 text-center text-ink-mute">Nothing to show.</td></tr>}
                 </tbody>

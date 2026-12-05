@@ -1,6 +1,7 @@
 import type { Category, TimelineEvent } from '@/lib/types';
 import { formatShortDate } from '@/lib/dates';
 import { eventPath } from '@/lib/slug';
+import { C, dc } from '@/lib/data-colour';
 
 /** Plain, crawlable list of events (server-rendered). */
 export default function EventLinkList({ events, categories }: { events: TimelineEvent[]; categories: Category[] }) {
@@ -18,7 +19,7 @@ export default function EventLinkList({ events, categories }: { events: Timeline
               </span>
               {c && (
                 <span className="flex items-start gap-1.5 text-[13px] text-ink-mute sm:justify-end">
-                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: c.color ?? '#46494e' }} />
+                  <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: dc(c.color ?? '#46494e') }} />
                   {c.name}
                 </span>
               )}

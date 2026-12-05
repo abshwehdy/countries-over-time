@@ -4,6 +4,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffec
 import type { Category, Period, TimelineEvent } from '@/lib/types';
 import { currentYear, eventYear, formatShortDate } from '@/lib/dates';
 import { eventPath } from '@/lib/slug';
+import { C, dc } from '@/lib/data-colour';
 
 /* ------------------------------------------------------------------ *
  * Layout
@@ -100,7 +101,7 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
   const suppressClick = useRef(false);
 
   const scale = useMemo(() => buildScale(allEvents, periods, zoom), [allEvents, periods, zoom]);
-  const catColor = useCallback((id: string | null) => categories.find((c) => c.id === id)?.color ?? '#46494e', [categories]);
+  const catColor = useCallback((id: string | null) => dc(categories.find((c) => c.id === id)?.color ?? '#46494e'), [categories]);
   const compact = zoom < COMPACT_BELOW;
 
   /* ---------- positions + lane packing (alternating above / below) ---------- */
@@ -295,7 +296,7 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
 
       <div
         ref={trackRef}
-        className="timeline-track no-scrollbar relative overflow-x-auto overflow-y-hidden rounded-[10px] border border-line bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-pine/40"
+        className="timeline-track no-scrollbar relative overflow-x-auto overflow-y-hidden rounded-[10px] border border-line bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-pine/40"
         style={{ height: HEIGHT, touchAction: 'pan-x' }}
         tabIndex={0}
         role="region"
@@ -331,7 +332,7 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
               const y2 = lane < 2 ? AXIS_Y : t;
               return (
                 <div key={`s-${e.id}`} className="absolute w-px"
-                  style={{ left: x, top: y1, height: y2 - y1, background: selectedId === e.id ? catColor(e.category_id) : '#ebebe8' }} />
+                  style={{ left: x, top: y1, height: y2 - y1, background: selectedId === e.id ? catColor(e.category_id) : C.line }} />
               );
             })}
 
@@ -343,7 +344,7 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
                   style={{ left: t.x, top: AXIS_Y - (t.major ? 6 : 4), height: t.major ? 12 : 8 }} />
               )}
               <div
-                className={`absolute z-[2] -translate-x-1/2 bg-white px-1.5 text-xs tabular-nums ${t.major ? 'font-semibold text-ink' : 'text-ink-mute'}`}
+                className={`absolute z-[2] -translate-x-1/2 bg-paper px-1.5 text-xs tabular-nums ${t.major ? 'font-semibold text-ink' : 'text-ink-mute'}`}
                 style={{ left: t.x, top: AXIS_Y + 9 }}
               >
                 {t.y}
@@ -354,13 +355,13 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
           {/* period bands */}
           {bands.map(({ p, x1, x2 }) => {
             const labelLeft = Math.max(6, Math.min(Math.max(x1, view.left + 8), x2 - 150) - x1);
-            const color = p.color ?? '#46494e';
+            const color = dc(p.color ?? '#46494e');
             return (
               <button
                 key={p.id}
                 onClick={() => !suppressClick.current && zoomToPeriod(p.id)}
                 className="absolute overflow-hidden rounded-sm text-left"
-                style={{ left: x1 + 1, width: Math.max(2, x2 - x1 - 2), top: BAND_Y, height: 30, background: color + '1a', borderTop: `3px solid ${color}` }}
+                style={{ left: x1 + 1, width: Math.max(2, x2 - x1 - 2), top: BAND_Y, height: 30, background: `color-mix(in srgb, ${color} 10%, transparent)`, borderTop: `3px solid ${color}` }}
                 title={`${p.name} (${p.start_year}–${p.end_year ?? 'present'}) – click to zoom`}
               >
                 <span className="absolute top-1 whitespace-nowrap text-xs text-ink-soft" style={{ left: labelLeft }}>
@@ -386,8 +387,8 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
                   className="absolute z-[3] -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform hover:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine"
                   style={{
                     left: x, top: AXIS_Y, width: selected ? 16 : 12, height: selected ? 16 : 12,
-                    background: placeholder ? '#fff' : color,
-                    border: placeholder ? `2px dashed ${color}` : '2px solid #fff',
+                    background: placeholder ? C.paper : color,
+                    border: placeholder ? `2px dashed ${color}` : `2px solid ${C.paper}`,
                     boxShadow: `0 0 0 1px ${color}`,
                   }}
                 />
@@ -401,10 +402,10 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
                       open();
                     }}
                     tabIndex={-1}
-                    className={`absolute block overflow-hidden rounded-lg border bg-white px-[11px] py-[7px] text-left transition hover:-translate-y-0.5 hover:border-sand-300 hover:shadow-[0_4px_14px_rgba(20,20,20,0.06)] ${placeholder ? 'border-dashed' : ''}`}
+                    className={`absolute block overflow-hidden rounded-lg border bg-paper px-[11px] py-[7px] text-left transition hover:-translate-y-0.5 hover:border-sand-300 hover:shadow-[0_4px_14px_rgba(20,20,20,0.06)] ${placeholder ? 'border-dashed' : ''}`}
                     style={{
                       left: x - 10, top: cardTop(lane), width: CARD_W, height: CARD_H,
-                      borderColor: selected ? color : '#ebebe8',
+                      borderColor: selected ? color : C.line,
                       boxShadow: selected ? `0 0 0 1px ${color}` : undefined,
                     }}
                   >
@@ -442,7 +443,7 @@ function Minimap({ scale, periods, view, events, catColor, onJump }: {
   return (
     <div
       ref={ref}
-      className="relative mt-3 h-3.5 cursor-pointer select-none overflow-hidden rounded-md border border-line bg-white"
+      className="relative mt-3 h-3.5 cursor-pointer select-none overflow-hidden rounded-md border border-line bg-paper"
       style={{ touchAction: 'none' }}
       onPointerDown={(e) => { down.current = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); jump(e.clientX); }}
       onPointerMove={(e) => down.current && jump(e.clientX)}
@@ -452,7 +453,7 @@ function Minimap({ scale, periods, view, events, catColor, onJump }: {
       {periods.map((p) => {
         const x1 = scale.yearToX(p.end_year ?? scale.maxYear + 1);
         const x2 = scale.yearToX(Math.max(p.start_year, scale.minYear));
-        return <div key={p.id} className="absolute inset-y-0" style={{ left: pct(x1), width: pct(x2 - x1), background: (p.color ?? '#46494e') + '24' }} />;
+        return <div key={p.id} className="absolute inset-y-0" style={{ left: pct(x1), width: pct(x2 - x1), background: `color-mix(in srgb, ${dc(p.color ?? '#46494e')} 14%, transparent)` }} />;
       })}
       {events.map(({ e, x }) => (
         <div key={e.id} className="absolute inset-y-[3px] w-[2px]" style={{ left: pct(x), background: catColor(e.category_id) }} />

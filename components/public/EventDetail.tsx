@@ -5,6 +5,7 @@ import { hostname, safeUrl } from '@/lib/url';
 import { eventPath, periodPath, personPath } from '@/lib/slug';
 import CiteBox from './CiteBox';
 import ShareButton from './ShareButton';
+import { C, dc } from '@/lib/data-colour';
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
@@ -29,8 +30,8 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
     <article>
       <div className="flex flex-wrap items-center gap-2">
         {cat && (
-          <span className="chip border-transparent" style={{ background: (cat.color ?? '#4a4640') + '1a', color: cat.color ?? '#4a4640' }}>
-            <span className="h-1.5 w-1.5 rounded-full" style={{ background: cat.color ?? '#4a4640' }} />
+          <span className="chip cat-chip border-transparent" style={{ ['--cat' as string]: cat.color ?? '#4a4640' }}>
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: dc(cat.color ?? '#4a4640') }} />
             {cat.name}
           </span>
         )}
@@ -106,7 +107,7 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
             {grouped.map((g) => (
               <div key={g.value}>
                 <div className="text-xs font-medium text-ink-mute">{g.label}</div>
-                <ul className="mt-1 divide-y divide-sand-200 rounded-md border border-sand-300 bg-white">
+                <ul className="mt-1 divide-y divide-sand-200 rounded-md border border-sand-300 bg-paper">
                   {g.items.map((r, i) => (
                     <li key={r.id ?? i}>
                       <a href={safeUrl(r.url)!} target="_blank" rel="noopener noreferrer nofollow" className="group flex items-start justify-between gap-3 px-3 py-2.5 hover:bg-tint">

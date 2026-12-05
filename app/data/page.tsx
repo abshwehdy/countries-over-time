@@ -57,7 +57,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
             ['References', sourceCount.toLocaleString('en-GB')],
             ['Last updated', latest ? new Date(latest).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '—'],
           ].map(([k, v]) => (
-            <div key={k} className="bg-white px-4 py-3">
+            <div key={k} className="bg-paper px-4 py-3">
               <dt className="text-xs text-ink-mute">{k}</dt>
               <dd className="mt-0.5 font-serif text-xl font-medium">{v}</dd>
             </div>

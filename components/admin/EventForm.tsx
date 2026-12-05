@@ -166,7 +166,7 @@ export default function EventForm({ event, notes, periods, categories, knownActo
         </div>
         <div className="md:col-span-2">
           <label className="label" htmlFor="actor">Main actors <span className="font-normal text-ink-mute">(people, institutions, groups – press Enter to add)</span></label>
-          <div className="flex flex-wrap gap-1.5 rounded-md border border-sand-300 bg-white p-2">
+          <div className="flex flex-wrap gap-1.5 rounded-md border border-sand-300 bg-paper p-2">
             {d.actors.map((a) => (
               <span key={a} className="inline-flex items-center gap-1 rounded bg-sand-200 px-2 py-0.5 text-sm">
                 {a}
@@ -196,7 +196,7 @@ export default function EventForm({ event, notes, periods, categories, knownActo
           {d.resources.map((r, i) => {
             const upd = (patch: Partial<Draft['resources'][number]>) => set('resources', d.resources.map((x, j) => (j === i ? { ...x, ...patch } : x)));
             return (
-              <div key={i} className="grid gap-2 rounded-md border border-sand-300 bg-white p-3 md:grid-cols-12">
+              <div key={i} className="grid gap-2 rounded-md border border-sand-300 bg-paper p-3 md:grid-cols-12">
                 <div className="md:col-span-5">
                   <label className="label">Resource title</label>
                   <input className="input" value={r.title} onChange={(e) => upd({ title: e.target.value })} />

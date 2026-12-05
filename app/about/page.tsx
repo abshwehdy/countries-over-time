@@ -126,6 +126,10 @@ export default function AboutPage() {
             Supabase. Like any web host, they process technical data such as IP addresses to deliver and protect the site.
           </li>
           <li>
+            <strong className="font-medium text-ink">Light or dark mode.</strong> If you switch themes, your choice is saved in your own
+            browser (local storage) so the site remembers it. It is not a cookie and is never sent to us.
+          </li>
+          <li>
             <strong className="font-medium text-ink">Data downloads.</strong> When you{' '}
             <Link href="/data" className="text-oxblood underline underline-offset-2">request the dataset</Link>, we store the name, email,
             role, organisation, country and purpose you give us, so we know who uses the archive and, if you ask, can tell you about major

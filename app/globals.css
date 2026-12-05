@@ -7,22 +7,59 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
+/* Colours as RGB channels, so Tailwind's opacity modifiers (bg-oxblood/30) keep working.
+   Light is the default; [data-theme="dark"] is set on <html> by the theme script in app/layout.tsx. */
+:root {
+  color-scheme: light;
+  --c-paper: 255 255 255;
+  --c-tint: 247 247 245;
+  --c-line: 235 235 232;
+  --c-rule: 226 226 222;
+  --c-ink: 26 28 30;
+  --c-ink-soft: 70 73 78;
+  --c-ink-mute: 114 118 124;
+  --c-olive: 110 107 36;
+  --c-olive-soft: 244 243 230;
+  --c-oxblood: 155 44 44;
+  --c-oxblood-soft: 250 236 235;
+  --c-pine: 30 90 68;
+  --c-pine-soft: 231 241 236;
+  --c-cream: 251 243 227;
+  --data-lift: 0%; /* how much data colours (periods, categories) are lightened */
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --c-paper: 20 21 23;
+  --c-tint: 28 30 33;
+  --c-line: 42 45 49;
+  --c-rule: 58 62 67;
+  --c-ink: 236 236 234;
+  --c-ink-soft: 196 198 201;
+  --c-ink-mute: 155 160 166;
+  --c-olive: 210 201 127;
+  --c-olive-soft: 46 44 23;
+  --c-oxblood: 224 114 107;
+  --c-oxblood-soft: 59 31 30;
+  --c-pine: 114 196 163;
+  --c-pine-soft: 23 50 42;
+  --c-cream: 42 37 25;
+  --data-lift: 40%;
+}
 html { scroll-behavior: smooth; }
-body { @apply bg-sand-100 text-ink font-sans antialiased; }
-::selection { background: #f4f3e6; }
+body { @apply bg-paper text-ink font-sans antialiased; }
+::selection { background: rgb(var(--c-olive-soft)); }
 
 @layer components {
   .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-mute; }
   .btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-pine/50 disabled:opacity-50; }
   .btn-primary { @apply btn bg-ink text-sand-50 hover:bg-ink-soft; }
-  .btn-ghost { @apply btn border border-sand-300 bg-white text-ink hover:bg-tint; }
-  .icon-btn { @apply inline-flex h-[38px] w-[38px] items-center justify-center rounded-full border border-sand-300 bg-white text-lg leading-none text-ink-soft transition-colors hover:bg-tint hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-pine/50; }
+  .btn-ghost { @apply btn border border-sand-300 bg-paper text-ink hover:bg-tint; }
+  .icon-btn { @apply inline-flex h-[38px] w-[38px] items-center justify-center rounded-full border border-sand-300 bg-paper text-lg leading-none text-ink-soft transition-colors hover:bg-tint hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-pine/50; }
   .btn-danger { @apply btn border border-oxblood/30 bg-sand-50 text-oxblood hover:bg-oxblood-soft; }
-  .input { @apply w-full rounded-md border border-sand-300 bg-white px-3 py-2 text-sm text-ink placeholder:text-ink-mute/70 focus:border-pine focus:outline-none focus:ring-2 focus:ring-pine/20; }
+  .input { @apply w-full rounded-md border border-sand-300 bg-paper px-3 py-2 text-sm text-ink placeholder:text-ink-mute/70 focus:border-pine focus:outline-none focus:ring-2 focus:ring-pine/20; }
   .label { @apply mb-1 block text-xs font-medium text-ink-soft; }
   .chip { @apply inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors; }
-  .card { @apply rounded-[10px] border border-line bg-white; }
+  .card { @apply rounded-[10px] border border-line bg-paper; }
   .prose-archive p { @apply mb-3 leading-relaxed; }
 }
 
@@ -37,3 +74,12 @@ body { @apply bg-sand-100 text-ink font-sans antialiased; }
 
 @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .animate-fade-up { animation: fadeUp 220ms ease-out both; }
+
+/* A category chip tinted with its data colour (set as --cat); lightened in dark mode. */
+.cat-chip { --c: color-mix(in srgb, var(--cat) calc(100% - var(--data-lift)), white); color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+
+/* Light/dark switch: the knob follows the theme on <html>, even before scripts run. */
+.theme-moon { display: none; }
+:root[data-theme='dark'] .theme-knob { transform: translateX(22px); }
+:root[data-theme='dark'] .theme-sun { display: none; }
+:root[data-theme='dark'] .theme-moon { display: block; }

@@ -1,5 +1,6 @@
 import type { Category, TimelineEvent } from '@/lib/types';
 import { eventPath } from '@/lib/slug';
+import { C, dc } from '@/lib/data-colour';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const TZ = 'Africa/Tripoli';
@@ -53,7 +54,7 @@ export default function OnThisDay({ events, categories }: { events: TimelineEven
                   </span>
                   <span>
                     <span className="flex items-center gap-2 font-medium text-ink group-hover:underline">
-                      {c && <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: c.color ?? '#46494e' }} />}
+                      {c && <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: dc(c.color ?? '#46494e') }} />}
                       {e.title}
                     </span>
                     {e.short_description && <span className="mt-0.5 block text-sm text-ink-soft">{e.short_description}</span>}

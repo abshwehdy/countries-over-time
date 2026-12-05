@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { requireStaff } from '@/lib/auth';
 import LogoMark from '@/components/LogoMark';
+import ThemeToggle from '@/components/ThemeToggle';
 import { signOut } from '../actions';
 
 export const metadata: Metadata = { title: 'Dashboard', robots: { index: false, follow: false } };
@@ -21,7 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   ];
   return (
     <div className="min-h-screen">
-      <header className="border-b border-line border-t-[3px] border-t-oxblood bg-white">
+      <header className="border-b border-line border-t-[3px] border-t-oxblood bg-paper">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-6">
             <Link href="/admin" className="flex items-center gap-1.5 font-serif text-lg font-medium"><LogoMark size={28} />Libya Over Time <span className="text-ink-mute">· Editorial</span></Link>
@@ -32,6 +33,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="flex items-center gap-3 text-xs text-ink-mute">
             <a href="/" target="_blank" rel="noopener" className="hover:text-ink">View public site ↗</a>
             <span>{user.email} · <span className="font-medium uppercase text-ink-soft">{role}</span></span>
+            <ThemeToggle />
             <form action={signOut}><button className="btn-ghost !py-1 !text-xs">Sign out</button></form>
           </div>
         </div>

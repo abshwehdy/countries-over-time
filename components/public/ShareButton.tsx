@@ -84,12 +84,12 @@ export default function ShareButton({ path, title, dateLabel, itemId }: { path: 
   return (
     <div ref={wrap} className="relative">
       <button ref={button} type="button" onClick={onClick} aria-haspopup="menu" aria-expanded={open}
-        className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-white px-3 py-1 text-[13px] font-medium text-ink-soft hover:border-ink-mute hover:text-ink">
+        className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-paper px-3 py-1 text-[13px] font-medium text-ink-soft hover:border-ink-mute hover:text-ink">
         <ShareIcon /> Share
       </button>
       {open && (
         <div role="menu" aria-label="Share this event"
-          className="absolute right-0 z-30 mt-2 w-52 overflow-hidden rounded-md border border-line bg-white py-1 shadow-[0_8px_24px_rgba(26,28,30,0.12)]"
+          className="absolute right-0 z-30 mt-2 w-52 overflow-hidden rounded-md border border-line bg-paper py-1 shadow-[0_8px_24px_rgba(26,28,30,0.12)]"
           onKeyDown={(ev) => {
             const items = Array.from(ev.currentTarget.querySelectorAll<HTMLElement>('[role=menuitem]'));
             const i = items.indexOf(document.activeElement as HTMLElement);

@@ -71,7 +71,7 @@ export default function EventsTable({ events, periods, categories, isAdmin }: {
               <th className="px-3 py-2 text-right font-medium">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-sand-200 bg-white">
+          <tbody className="divide-y divide-sand-200 bg-paper">
             {rows.map((e) => (
               <tr key={e.id} className="align-top hover:bg-tint">
                 <td className="whitespace-nowrap px-3 py-2.5 tabular-nums text-ink-soft">{formatShortDate(e)}</td>

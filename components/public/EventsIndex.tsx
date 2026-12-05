@@ -6,6 +6,7 @@ import { eventYear, formatShortDate, periodFor } from '@/lib/dates';
 import EventModal from './EventModal';
 import { norm } from './Archive';
 import { eventPath, periodPath } from '@/lib/slug';
+import { C, dc } from '@/lib/data-colour';
 
 export default function EventsIndex({ data }: { data: ArchiveData }) {
   const { periods, categories } = data;
@@ -48,7 +49,7 @@ export default function EventsIndex({ data }: { data: ArchiveData }) {
       {groups.map(({ p, items }) => (
         <section key={p?.id ?? 'other'} className="mt-10">
           <h2 className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-serif text-[21px] font-medium leading-tight sm:text-2xl">
-            <span className="h-2.5 w-2.5 shrink-0 self-center rounded-full" style={{ background: p?.color ?? '#72767c' }} />
+            <span className="h-2.5 w-2.5 shrink-0 self-center rounded-full" style={{ background: dc(p?.color ?? '#72767c') }} />
             {p && periodPath(p) ? <a href={periodPath(p)!} className="hover:underline">{p.name}</a> : (p?.name ?? 'Other')}
             <span className="font-sans text-sm font-normal text-ink-mute">
               {p ? `${p.start_year}–${p.end_year ?? 'present'} · ` : ''}{items.length} event{items.length === 1 ? '' : 's'}
@@ -69,7 +70,7 @@ export default function EventsIndex({ data }: { data: ArchiveData }) {
                     </span>
                     {c && (
                       <span className="flex items-start gap-1.5 text-[13px] text-ink-mute sm:justify-end">
-                        <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: c.color ?? '#46494e' }} />
+                        <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: dc(c.color ?? '#46494e') }} />
                         {c.name}
                       </span>
                     )}
