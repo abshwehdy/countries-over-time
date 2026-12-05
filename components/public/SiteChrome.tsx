@@ -19,13 +19,14 @@ export function SiteHeader({ active }: { active?: 'timeline' | 'events' | 'data'
   );
   return (
     <header className="sticky top-0 z-30 print:hidden border-b border-line border-t-[3px] border-t-oxblood bg-paper/95 backdrop-blur">
-      <div className="mx-auto flex min-h-[60px] max-w-[1180px] flex-wrap items-center justify-between gap-2 px-4 sm:px-6">
-        <Link href="/" className="order-1 -ml-1 flex items-center gap-2 font-serif text-xl font-medium tracking-tight text-ink" aria-label={`${SITE_NAME}, home`}>
-          <LogoMark size={34} className="shrink-0" />
+      <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-2 px-4 pt-3 sm:min-h-[60px] sm:px-6 sm:py-0">
+        {/* The mark's drawing starts 12/64 in from its box, hence the negative margin to align the L with the page edge. */}
+        <Link href="/" className="order-1 -ml-[6px] flex items-center gap-1.5 font-serif text-[21px] font-medium leading-none tracking-tight text-ink sm:-ml-[7px] sm:text-[22px]" aria-label={`${SITE_NAME}, home`}>
+          <LogoMark size={34} className="shrink-0 -translate-y-[2px]" />
           <span>{SITE_NAME}</span>
         </Link>
-        <ThemeToggle className="order-2 sm:order-3" />
-        <nav className="order-3 flex w-full gap-1 sm:order-2 sm:ml-auto sm:w-auto" aria-label="Main">
+        <ThemeToggle className="order-2 sm:order-3 sm:ml-3" />
+        <nav className="order-3 -mx-2.5 mt-2 flex w-[calc(100%+20px)] gap-0.5 pb-1 sm:order-2 sm:mx-0 sm:ml-auto sm:mt-0 sm:w-auto sm:gap-1 sm:pb-0" aria-label="Main">
           {link('/', 'Timeline', active === 'timeline')}
           {link('/events', 'All events', active === 'events')}
           {link('/data', 'Data', active === 'data')}
