@@ -105,7 +105,10 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
       )}
 
       <section className="mt-6">
-        <h3 className="eyebrow">References & resources</h3>
+        <div className="flex items-baseline justify-between gap-3">
+          <h3 className="eyebrow">References & resources</h3>
+          {showSuggest && <a href="/sources" className="text-xs text-ink-mute hover:text-ink hover:underline print:hidden">All sources →</a>}
+        </div>
         {grouped.length === 0 ? (
           <p className="mt-2 text-sm italic text-ink-mute">No references have been attached to this entry yet.</p>
         ) : (

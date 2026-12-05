@@ -11,6 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: abs('/'), lastModified: latest, changeFrequency: 'weekly', priority: 1 },
     { url: abs('/events'), lastModified: latest, changeFrequency: 'weekly', priority: 0.8 },
+    { url: abs('/sources'), lastModified: latest, changeFrequency: 'weekly', priority: 0.6 },
     { url: abs('/data'), lastModified: latest, changeFrequency: 'monthly', priority: 0.5 },
     { url: abs('/suggest'), changeFrequency: 'yearly', priority: 0.3 },
     { url: abs('/about'), changeFrequency: 'yearly', priority: 0.4 },

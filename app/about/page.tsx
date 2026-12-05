@@ -68,7 +68,8 @@ export default function AboutPage() {
         <P>
           Sources are grouped by type on each entry: academic research, news and historical archives, official government documents, United
           Nations documents, books, and photographs or video. Entries are reviewed and updated as new evidence comes to light, and each shows
-          when it was last updated.
+          when it was last updated.{' '}All references are gathered in the{' '}
+          <Link href="/sources" className="text-oxblood underline underline-offset-2">sources library</Link>.
         </P>
 
         <H2 id="cite">How to cite</H2>

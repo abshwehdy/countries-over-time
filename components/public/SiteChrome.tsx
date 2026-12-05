@@ -63,6 +63,7 @@ export function SiteFooter() {
           {col('Explore', [
             { href: '/', label: 'Timeline' },
             { href: '/events', label: 'All events' },
+            { href: '/sources', label: 'Sources library' },
             { href: '/data', label: 'Download the data' },
           ])}
         </div>
