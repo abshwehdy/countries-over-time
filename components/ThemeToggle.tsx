@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 export const THEME_KEY = 'lot_theme';
 
 /** Runs in <head> before the page paints, so the right theme shows at once (no flash). */
-export const themeInitScript = `(function(){try{var s=localStorage.getItem('${THEME_KEY}');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})()`;
+export const themeInitScript = `(function(){try{var s=localStorage.getItem('${THEME_KEY}');var d=s?s==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(location.pathname==='/embed'){var q=new URLSearchParams(location.search).get('theme');d=q==='dark'?true:q==='light'?false:window.matchMedia('(prefers-color-scheme: dark)').matches}document.documentElement.dataset.theme=d?'dark':'light'}catch(e){}})()`;
 
 const current = () => (typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 

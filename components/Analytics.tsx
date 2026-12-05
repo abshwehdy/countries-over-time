@@ -29,7 +29,7 @@ export default function Analytics() {
     return () => window.removeEventListener(CONSENT_EVENT, onChange);
   }, []);
 
-  const load = ENABLED && consent === 'granted' && !pathname?.startsWith('/admin');
+  const load = ENABLED && consent === 'granted' && !pathname?.startsWith('/admin') && pathname !== '/embed';
 
   return (
     <>

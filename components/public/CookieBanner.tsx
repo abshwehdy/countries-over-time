@@ -18,7 +18,7 @@ export default function CookieBanner({ enabled }: { enabled: boolean }) {
     return () => window.removeEventListener(OPEN_SETTINGS_EVENT, reopen);
   }, [enabled]);
 
-  if (!enabled || !open || pathname?.startsWith('/admin')) return null;
+  if (!enabled || !open || pathname?.startsWith('/admin') || pathname === '/embed') return null;
 
   const choose = (v: 'granted' | 'denied') => {
     setConsent(v);

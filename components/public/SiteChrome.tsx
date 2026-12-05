@@ -65,6 +65,7 @@ export function SiteFooter() {
             { href: '/events', label: 'All events' },
             { href: '/sources', label: 'Sources library' },
             { href: '/data', label: 'Download the data' },
+            { href: '/embed-timeline', label: 'Embed the timeline' },
           ])}
         </div>
         <div className="lg:col-span-3">
