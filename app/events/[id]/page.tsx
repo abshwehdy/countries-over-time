@@ -20,12 +20,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { event } = found;
   const title = `${event.title} (${formatEventDate(event)})`;
   const description = event.short_description ?? `${event.title}: an entry in Libya Over Time, a referenced archive of Libya's modern history.`;
+  // A share image made for this event (title, date, category); ?v= changes when the entry is edited,
+  // so platforms fetch the new version. Placeholder entries keep the site's general image.
+  const shareImage = event.verification_status === 'placeholder'
+    ? ogImages(null, event.title)
+    : [{ url: `/og/event/${encodeURIComponent(event.slug || event.id)}?v=${Math.floor(Date.parse(event.updated_at) / 1000)}`, width: 1200, height: 630, alt: `${event.title} – Libya Over Time` }];
   return {
     title,
     description,
     alternates: { canonical: eventPath(event) },
-    openGraph: { type: 'article', title, description, url: eventPath(event), modifiedTime: event.updated_at, images: ogImages(event.image_url, event.title) },
-    twitter: { card: 'summary_large_image', title, description, images: ogImages(event.image_url, event.title).map((i) => i.url) },
+    openGraph: { type: 'article', title, description, url: eventPath(event), modifiedTime: event.updated_at, images: shareImage },
+    twitter: { card: 'summary_large_image', title, description, images: shareImage.map((i) => i.url) },
   };
 }
 

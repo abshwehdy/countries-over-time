@@ -4,6 +4,7 @@ import { formatEventDate, formatTimestamp, periodFor } from '@/lib/dates';
 import { hostname, safeUrl } from '@/lib/url';
 import { eventPath, periodPath, personPath } from '@/lib/slug';
 import CiteBox from './CiteBox';
+import ShareButton from './ShareButton';
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
@@ -37,6 +38,11 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
           ? <a href={periodPath(period)!} className="chip border-sand-300 text-ink-soft hover:border-ink-mute hover:text-ink">{period.name}</a>
           : <span className="chip border-sand-300 text-ink-soft">{period.name}</span>)}
         <VerificationBadge e={e} />
+        {showSuggest && e.verification_status !== 'placeholder' && (
+          <div className="ml-auto">
+            <ShareButton path={eventPath(e)} title={e.title} dateLabel={formatEventDate(e)} itemId={e.slug || e.id} />
+          </div>
+        )}
       </div>
 
       <p className="mt-4 text-sm font-medium tabular-nums text-ink-mute">
