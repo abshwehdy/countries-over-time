@@ -5,15 +5,20 @@ import { hostname, safeUrl } from '@/lib/url';
 import { eventPath, periodPath, personPath } from '@/lib/slug';
 import CiteBox from './CiteBox';
 import ShareButton from './ShareButton';
+import PrintButton from './PrintButton';
+import { cite } from '@/lib/cite';
 import { C, dc } from '@/lib/data-colour';
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
-/** Chicago-style web citation. */
+/** What the citation box needs about an entry. */
+export function citeSourceFor(e: TimelineEvent) {
+  return { title: e.title, url: `${SITE}${eventPath(e)}`, modified: e.updated_at, key: e.slug || e.id };
+}
+
+/** Chicago-style web citation (the default style). */
 export function citationFor(e: TimelineEvent) {
-  const updated = new Date(e.updated_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  const accessed = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  return `“${e.title}.” Libya Over Time. Last modified ${updated}. Accessed ${accessed}. ${SITE}${eventPath(e)}.`;
+  return cite('chicago', citeSourceFor(e));
 }
 
 /** Full event content. Pure/presentational: used in the modal, on /events/[id] and in admin preview. */
@@ -40,7 +45,8 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
           : <span className="chip border-sand-300 text-ink-soft">{period.name}</span>)}
         <VerificationBadge e={e} />
         {showSuggest && e.verification_status !== 'placeholder' && (
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2 print:hidden">
+            {showCitation && <PrintButton />}
             <ShareButton path={eventPath(e)} title={e.title} dateLabel={formatEventDate(e)} itemId={e.slug || e.id} />
           </div>
         )}
@@ -116,8 +122,9 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
                           <span className="block text-xs text-ink-mute">
                             {[r.publisher, r.publication_date, hostname(r.url)].filter(Boolean).join(' · ')}
                           </span>
+                          <span className="hidden break-all text-[8.5pt] text-ink-soft print:block">{r.url}</span>
                         </span>
-                        <span aria-hidden className="mt-0.5 text-ink-mute">↗</span>
+                        <span aria-hidden className="mt-0.5 text-ink-mute print:hidden">↗</span>
                         <span className="sr-only">(opens in a new tab)</span>
                       </a>
                     </li>
@@ -134,14 +141,20 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
       )}
       <p className="mt-2 text-xs text-ink-mute">Last updated {formatTimestamp(e.updated_at)}</p>
       {showSuggest && e.verification_status !== 'placeholder' && (
-        <p className="mt-4 text-sm text-ink-soft">
+        <p className="mt-4 text-sm text-ink-soft print:hidden">
           Spotted an error or have a source?{' '}
           <a href={`/suggest?event=${encodeURIComponent(e.slug || e.id)}`} className="font-medium text-oxblood underline underline-offset-2 hover:text-ink">
             Suggest a correction
           </a>
         </p>
       )}
-      {showCitation && <CiteBox citation={citationFor(e)} />}
+      {showCitation && <CiteBox source={citeSourceFor(e)} />}
+      {showCitation && (
+        <p className="mt-6 hidden border-t border-line pt-3 text-[9pt] leading-relaxed text-ink-soft print:block">
+          <strong className="font-medium text-ink">Cite as:</strong> {citationFor(e)}
+          <br />Text licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0).
+        </p>
+      )}
     </article>
   );
 }

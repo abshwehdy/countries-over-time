@@ -27,7 +27,7 @@ export default function CookieBanner({ enabled }: { enabled: boolean }) {
 
   return (
     <div role="dialog" aria-live="polite" aria-label="Cookie choice"
-      className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-6 sm:pb-6">
+      className="fixed inset-x-0 bottom-0 z-40 px-3 pb-3 sm:px-6 sm:pb-6 print:hidden">
       <div className="mx-auto flex max-w-3xl flex-col gap-3 rounded-xl border border-sand-300 bg-paper p-4 shadow-[0_8px_30px_rgba(20,20,20,0.12)] sm:flex-row sm:items-center sm:gap-5 sm:p-5">
         <p className="flex-1 text-sm leading-relaxed text-ink-soft">
           With your permission, we use Google Analytics cookies to count visits and see which pages are read. Nothing is loaded unless you

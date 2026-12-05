@@ -42,7 +42,10 @@ export default async function PeriodPage({ params }: Params) {
           </p>
           <h1 className="mt-2 font-serif text-[36px] font-medium leading-[1.05] tracking-tight sm:text-5xl">{period.name}</h1>
           {period.description && <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-ink-soft">{period.description}</p>}
-          <p className="mt-4 text-sm"><a href={`/?period=${period.slug}`} className="font-medium text-oxblood hover:underline">See this period on the timeline →</a></p>
+          <p className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <a href={`/?period=${period.slug}`} className="font-medium text-oxblood hover:underline">See this period on the timeline →</a>
+            <a href={`${periodPath(period)}/print`} className="font-medium text-ink-soft hover:text-ink hover:underline">Printable edition (PDF)</a>
+          </p>
         </section>
 
         <h2 className="mb-3 font-serif text-2xl font-medium">Events, in order</h2>

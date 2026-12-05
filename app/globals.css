@@ -83,3 +83,32 @@ body { @apply bg-paper text-ink font-sans antialiased; }
 :root[data-theme='dark'] .theme-knob { transform: translateX(22px); }
 :root[data-theme='dark'] .theme-sun { display: none; }
 :root[data-theme='dark'] .theme-moon { display: block; }
+
+/* Printing and "Save as PDF": always light, no site chrome or buttons, no page breaks inside entries. */
+@media print {
+  :root, :root[data-theme='dark'] {
+    color-scheme: light;
+  --c-paper: 255 255 255;
+  --c-tint: 247 247 245;
+  --c-line: 235 235 232;
+  --c-rule: 226 226 222;
+  --c-ink: 26 28 30;
+  --c-ink-soft: 70 73 78;
+  --c-ink-mute: 114 118 124;
+  --c-olive: 110 107 36;
+  --c-olive-soft: 244 243 230;
+  --c-oxblood: 155 44 44;
+  --c-oxblood-soft: 250 236 235;
+  --c-pine: 30 90 68;
+  --c-pine-soft: 231 241 236;
+  --c-cream: 251 243 227;
+    --data-lift: 0%;
+  }
+  @page { margin: 16mm 15mm 18mm; }
+  html, body { background: #fff !important; }
+  body { font-size: 10.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: inherit !important; text-decoration: none !important; }
+  li, figure, section, .print-keep { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+  .print-entry + .print-entry { border-top: 1px solid rgb(var(--c-line)); padding-top: 14pt; margin-top: 14pt; }
+}

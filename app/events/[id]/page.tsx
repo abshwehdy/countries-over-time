@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import EventDetail from '@/components/public/EventDetail';
 import Breadcrumbs from '@/components/public/Breadcrumbs';
+import PrintMasthead from '@/components/public/PrintMasthead';
 import { SiteFooter, SiteHeader } from '@/components/public/SiteChrome';
 import { getPublicEvent } from '@/lib/data';
 import { formatEventDate, formatShortDate, periodFor, sortChronological } from '@/lib/dates';
@@ -50,7 +51,8 @@ export default async function EventPage({ params }: Params) {
   return (
     <>
       <SiteHeader active="events" />
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-10 print:max-w-none print:p-0">
+        <PrintMasthead path={eventPath(event)} />
         <Breadcrumbs items={[
           { name: 'Timeline', href: '/' },
           ...(period ? [{ name: period.name, href: periodPath(period) ?? undefined }] : [{ name: 'All events', href: '/events' }]),
@@ -60,7 +62,7 @@ export default async function EventPage({ params }: Params) {
           <EventDetail event={event} periods={data.periods} categories={data.categories} headingLevel="h1" showCitation showSuggest />
         </div>
 
-        <nav aria-label="Earlier and later events" className="mt-10 grid gap-3 border-t border-line pt-6 sm:grid-cols-2">
+        <nav aria-label="Earlier and later events" className="mt-10 grid print:hidden gap-3 border-t border-line pt-6 sm:grid-cols-2">
           {before ? (
             <a href={eventPath(before)} className="rounded-lg border border-line p-4 hover:bg-tint">
               <span className="text-xs text-ink-mute">← Earlier · {formatShortDate(before)}</span>
@@ -74,7 +76,7 @@ export default async function EventPage({ params }: Params) {
             </a>
           )}
         </nav>
-        <p className="mt-6 flex flex-wrap gap-4 text-sm">
+        <p className="mt-6 flex flex-wrap gap-4 text-sm print:hidden">
           <a href={`/?event=${event.slug || event.id}`} className="text-ink-soft hover:text-ink">View on the timeline</a>
           <a href="/events" className="text-ink-soft hover:text-ink">All events</a>
           {period && periodPath(period) && <a href={periodPath(period)!} className="text-ink-soft hover:text-ink">More from {period.name}</a>}
