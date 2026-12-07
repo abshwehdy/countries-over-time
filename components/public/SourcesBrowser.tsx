@@ -95,7 +95,7 @@ export default function SourcesBrowser({ sources }: { sources: LibrarySource[] }
           <li key={s.key} className="py-4">
             <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="group inline">
               <span className="font-medium text-ink group-hover:text-pine group-hover:underline">{s.title}</span>
-              <span aria-hidden className="ml-1 text-ink-mute">↗</span>
+              <span aria-hidden className="ms-1 text-ink-mute">↗</span>
               <span className="sr-only">(opens in a new tab)</span>
             </a>
             <p className="mt-1 text-[13px] text-ink-mute">
@@ -129,7 +129,7 @@ function Cited({ s }: { s: LibrarySource }) {
         </span>
       ))}
       {s.citedBy.length > 3 && (
-        <button type="button" onClick={() => setOpen((o) => !o)} className="ml-2 font-medium text-oxblood hover:underline">
+        <button type="button" onClick={() => setOpen((o) => !o)} className="ms-2 font-medium text-oxblood hover:underline">
           {open ? 'show fewer' : `+${s.citedBy.length - 3} more`}
         </button>
       )}

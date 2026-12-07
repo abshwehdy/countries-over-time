@@ -3,27 +3,37 @@ import Link from 'next/link';
 import Breadcrumbs from '@/components/public/Breadcrumbs';
 import CookieSettingsLink from '@/components/public/CookieSettingsLink';
 import { CONTACT_EMAIL, LICENCE, SITE_NAME, SiteFooter, SiteHeader } from '@/components/public/SiteChrome';
-import { abs, ldJson } from '@/lib/seo';
+import { abs, langAlternates, ldJson } from '@/lib/seo';
+import AboutAr from '@/components/public/AboutAr';
+import { getLang } from '@/lib/lang-server';
+import { lp, t } from '@/lib/i18n';
 
-export const metadata: Metadata = {
-  title: 'About us',
-  description:
-    "Libya Over Time is an independent digital historical archive documenting Libya's modern history: our editorial principles, methodology, licence and how to contact us.",
-  alternates: { canonical: '/about' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  return lang === 'ar'
+    ? { title: 'من نحن', description: '«ليبيا عبر الزمن» أرشيف تاريخي رقمي مستقل يوثّق تاريخ ليبيا الحديث: مبادئنا التحريرية ومنهجيتنا وترخيصنا وكيفية التواصل معنا.', alternates: langAlternates('/about', lang) }
+    : {
+        title: 'About us',
+        description: "Libya Over Time is an independent digital historical archive documenting Libya's modern history: our editorial principles, methodology, licence and how to contact us.",
+        alternates: langAlternates('/about', lang),
+      };
+}
 
 const H2 = ({ id, children }: { id?: string; children: React.ReactNode }) => (
   <h2 id={id} className="mt-12 scroll-mt-24 font-serif text-[26px] font-medium leading-tight">{children}</h2>
 );
 const P = ({ children }: { children: React.ReactNode }) => <p className="mt-3 text-[16.5px] leading-relaxed text-ink-soft">{children}</p>;
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const lang = await getLang();
+  const L = t(lang);
   const attribution = `"[Entry title]" by ${SITE_NAME}, ${abs('/events/…')}, licensed under ${LICENCE.name}.`;
   return (
     <>
       <SiteHeader active="about" />
       <main className="mx-auto max-w-3xl px-4 pb-8 sm:px-6">
-        <div className="pt-8"><Breadcrumbs items={[{ name: 'Timeline', href: '/' }, { name: 'About us' }]} /></div>
+        <div className="pt-8"><Breadcrumbs items={[{ name: L.crumbTimeline, href: lp(lang, '/') }, { name: L.footer.aboutUs }]} /></div>
+        {lang === 'ar' ? <AboutAr /> : (<>
         <h1 className="mt-5 font-serif text-[36px] font-medium leading-[1.05] tracking-tight sm:text-5xl">About us</h1>
         <p className="mt-4 text-[18px] leading-relaxed text-ink">
           Libya Over Time is an independent digital historical archive dedicated to documenting and exploring Libya&rsquo;s modern history.
@@ -71,6 +81,11 @@ export default function AboutPage() {
           when it was last updated.{' '}All references are gathered in the{' '}
           <Link href="/sources" className="text-oxblood underline underline-offset-2">sources library</Link>.
         </P>
+        <P>
+          Entries are translated into Arabic and reviewed by our editorial team before they are published in{' '}
+          <Link href="/ar" lang="ar" className="text-oxblood underline underline-offset-2">العربية</Link>. Until an entry is translated, the
+          Arabic site shows its English text with a note. Source titles stay in their original language.
+        </P>
 
         <H2 id="cite">How to cite</H2>
         <P>Every event page ends with a ready-made citation you can copy. The general form is:</P>
@@ -85,7 +100,7 @@ export default function AboutPage() {
           <a href={LICENCE.url} rel="license noopener" target="_blank" className="text-oxblood underline underline-offset-2">{LICENCE.title} licence ({LICENCE.name})</a>.
         </P>
         <P>This means you may copy, share, translate and adapt it, for any purpose, including commercially, as long as you:</P>
-        <ul className="mt-3 list-disc space-y-1.5 pl-6 text-[16px] text-ink-soft">
+        <ul className="mt-3 list-disc space-y-1.5 ps-6 text-[16px] text-ink-soft">
           <li>credit {SITE_NAME} and link to the entry you used;</li>
           <li>link to the licence;</li>
           <li>say if you changed anything;</li>
@@ -112,7 +127,7 @@ export default function AboutPage() {
         <P>
           {SITE_NAME} has no adverts, no user accounts for visitors, and does not sell or share personal data.
         </P>
-        <ul className="mt-3 list-disc space-y-1.5 pl-6 text-[16px] text-ink-soft">
+        <ul className="mt-3 list-disc space-y-1.5 ps-6 text-[16px] text-ink-soft">
           <li>
             <strong className="font-medium text-ink">Visitor statistics, only with your consent.</strong> If you click &ldquo;Accept&rdquo;
             on the cookie banner, we use Google Analytics (through Google Tag Manager) to count visits and see which pages are read. Google
@@ -153,12 +168,13 @@ export default function AboutPage() {
           <a href={`mailto:${CONTACT_EMAIL}`} className="border-b border-oxblood/30 text-[17px] font-medium text-oxblood hover:border-oxblood">{CONTACT_EMAIL}</a>
         </p>
         <p className="mt-10 text-sm"><Link href="/" className="text-ink-soft hover:text-ink">← Back to the timeline</Link></p>
+        </>)}
       </main>
       <SiteFooter />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson({
         '@context': 'https://schema.org',
         '@type': 'AboutPage',
-        name: 'About us', url: abs('/about'),
+        name: lang === 'ar' ? 'من نحن' : 'About us', url: abs(lp(lang, '/about')), inLanguage: lang,
         isPartOf: { '@id': abs('/#website') },
         about: { '@id': abs('/#organization') },
       }) }} />

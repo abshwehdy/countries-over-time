@@ -9,6 +9,8 @@ import EventModal from './EventModal';
 import { VerificationBadge } from './EventDetail';
 import { eventPath, searchFold } from '@/lib/slug';
 import { C, dc } from '@/lib/data-colour';
+import { useLang } from '@/components/LangProvider';
+import { lp, t } from '@/lib/i18n';
 
 type Filters = { q: string; from: string; to: string; actor: string; period: string; cats: string[] };
 const EMPTY: Filters = { q: '', from: '', to: '', actor: '', period: '', cats: [] };
@@ -17,6 +19,8 @@ export const norm = searchFold; // accents removed, spelling variants unified (Q
 
 export default function Archive({ data }: { data: ArchiveData }) {
   const { periods, categories } = data;
+  const lang = useLang();
+  const L = t(lang).archive;
   const events = useMemo(() => sortChronological(data.events), [data.events]);
   const [f, setF] = useState<Filters>(EMPTY);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -30,7 +34,7 @@ export default function Archive({ data }: { data: ArchiveData }) {
   }, [events]);
 
   const searchIndex = useMemo(
-    () => new Map(events.map((e) => [e.id, norm([e.title, e.short_description, e.full_description, e.location, e.tags.join(' '), e.actors.map((a) => a.name).join(' '), String(eventYear(e)), formatEventDate(e)].filter(Boolean).join(' '))])),
+    () => new Map(events.map((e) => [e.id, norm([e.title, e.short_description, e.full_description, e.location, e.tags.join(' '), e.actors.map((a) => a.name).join(' '), String(eventYear(e)), formatEventDate(e), e.search_extra].filter(Boolean).join(' '))])),
     [events],
   );
 
@@ -88,26 +92,26 @@ export default function Archive({ data }: { data: ArchiveData }) {
   return (
     <>
       {/* Timeline */}
-      <section aria-label="Timeline">
+      <section aria-label={t(lang).timeline.label}>
         {events.length === 0 ? (
-          <div className="card p-10 text-center text-ink-mute">No events have been published yet.</div>
+          <div className="card p-10 text-center text-ink-mute">{L.none}</div>
         ) : (
           <Timeline ref={timeline} allEvents={events} visibleIds={visibleIds} periods={periods} categories={categories} selectedId={selectedId} onSelect={select} />
         )}
         {filtered.length === 0 && events.length > 0 && (
           <p className="mt-3 text-sm text-ink-mute">
-            No events match these filters. <button className="text-oxblood underline" onClick={reset}>Reset filters</button>
+            {L.noMatch} <button className="text-oxblood underline" onClick={reset}>{L.reset}</button>
           </p>
         )}
 
         {/* Periods */}
-        <nav className="mt-6 flex flex-wrap gap-x-6 gap-y-1.5" aria-label="Historical periods">
+        <nav className="mt-6 flex flex-wrap gap-x-6 gap-y-1.5" aria-label={L.periods}>
           {[...periods].sort((a, b) => b.start_year - a.start_year).map((p) => (
-            <button key={p.id} onClick={() => timeline.current?.zoomToPeriod(p.id)} title="Zoom to this period"
-              className="flex max-w-full flex-wrap items-center gap-x-2 py-1.5 text-left text-sm">
+            <button key={p.id} onClick={() => timeline.current?.zoomToPeriod(p.id)} title={L.zoomPeriod}
+              className="flex max-w-full flex-wrap items-center gap-x-2 py-1.5 text-start text-sm">
               <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: dc(p.color ?? '#46494e') }} />
               <span className="font-medium text-ink hover:underline">{p.name}</span>
-              <span className="text-[13px] tabular-nums text-ink-mute">{p.start_year}–{p.end_year ?? 'now'}</span>
+              <span className="text-[13px] tabular-nums text-ink-mute">{p.start_year}–{p.end_year ?? L.now}</span>
             </button>
           ))}
         </nav>
@@ -115,39 +119,39 @@ export default function Archive({ data }: { data: ArchiveData }) {
 
       {/* Search */}
       <section aria-labelledby="search-h" className="mt-14">
-        <h2 id="search-h" className="mb-3.5 font-serif text-[26px] font-medium">Search the archive</h2>
+        <h2 id="search-h" className="mb-3.5 font-serif text-[26px] font-medium">{L.searchTitle}</h2>
         <div className="card">
           <div className="flex gap-2 p-3.5">
-            <input className="input !min-h-[42px] !text-base" type="search" aria-label="Search the archive"
-              placeholder="Search by keyword, person, place or year" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
+            <input className="input !min-h-[42px] !text-base" type="search" aria-label={L.searchTitle}
+              placeholder={L.searchPlaceholder} value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
             <button className="btn-ghost shrink-0" onClick={() => setMoreOpen(!moreOpen)} aria-expanded={moreOpen} aria-controls="more-filters">
-              {moreOpen ? 'Fewer filters' : 'More filters'}
+              {moreOpen ? L.fewer : L.more}
             </button>
           </div>
           {moreOpen && (
             <div id="more-filters" className="grid grid-cols-2 gap-2.5 px-3.5 pb-3.5 md:grid-cols-4">
               <div>
-                <label className="label" htmlFor="from">From year</label>
+                <label className="label" htmlFor="from">{L.from}</label>
                 <input id="from" className="input tabular-nums" inputMode="numeric" placeholder="1551" value={f.from}
                   onChange={(e) => setF({ ...f, from: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
               </div>
               <div>
-                <label className="label" htmlFor="to">To year</label>
+                <label className="label" htmlFor="to">{L.to}</label>
                 <input id="to" className="input tabular-nums" inputMode="numeric" placeholder={String(new Date().getFullYear())} value={f.to}
                   onChange={(e) => setF({ ...f, to: e.target.value.replace(/\D/g, '').slice(0, 4) })} />
               </div>
               <div>
-                <label className="label" htmlFor="period">Period</label>
+                <label className="label" htmlFor="period">{L.period}</label>
                 <select id="period" className="input" value={f.period}
                   onChange={(e) => { setF({ ...f, period: e.target.value }); if (e.target.value) timeline.current?.zoomToPeriod(e.target.value); }}>
-                  <option value="">All periods</option>
+                  <option value="">{L.allPeriods}</option>
                   {periods.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
               </div>
               <div>
-                <label className="label" htmlFor="actor">Person or institution</label>
+                <label className="label" htmlFor="actor">{L.actor}</label>
                 <select id="actor" className="input" value={f.actor} onChange={(e) => setF({ ...f, actor: e.target.value })}>
-                  <option value="">Anyone</option>
+                  <option value="">{L.anyone}</option>
                   {actors.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
                 </select>
               </div>
@@ -168,9 +172,9 @@ export default function Archive({ data }: { data: ArchiveData }) {
           </div>
           <div className="flex items-center justify-between gap-3 rounded-b-[10px] border-t border-line bg-tint px-3.5 py-2.5">
             <span className="text-[13px] text-ink-mute tabular-nums" aria-live="polite">
-              {active ? `${filtered.length} of ${events.length} events match your filters` : `${events.length} events in the archive`}
+              {active ? L.match(filtered.length, events.length) : L.inArchive(events.length)}
             </span>
-            <button className={`btn-ghost ${active ? '!border-oxblood !text-oxblood' : ''}`} onClick={reset}>Reset filters</button>
+            <button className={`btn-ghost ${active ? '!border-oxblood !text-oxblood' : ''}`} onClick={reset}>{L.reset}</button>
           </div>
         </div>
       </section>
@@ -180,23 +184,23 @@ export default function Archive({ data }: { data: ArchiveData }) {
         <section aria-labelledby="featured-h" className="mt-16 border-t border-line pt-8">
           <div className="grid gap-6 md:grid-cols-4">
             <div>
-              <h2 id="featured-h" className="text-[13px] text-ink-mute">Featured event</h2>
+              <h2 id="featured-h" className="text-[13px] text-ink-mute">{L.featured}</h2>
               <p className="font-serif text-[52px] leading-none tabular-nums text-oxblood">{eventYear(featured)}</p>
             </div>
             <div className="md:col-span-3">
               <p className="text-[13px] text-ink-mute">{formatEventDate(featured)}{featured.location && ` · ${featured.location}`}</p>
-              <h3 className="mt-1 font-serif text-[30px] font-medium leading-tight"><a href={eventPath(featured)} className="hover:underline"
+              <h3 className="mt-1 font-serif text-[30px] font-medium leading-tight" dir={featured.lang === 'ar' && !featured.translated ? 'ltr' : undefined}><a href={eventPath(featured)} className="hover:underline"
                 onClick={(ev) => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); select(featured.id); }}>{featured.title}</a></h3>
               <p className="mt-2.5 max-w-[68ch] text-[17px] leading-relaxed text-ink-soft">{featured.short_description}</p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <a className="btn-primary" href={eventPath(featured)}
                   onClick={(ev) => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); select(featured.id); }}>
-                  Read the full entry
+                  {L.readFull}
                 </a>
                 <VerificationBadge e={featured} />
-                <span className="text-[13px] text-ink-mute">{featured.resources.length} reference{featured.resources.length === 1 ? '' : 's'}</span>
+                <span className="text-[13px] text-ink-mute">{L.references(featured.resources.length)}</span>
               </div>
-              <p className="mt-6"><Link href="/events" className="font-medium text-oxblood underline-offset-2 hover:underline">Browse all events chronologically →</Link></p>
+              <p className="mt-6"><Link href={lp(lang, '/events')} className="font-medium text-oxblood underline-offset-2 hover:underline">{L.browseAll}</Link></p>
             </div>
           </div>
         </section>

@@ -5,10 +5,15 @@ import type { Category, Period, TimelineEvent } from '@/lib/types';
 import { currentYear, eventYear, formatShortDate } from '@/lib/dates';
 import { eventPath } from '@/lib/slug';
 import { C, dc } from '@/lib/data-colour';
+import { useLang } from '@/components/LangProvider';
+import { t } from '@/lib/i18n';
 
 /* ------------------------------------------------------------------ *
  * Layout
- * Present is on the left; moving right goes back in time.
+ * Present is on the left; moving right goes back in time. On the Arabic
+ * site everything is mirrored: present on the right, the past to the left.
+ * Positions are computed as "distance from the present" either way and
+ * applied from the right edge in Arabic; scroll offsets are converted too.
  * The time axis runs through the middle; events alternate above and
  * below it (two rows per side). Each year gets a base width plus a
  * slot per event, so busy years open up and quiet centuries compress.
@@ -94,6 +99,15 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
   ref,
 ) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const lang = useLang();
+  const rtl = lang === 'ar';
+  const L = t(lang).timeline;
+  /** Distance scrolled away from the present, whatever the direction. */
+  const getScroll = useCallback(() => { const el = trackRef.current; return el ? (rtl ? -el.scrollLeft : el.scrollLeft) : 0; }, [rtl]);
+  const scrollToX = useCallback((x: number, smooth = true) => trackRef.current?.scrollTo({ left: rtl ? -x : x, behavior: smooth ? 'smooth' : 'auto' }), [rtl]);
+  const side = rtl ? 'right' : 'left';
+  const at = (x: number) => ({ [side]: x });
+  const centre = rtl ? 'translate-x-1/2' : '-translate-x-1/2';
   const [zoom, setZoom] = useState(1);
   const [view, setView] = useState({ left: 0, width: 1 });
   const anchor = useRef<{ year: number; offset: number } | null>(null);
@@ -158,8 +172,8 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
   /* ---------- view tracking ---------- */
   const syncView = useCallback(() => {
     const el = trackRef.current;
-    if (el) setView({ left: el.scrollLeft, width: el.clientWidth });
-  }, []);
+    if (el) setView({ left: rtl ? -el.scrollLeft : el.scrollLeft, width: el.clientWidth });
+  }, [rtl]);
   useEffect(() => {
     syncView();
     window.addEventListener('resize', syncView);
@@ -172,20 +186,21 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
       const el = trackRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
-      const offset = clientX !== undefined ? clientX - rect.left : el.clientWidth / 2;
-      anchor.current = { year: scale.xToYear(el.scrollLeft + offset), offset };
+      const offset = clientX !== undefined ? (rtl ? rect.right - clientX : clientX - rect.left) : el.clientWidth / 2;
+      anchor.current = { year: scale.xToYear(getScroll() + offset), offset };
       setZoom(Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, next)));
     },
-    [scale],
+    [scale, rtl, getScroll],
   );
   useLayoutEffect(() => {
     const el = trackRef.current;
     if (el && anchor.current) {
-      el.scrollLeft = scale.yearToX(anchor.current.year) - anchor.current.offset;
+      const x = scale.yearToX(anchor.current.year) - anchor.current.offset;
+      el.scrollLeft = rtl ? -x : x;
       anchor.current = null;
       syncView();
     }
-  }, [scale, syncView]);
+  }, [scale, syncView, rtl]);
 
   /* ---------- wheel: vertical wheel scrolls sideways, ctrl/pinch zooms ---------- */
   useEffect(() => {
@@ -197,12 +212,12 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
         zoomTo(zoom * Math.exp(-ev.deltaY * 0.01), ev.clientX);
       } else if (Math.abs(ev.deltaY) > Math.abs(ev.deltaX)) {
         ev.preventDefault();
-        el.scrollLeft += ev.deltaY;
+        el.scrollLeft += rtl ? -ev.deltaY : ev.deltaY; // wheel down = back in time
       }
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => el.removeEventListener('wheel', onWheel);
-  }, [zoom, zoomTo]);
+  }, [zoom, zoomTo, rtl]);
 
   /* ---------- mouse drag (touch uses native scrolling) ---------- */
   const onPointerDown = (ev: React.PointerEvent) => {
@@ -229,7 +244,8 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
     trackRef.current?.classList.remove('dragging');
   };
 
-  const scrollBy = (dir: 1 | -1) => trackRef.current?.scrollBy({ left: dir * trackRef.current.clientWidth * 0.75, behavior: 'smooth' });
+  /** dir 1 = back in time, -1 = towards the present. */
+  const scrollBy = (dir: 1 | -1) => trackRef.current?.scrollBy({ left: (rtl ? -dir : dir) * trackRef.current.clientWidth * 0.75, behavior: 'smooth' });
 
   const onKeyDown = (ev: React.KeyboardEvent) => {
     const el = trackRef.current!;
@@ -238,15 +254,15 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
     if (ev.key === '+' || ev.key === '=') zoomTo(zoom * 1.4);
     if (ev.key === '-') zoomTo(zoom / 1.4);
     if (ev.key === 'Home') el.scrollTo({ left: 0, behavior: 'smooth' });
-    if (ev.key === 'End') el.scrollTo({ left: el.scrollWidth, behavior: 'smooth' });
+    if (ev.key === 'End') el.scrollTo({ left: rtl ? -el.scrollWidth : el.scrollWidth, behavior: 'smooth' });
   };
 
   /* ---------- imperative API ---------- */
   const scrollToEvent = useCallback((id: string) => {
     const p = placed.find((pp) => pp.e.id === id);
     const el = trackRef.current;
-    if (p && el) el.scrollTo({ left: p.x - el.clientWidth / 3, behavior: 'smooth' });
-  }, [placed]);
+    if (p && el) scrollToX(p.x - el.clientWidth / 3);
+  }, [placed, scrollToX]);
 
   const zoomToPeriod = useCallback((periodId: string) => {
     const p = periods.find((pp) => pp.id === periodId);
@@ -268,11 +284,12 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
   useEffect(() => {
     const el = trackRef.current;
     if (el && firstVisible && prevSize.current !== visibleIds.size) {
-      const inView = firstVisible.x > el.scrollLeft && firstVisible.x < el.scrollLeft + el.clientWidth;
-      if (!inView) el.scrollTo({ left: Math.max(0, firstVisible.x - 120), behavior: 'smooth' });
+      const sc = getScroll();
+      const inView = firstVisible.x > sc && firstVisible.x < sc + el.clientWidth;
+      if (!inView) scrollToX(Math.max(0, firstVisible.x - 120));
     }
     prevSize.current = visibleIds.size;
-  }, [visibleIds, firstVisible]);
+  }, [visibleIds, firstVisible, getScroll, scrollToX]);
 
   const midYear = scale.xToYear(view.left + view.width / 2);
   const currentPeriod = periods.find((p) => midYear >= p.start_year && midYear < (p.end_year ?? scale.maxYear + 1));
@@ -282,15 +299,15 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
     <div className="relative">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p className="font-serif text-[19px] text-ink" aria-live="polite">
-          {currentPeriod?.name ?? 'Timeline'} <span className="ml-1 font-sans text-sm tabular-nums text-ink-mute">{range}</span>
+          {currentPeriod?.name ?? L.label} <span className="ms-1 font-sans text-sm tabular-nums text-ink-mute">{range}</span>
         </p>
-        <div className="flex items-center gap-1.5" role="group" aria-label="Timeline controls">
-          <button className="icon-btn" onClick={() => scrollBy(-1)} aria-label="Later" title="Later">‹</button>
-          <button className="icon-btn" onClick={() => scrollBy(1)} aria-label="Earlier" title="Earlier">›</button>
+        <div className="flex items-center gap-1.5" role="group" aria-label={L.controls}>
+          <button className="icon-btn" onClick={() => scrollBy(-1)} aria-label={L.later} title={L.later}>{rtl ? '›' : '‹'}</button>
+          <button className="icon-btn" onClick={() => scrollBy(1)} aria-label={L.earlier} title={L.earlier}>{rtl ? '‹' : '›'}</button>
           <span className="mx-1 h-5 w-px bg-sand-300" />
-          <button className="icon-btn" onClick={() => zoomTo(zoom / 1.4)} aria-label="Zoom out" title="Zoom out">−</button>
+          <button className="icon-btn" onClick={() => zoomTo(zoom / 1.4)} aria-label={L.zoomOut} title={L.zoomOut}>−</button>
           <span className="w-11 text-center text-[13px] tabular-nums text-ink-mute">{Math.round(zoom * 100)}%</span>
-          <button className="icon-btn" onClick={() => zoomTo(zoom * 1.4)} aria-label="Zoom in" title="Zoom in">+</button>
+          <button className="icon-btn" onClick={() => zoomTo(zoom * 1.4)} aria-label={L.zoomIn} title={L.zoomIn}>+</button>
         </div>
       </div>
 
@@ -300,7 +317,7 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
         style={{ height: HEIGHT, touchAction: 'pan-x' }}
         tabIndex={0}
         role="region"
-        aria-label="Interactive timeline. Drag or use the arrow keys to move, plus and minus to zoom."
+        aria-label={L.region}
         onScroll={syncView}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -311,16 +328,16 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
         <div className="relative" style={{ width: scale.width, height: HEIGHT }}>
           {/* alternating period tint */}
           {bands.map(({ p, x1, x2 }, i) =>
-            i % 2 ? <div key={`t-${p.id}`} className="absolute top-0 bg-tint" style={{ left: x1, width: x2 - x1, height: BAND_Y - 12 }} /> : null,
+            i % 2 ? <div key={`t-${p.id}`} className="absolute top-0 bg-tint" style={{ ...at(x1), width: x2 - x1, height: BAND_Y - 12 }} /> : null,
           )}
 
           {/* axis */}
-          <div className="absolute h-px bg-ink/70" style={{ left: PAD - 40, width: scale.width - 2 * PAD + 80, top: AXIS_Y }} />
+          <div className="absolute h-px bg-ink/70" style={{ ...at(PAD - 40), width: scale.width - 2 * PAD + 80, top: AXIS_Y }} />
 
           {/* present marker */}
-          <div className="absolute w-px bg-oxblood/45" style={{ left: PAD, top: 30, height: BAND_Y - 42 }} />
-          <div className="absolute -translate-x-1/2 -translate-y-full whitespace-nowrap text-[11px] font-semibold text-oxblood" style={{ left: PAD, top: 28 }}>
-            Present · {scale.maxYear}
+          <div className="absolute w-px bg-oxblood/45" style={{ ...at(PAD), top: 30, height: BAND_Y - 42 }} />
+          <div className={`absolute ${centre} -translate-y-full whitespace-nowrap text-[11px] font-semibold text-oxblood`} style={{ ...at(PAD), top: 28 }}>
+            {L.present} · {scale.maxYear}
           </div>
 
           {/* stems (beneath cards) */}
@@ -332,7 +349,7 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
               const y2 = lane < 2 ? AXIS_Y : t;
               return (
                 <div key={`s-${e.id}`} className="absolute w-px"
-                  style={{ left: x, top: y1, height: y2 - y1, background: selectedId === e.id ? catColor(e.category_id) : C.line }} />
+                  style={{ ...at(x), top: y1, height: y2 - y1, background: selectedId === e.id ? catColor(e.category_id) : C.line }} />
               );
             })}
 
@@ -341,11 +358,11 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
             <div key={t.y}>
               {!t.centred && (
                 <div className={`absolute w-px ${t.major ? 'bg-ink/50' : 'bg-ink/30'}`}
-                  style={{ left: t.x, top: AXIS_Y - (t.major ? 6 : 4), height: t.major ? 12 : 8 }} />
+                  style={{ ...at(t.x), top: AXIS_Y - (t.major ? 6 : 4), height: t.major ? 12 : 8 }} />
               )}
               <div
-                className={`absolute z-[2] -translate-x-1/2 bg-paper px-1.5 text-xs tabular-nums ${t.major ? 'font-semibold text-ink' : 'text-ink-mute'}`}
-                style={{ left: t.x, top: AXIS_Y + 9 }}
+                className={`absolute z-[2] ${centre} bg-paper px-1.5 text-xs tabular-nums ${t.major ? 'font-semibold text-ink' : 'text-ink-mute'}`}
+                style={{ ...at(t.x), top: AXIS_Y + 9 }}
               >
                 {t.y}
               </div>
@@ -360,12 +377,12 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
               <button
                 key={p.id}
                 onClick={() => !suppressClick.current && zoomToPeriod(p.id)}
-                className="absolute overflow-hidden rounded-sm text-left"
-                style={{ left: x1 + 1, width: Math.max(2, x2 - x1 - 2), top: BAND_Y, height: 30, background: `color-mix(in srgb, ${color} 10%, transparent)`, borderTop: `3px solid ${color}` }}
-                title={`${p.name} (${p.start_year}–${p.end_year ?? 'present'}) – click to zoom`}
+                className="absolute overflow-hidden rounded-sm text-start"
+                style={{ ...at(x1 + 1), width: Math.max(2, x2 - x1 - 2), top: BAND_Y, height: 30, background: `color-mix(in srgb, ${color} 10%, transparent)`, borderTop: `3px solid ${color}` }}
+                title={`${p.name} (${p.start_year}–${p.end_year ?? L.now}) – ${L.clickToZoom}`}
               >
-                <span className="absolute top-1 whitespace-nowrap text-xs text-ink-soft" style={{ left: labelLeft }}>
-                  {p.name} <span className="text-ink-mute">{p.start_year}–{p.end_year ?? 'present'}</span>
+                <span className="absolute top-1 whitespace-nowrap text-xs text-ink-soft" style={at(labelLeft)}>
+                  {p.name} <span className="text-ink-mute">{p.start_year}–{p.end_year ?? L.now}</span>
                 </span>
               </button>
             );
@@ -384,9 +401,9 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
                   onClick={open}
                   aria-label={`${formatShortDate(e)}: ${e.title}`}
                   title={compact ? `${formatShortDate(e)} – ${e.title}` : undefined}
-                  className="absolute z-[3] -translate-x-1/2 -translate-y-1/2 rounded-full transition-transform hover:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+                  className={`absolute z-[3] ${centre} -translate-y-1/2 rounded-full transition-transform hover:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-pine`}
                   style={{
-                    left: x, top: AXIS_Y, width: selected ? 16 : 12, height: selected ? 16 : 12,
+                    ...at(x), top: AXIS_Y, width: selected ? 16 : 12, height: selected ? 16 : 12,
                     background: placeholder ? C.paper : color,
                     border: placeholder ? `2px dashed ${color}` : `2px solid ${C.paper}`,
                     boxShadow: `0 0 0 1px ${color}`,
@@ -402,9 +419,9 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
                       open();
                     }}
                     tabIndex={-1}
-                    className={`absolute block overflow-hidden rounded-lg border bg-paper px-[11px] py-[7px] text-left transition hover:-translate-y-0.5 hover:border-sand-300 hover:shadow-[0_4px_14px_rgba(20,20,20,0.06)] ${placeholder ? 'border-dashed' : ''}`}
+                    className={`absolute block overflow-hidden rounded-lg border bg-paper px-[11px] py-[7px] text-start transition hover:-translate-y-0.5 hover:border-sand-300 hover:shadow-[0_4px_14px_rgba(20,20,20,0.06)] ${placeholder ? 'border-dashed' : ''}`}
                     style={{
-                      left: x - 10, top: cardTop(lane), width: CARD_W, height: CARD_H,
+                      ...at(x - 10), top: cardTop(lane), width: CARD_W, height: CARD_H,
                       borderColor: selected ? color : C.line,
                       boxShadow: selected ? `0 0 0 1px ${color}` : undefined,
                     }}
@@ -412,9 +429,9 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
                     <span className="flex items-center gap-1.5 text-[11px] tabular-nums text-ink-mute">
                       <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: color }} />
                       {formatShortDate(e)}
-                      {placeholder && <span className="rounded-sm bg-oxblood-soft px-1 text-[9.5px] font-semibold uppercase text-oxblood">Placeholder</span>}
+                      {placeholder && <span className="rounded-sm bg-oxblood-soft px-1 text-[9.5px] font-semibold uppercase text-oxblood">{L.placeholder}</span>}
                     </span>
-                    <span className="line-clamp-2 text-[13px] font-medium leading-[1.2] text-ink">{e.title}</span>
+                    <span dir={e.lang === 'ar' && !e.translated ? 'ltr' : undefined} lang={e.lang === 'ar' && !e.translated ? 'en' : undefined} className="line-clamp-2 text-[13px] font-medium leading-[1.2] text-ink">{e.title}</span>
                   </a>
                 )}
               </div>
@@ -423,21 +440,22 @@ const Timeline = forwardRef<TimelineHandle, Props>(function Timeline(
         </div>
       </div>
 
-      <Minimap scale={scale} periods={periods} view={view} events={placed.filter((p) => visibleIds.has(p.e.id))} catColor={catColor}
-        onJump={(x) => trackRef.current?.scrollTo({ left: x - view.width / 2 })} />
+      <Minimap scale={scale} periods={periods} view={view} events={placed.filter((p) => visibleIds.has(p.e.id))} catColor={catColor} rtl={rtl}
+        onJump={(x) => scrollToX(x - view.width / 2, false)} />
     </div>
   );
 });
 
-function Minimap({ scale, periods, view, events, catColor, onJump }: {
+function Minimap({ scale, periods, view, events, catColor, onJump, rtl }: {
   scale: Scale; periods: Period[]; view: { left: number; width: number };
-  events: { e: TimelineEvent; x: number }[]; catColor: (id: string | null) => string; onJump: (x: number) => void;
+  events: { e: TimelineEvent; x: number }[]; catColor: (id: string | null) => string; onJump: (x: number) => void; rtl: boolean;
 }) {
+  const side = rtl ? 'right' : 'left';
   const ref = useRef<HTMLDivElement>(null);
   const down = useRef(false);
   const jump = (clientX: number) => {
     const r = ref.current!.getBoundingClientRect();
-    onJump(((clientX - r.left) / r.width) * scale.width);
+    onJump(((rtl ? r.right - clientX : clientX - r.left) / r.width) * scale.width);
   };
   const pct = (x: number) => `${(x / scale.width) * 100}%`;
   return (
@@ -453,12 +471,12 @@ function Minimap({ scale, periods, view, events, catColor, onJump }: {
       {periods.map((p) => {
         const x1 = scale.yearToX(p.end_year ?? scale.maxYear + 1);
         const x2 = scale.yearToX(Math.max(p.start_year, scale.minYear));
-        return <div key={p.id} className="absolute inset-y-0" style={{ left: pct(x1), width: pct(x2 - x1), background: `color-mix(in srgb, ${dc(p.color ?? '#46494e')} 14%, transparent)` }} />;
+        return <div key={p.id} className="absolute inset-y-0" style={{ [side]: pct(x1), width: pct(x2 - x1), background: `color-mix(in srgb, ${dc(p.color ?? '#46494e')} 14%, transparent)` }} />;
       })}
       {events.map(({ e, x }) => (
-        <div key={e.id} className="absolute inset-y-[3px] w-[2px]" style={{ left: pct(x), background: catColor(e.category_id) }} />
+        <div key={e.id} className="absolute inset-y-[3px] w-[2px]" style={{ [side]: pct(x), background: catColor(e.category_id) }} />
       ))}
-      <div className="absolute inset-y-0 rounded border-[1.5px] border-ink/80" style={{ left: pct(view.left), width: pct(view.width) }} />
+      <div className="absolute inset-y-0 rounded border-[1.5px] border-ink/80" style={{ [side]: pct(view.left), width: pct(view.width) }} />
     </div>
   );
 }

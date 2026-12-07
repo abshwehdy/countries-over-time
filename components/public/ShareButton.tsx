@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/components/LangProvider';
+
 import { useEffect, useRef, useState } from 'react';
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || '').replace(/\/+$/, '');
@@ -40,7 +42,8 @@ export default function ShareButton({ path, title, dateLabel, itemId }: { path: 
   const button = useRef<HTMLButtonElement>(null);
 
   const url = `${SITE || (typeof window !== 'undefined' ? window.location.origin : '')}${path}`;
-  const text = `${title} (${dateLabel}) – Libya Over Time`;
+  const L = useT().share;
+  const text = L.text(title, dateLabel);
 
   useEffect(() => setCanNative(typeof navigator !== 'undefined' && typeof navigator.share === 'function'), []);
 
@@ -79,17 +82,17 @@ export default function ShareButton({ path, title, dateLabel, itemId }: { path: 
     setTimeout(() => { setCopied(false); setOpen(false); }, 1400);
   }
 
-  const item = 'flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-ink hover:bg-tint focus:bg-tint focus:outline-none';
+  const item = 'flex w-full items-center gap-2 px-3 py-2 text-start text-sm text-ink hover:bg-tint focus:bg-tint focus:outline-none';
 
   return (
     <div ref={wrap} className="relative">
       <button ref={button} type="button" onClick={onClick} aria-haspopup="menu" aria-expanded={open}
         className="inline-flex items-center gap-1.5 rounded-full border border-sand-300 bg-paper px-3 py-1 text-[13px] font-medium text-ink-soft hover:border-ink-mute hover:text-ink">
-        <ShareIcon /> Share
+        <ShareIcon /> {L.share}
       </button>
       {open && (
-        <div role="menu" aria-label="Share this event"
-          className="absolute right-0 z-30 mt-2 w-52 overflow-hidden rounded-md border border-line bg-paper py-1 shadow-[0_8px_24px_rgba(26,28,30,0.12)]"
+        <div role="menu" aria-label={L.menu}
+          className="absolute end-0 z-30 mt-2 w-52 overflow-hidden rounded-md border border-line bg-paper py-1 shadow-[0_8px_24px_rgba(26,28,30,0.12)]"
           onKeyDown={(ev) => {
             const items = Array.from(ev.currentTarget.querySelectorAll<HTMLElement>('[role=menuitem]'));
             const i = items.indexOf(document.activeElement as HTMLElement);
@@ -97,20 +100,20 @@ export default function ShareButton({ path, title, dateLabel, itemId }: { path: 
             if (ev.key === 'ArrowUp') { ev.preventDefault(); items[(i - 1 + items.length) % items.length]?.focus(); }
           }}>
           <button type="button" role="menuitem" onClick={copy} className={item}>
-            {copied ? <span className="font-medium text-pine">Link copied</span> : 'Copy link'}
+            {copied ? <span className="font-medium text-pine">{L.copied}</span> : L.copy}
           </button>
           <div className="my-1 border-t border-line" />
           {TARGETS.map((t) => (
             <a key={t.key} role="menuitem" href={t.href(url, text, title)} className={item}
               target={t.key === 'email' ? undefined : '_blank'} rel="noopener noreferrer"
               onClick={() => { track(t.key, itemId); setOpen(false); }}>
-              {t.label}
+              {t.key === 'email' ? L.email : t.label}
             </a>
           ))}
           {canNative && (
             <>
               <div className="my-1 border-t border-line" />
-              <button type="button" role="menuitem" onClick={() => { setOpen(false); nativeShare(); }} className={item}>More options…</button>
+              <button type="button" role="menuitem" onClick={() => { setOpen(false); nativeShare(); }} className={item}>{L.more}</button>
             </>
           )}
         </div>

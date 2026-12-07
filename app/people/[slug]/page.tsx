@@ -6,26 +6,35 @@ import { SiteFooter, SiteHeader } from '@/components/public/SiteChrome';
 import { getPublicPerson } from '@/lib/data';
 import { eventYear } from '@/lib/dates';
 import { alternativeSpellings, personPath } from '@/lib/slug';
-import { collectionLd, ldJson, ogImages } from '@/lib/seo';
+import { collectionLd, langAlternates, ldJson, ogImages } from '@/lib/seo';
+import { getLang } from '@/lib/lang-server';
+import { lp, t } from '@/lib/i18n';
 
 export const dynamic = 'force-dynamic';
 type Params = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
-  const found = await getPublicPerson((await params).slug);
+  const lang = await getLang();
+  const found = await getPublicPerson((await params).slug, lang);
   if (!found) return { title: 'Not found', robots: { index: false } };
   const { person, events } = found;
   const years = `${eventYear(events[0])}${events.length > 1 ? `–${eventYear(events[events.length - 1])}` : ''}`;
-  const title = `${person.name} in Libyan history: ${events.length} event${events.length === 1 ? '' : 's'} (${years})`;
-  const description = person.description || `Events in Libya's modern history involving ${person.name}, with dates and sources.`;
-  return { title, description, alternates: { canonical: personPath(person)! }, openGraph: { title, description, url: personPath(person)!, images: ogImages() }, twitter: { card: 'summary_large_image', images: ['/og.png'] } };
+  const title = lang === 'ar'
+    ? `${person.name} في تاريخ ليبيا: ${t(lang).pages.periodCount(events.length)} (${years})`
+    : `${person.name} in Libyan history: ${events.length} event${events.length === 1 ? '' : 's'} (${years})`;
+  const description = person.description || (lang === 'ar'
+    ? `أحداث من تاريخ ليبيا الحديث ارتبطت بـ${person.name}، مع التواريخ والمصادر.`
+    : `Events in Libya's modern history involving ${person.name}, with dates and sources.`);
+  return { title, description, alternates: langAlternates(`/people/${person.slug}`, lang), openGraph: { title, description, url: personPath(person)!, images: ogImages() }, twitter: { card: 'summary_large_image', images: ['/og.png'] } };
 }
 
 export default async function PersonPage({ params }: Params) {
-  const found = await getPublicPerson((await params).slug);
+  const lang = await getLang();
+  const L = t(lang);
+  const found = await getPublicPerson((await params).slug, lang);
   if (!found) notFound();
   const { person, events, data } = found;
-  const spellings = alternativeSpellings(person.name);
+  const spellings = lang === 'ar' ? [] : alternativeSpellings(person.name);
   // others who appear in the same events
   const related = new Map<string, { name: string; slug: string; n: number }>();
   events.forEach((e) => e.actors.forEach((a) => {
@@ -37,23 +46,23 @@ export default async function PersonPage({ params }: Params) {
     <>
       <SiteHeader />
       <main className="mx-auto max-w-[1180px] px-4 sm:px-6">
-        <div className="pt-8"><Breadcrumbs items={[{ name: 'Timeline', href: '/' }, { name: 'All events', href: '/events' }, { name: person.name }]} /></div>
+        <div className="pt-8"><Breadcrumbs items={[{ name: L.crumbTimeline, href: lp(lang, '/') }, { name: L.crumbEvents, href: lp(lang, '/events') }, { name: person.name }]} /></div>
         <section className="pb-6 pt-5">
-          <p className="text-sm text-ink-mute">Person, institution or group · {events.length} event{events.length === 1 ? '' : 's'}</p>
+          <p className="text-sm text-ink-mute">{L.pages.personKind} · {L.pages.periodCount(events.length)}</p>
           <h1 className="mt-2 font-serif text-[36px] font-medium leading-[1.05] tracking-tight sm:text-5xl">{person.name}</h1>
-          {person.description && <p className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-ink-soft">{person.description}</p>}
-          {spellings.length > 0 && <p className="mt-3 text-sm text-ink-mute">Also spelled: {spellings.join(', ')}</p>}
+          {person.description && <p dir="auto" className="mt-3 max-w-[65ch] text-[17px] leading-relaxed text-ink-soft">{person.description}</p>}
+          {spellings.length > 0 && <p className="mt-3 text-sm text-ink-mute">{L.pages.alsoSpelled} {spellings.join(', ')}</p>}
         </section>
 
-        <h2 className="mb-3 font-serif text-2xl font-medium">Events involving {person.name}</h2>
+        <h2 className="mb-3 font-serif text-2xl font-medium">{L.pages.personEvents(person.name)}</h2>
         <EventLinkList events={events} categories={data.categories} />
 
         {relatedList.length > 0 && (
-          <nav aria-label="Related" className="mt-12 border-t border-line pt-6">
-            <h2 className="text-sm font-semibold text-ink-soft">Appears alongside</h2>
+          <nav aria-label={L.pages.related} className="mt-12 border-t border-line pt-6">
+            <h2 className="text-sm font-semibold text-ink-soft">{L.pages.alongside}</h2>
             <ul className="mt-3 flex flex-wrap gap-1.5">
               {relatedList.map((r) => (
-                <li key={r.slug}><a href={`/people/${r.slug}`} className="block rounded-md bg-sand-200 px-2.5 py-1 text-sm text-ink hover:bg-sand-300">{r.name}</a></li>
+                <li key={r.slug}><a href={lp(lang, `/people/${r.slug}`)} className="block rounded-md bg-sand-200 px-2.5 py-1 text-sm text-ink hover:bg-sand-300">{r.name}</a></li>
               ))}
             </ul>
           </nav>
@@ -61,8 +70,8 @@ export default async function PersonPage({ params }: Params) {
       </main>
       <SiteFooter />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(collectionLd({
-        name: `${person.name} in Libyan history`, description: person.description, path: personPath(person)!, events,
-        crumbs: [{ name: 'Libya Over Time', path: '/' }, { name: 'All events', path: '/events' }, { name: person.name, path: personPath(person)! }],
+        name: lang === 'ar' ? `${person.name} في تاريخ ليبيا` : `${person.name} in Libyan history`, description: person.description, path: personPath(person)!, events, lang,
+        crumbs: [{ name: L.siteName, path: lp(lang, '/') }, { name: L.crumbEvents, path: lp(lang, '/events') }, { name: person.name, path: personPath(person)! }],
         about: { '@type': 'Thing', name: person.name, alternateName: spellings.length ? spellings : undefined },
       })) }} />
     </>

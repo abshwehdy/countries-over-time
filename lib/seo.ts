@@ -1,5 +1,6 @@
 import type { Category, Period, TimelineEvent } from './types';
 import { CONTACT_EMAIL, LICENCE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+import { lp, t, type Lang } from '@/lib/i18n';
 import { formatEventDate, periodFor } from './dates';
 import { alternativeSpellings, eventPath, periodPath, personPath } from './slug';
 import { safeUrl } from './url';
@@ -38,7 +39,7 @@ export function eventLd(e: TimelineEvent, periods: Period[], categories: Categor
   const period = periodFor(e, periods);
   const cat = categories.find((c) => c.id === e.category_id);
   const url = abs(eventPath(e));
-  const crumbs = [{ name: SITE_NAME, path: '/' }, ...(period && periodPath(period) ? [{ name: period.name, path: periodPath(period)! }] : []), { name: e.title, path: eventPath(e) }];
+  const crumbs = [{ name: t(e.lang).siteName, path: lp(e.lang, '/') }, ...(period && periodPath(period) ? [{ name: period.name, path: periodPath(period)! }] : []), { name: e.title, path: eventPath(e) }];
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -49,7 +50,7 @@ export function eventLd(e: TimelineEvent, periods: Period[], categories: Categor
         description: e.short_description ?? undefined,
         url,
         mainEntityOfPage: url,
-        inLanguage: 'en',
+        inLanguage: e.lang === 'ar' && e.translated ? 'ar' : 'en',
         dateModified: e.updated_at,
         datePublished: e.created_at,
         articleSection: cat?.name,
@@ -80,7 +81,7 @@ export function eventLd(e: TimelineEvent, periods: Period[], categories: Categor
 }
 
 /** A list page (all events, a period, a person). */
-export function collectionLd(opts: { name: string; description?: string | null; path: string; events: TimelineEvent[]; crumbs: { name: string; path: string }[]; about?: object }) {
+export function collectionLd(opts: { name: string; description?: string | null; path: string; events: TimelineEvent[]; crumbs: { name: string; path: string }[]; about?: object; lang?: Lang }) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -89,7 +90,7 @@ export function collectionLd(opts: { name: string; description?: string | null; 
         name: opts.name,
         description: opts.description ?? undefined,
         url: abs(opts.path),
-        inLanguage: 'en',
+        inLanguage: opts.lang ?? 'en',
         isPartOf: { '@id': abs('/#website') },
         about: opts.about,
         mainEntity: {
@@ -110,4 +111,17 @@ export const ldJson = (data: object) => JSON.stringify(data).replace(/</g, '\\u0
 export function ogImages(imageUrl?: string | null, alt = 'Libya Over Time') {
   const own = safeUrl(imageUrl ?? null);
   return own ? [{ url: own, alt }] : [{ url: '/og.png', width: 1200, height: 630, alt }];
+}
+
+/**
+ * Canonical address and language alternates (hreflang) for a page that exists in both
+ * languages. `enPath` is the English address. When the Arabic page only repeats the
+ * English text (an untranslated entry), it points search engines to the English page.
+ */
+export function langAlternates(enPath: string, lang: Lang, arabicHasOwnText = true) {
+  const ar = lp('ar', enPath);
+  return {
+    canonical: lang === 'ar' && arabicHasOwnText ? ar : enPath,
+    languages: arabicHasOwnText ? { en: enPath, ar, 'x-default': enPath } : { en: enPath, 'x-default': enPath },
+  };
 }

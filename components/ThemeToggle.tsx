@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/components/LangProvider';
+
 import { useEffect, useState } from 'react';
 
 export const THEME_KEY = 'lot_theme';
@@ -15,6 +17,7 @@ const current = () => (typeof document !== 'undefined' && document.documentEleme
  */
 export default function ThemeToggle({ className = '' }: { className?: string }) {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const L = useT();
 
   useEffect(() => {
     setTheme(current());
@@ -38,9 +41,9 @@ export default function ThemeToggle({ className = '' }: { className?: string }) 
 
   // The knob's position comes from CSS ([data-theme=dark]), so it is right even before React loads.
   return (
-    <button type="button" role="switch" aria-checked={theme === 'dark'} aria-label="Dark mode" title="Dark mode" onClick={toggle}
+    <button type="button" role="switch" aria-checked={theme === 'dark'} aria-label={L.darkMode} title={L.darkMode} onClick={toggle}
       className={`theme-switch relative inline-flex h-[26px] w-[48px] shrink-0 items-center rounded-full border border-sand-300 bg-tint transition-colors hover:border-ink-mute focus:outline-none focus-visible:ring-2 focus-visible:ring-pine/50 ${className}`}>
-      <span className="theme-knob absolute left-[3px] top-[3px] flex h-[18px] w-[18px] items-center justify-center rounded-full bg-paper text-ink shadow-[0_1px_2px_rgba(0,0,0,0.25)] transition-transform">
+      <span className="theme-knob absolute start-[3px] top-[3px] flex h-[18px] w-[18px] items-center justify-center rounded-full bg-paper text-ink shadow-[0_1px_2px_rgba(0,0,0,0.25)] transition-transform">
         {/* sun */}
         <svg className="theme-sun" viewBox="0 0 20 20" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
           <circle cx="10" cy="10" r="3.4" />

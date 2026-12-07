@@ -1,6 +1,7 @@
 import type { Category, TimelineEvent } from '@/lib/types';
 import { eventPath } from '@/lib/slug';
 import { C, dc } from '@/lib/data-colour';
+import { AR_MONTHS, t } from '@/lib/i18n';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const TZ = 'Africa/Tripoli';
@@ -20,6 +21,9 @@ const daysUntil = (from: { y: number; m: number; d: number }, m: number, d: numb
 };
 
 export default function OnThisDay({ events, categories }: { events: TimelineEvent[]; categories: Category[] }) {
+  const lang = events[0]?.lang === 'ar' ? 'ar' : 'en';
+  const L = t(lang).otd;
+  const months = lang === 'ar' ? AR_MONTHS : MONTHS;
   const today = todayInLibya();
   const exact = events.filter((e) => e.date_precision === 'exact' && e.verification_status !== 'placeholder');
   if (!exact.length) return null;
@@ -31,15 +35,15 @@ export default function OnThisDay({ events, categories }: { events: TimelineEven
   const todays = withMD.filter((x) => x.m === today.m && x.d === today.d).sort((a, b) => b.y - a.y);
   const upcoming = withMD.filter((x) => x.until > 0).sort((a, b) => a.until - b.until || b.y - a.y).slice(0, 3);
   const list = todays.length ? todays : upcoming;
-  const dateLabel = `${today.d} ${MONTHS[today.m - 1]}`;
+  const dateLabel = `${today.d} ${months[today.m - 1]}`;
 
   return (
     <section aria-labelledby="otd-h" className="mt-16 border-t border-line pt-8">
       <div className="grid gap-6 md:grid-cols-4">
         <div>
-          <h2 id="otd-h" className="text-[13px] text-ink-mute">On this day</h2>
+          <h2 id="otd-h" className="text-[13px] text-ink-mute">{L.title}</h2>
           <p className="font-serif text-[40px] leading-none text-ink">{dateLabel}</p>
-          {!todays.length && <p className="mt-2 text-sm text-ink-mute">No recorded events on this date. Coming up:</p>}
+          {!todays.length && <p className="mt-2 text-sm text-ink-mute">{L.none}</p>}
         </div>
         <ol className="space-y-4 md:col-span-3">
           {list.map(({ e, y, m, d, until }) => {
@@ -49,13 +53,13 @@ export default function OnThisDay({ events, categories }: { events: TimelineEven
               <li key={e.id}>
                 <a href={eventPath(e)} className="group grid gap-1 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-5">
                   <span className="text-sm tabular-nums text-ink-mute">
-                    {todays.length ? y : `${d} ${MONTHS[m - 1]} ${y}`}
-                    <span className="block text-xs">{todays.length ? `${ago} years ago` : until === 1 ? 'tomorrow' : `in ${until} days`}</span>
+                    {todays.length ? y : `${d} ${months[m - 1]} ${y}`}
+                    <span className="block text-xs">{todays.length ? L.ago(ago) : until === 1 ? L.tomorrow : L.inDays(until)}</span>
                   </span>
                   <span>
                     <span className="flex items-center gap-2 font-medium text-ink group-hover:underline">
                       {c && <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: dc(c.color ?? '#46494e') }} />}
-                      {e.title}
+                      <span {...(e.lang === 'ar' && !e.translated ? { lang: 'en', dir: 'ltr' } : {})}>{e.title}</span>
                     </span>
                     {e.short_description && <span className="mt-0.5 block text-sm text-ink-soft">{e.short_description}</span>}
                   </span>

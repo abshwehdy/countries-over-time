@@ -19,6 +19,7 @@ export default async function ViewEvent({ params }: { params: Promise<{ id: stri
           <Link href="/admin" className="text-sm text-ink-mute hover:text-ink">← All events</Link>
           <div className="flex gap-2">
             {event.status === 'published' && <a className="btn-ghost" href={eventPath(event)} target="_blank" rel="noopener">Public page ↗</a>}
+            <Link className="btn-ghost" href={`/admin/translations/${event.id}`}>Arabic</Link>
             <Link className="btn-primary" href={`/admin/events/${event.id}/edit`}>Edit</Link>
           </div>
         </div>

@@ -36,6 +36,9 @@ export interface Period {
   description: string | null;
   color: string | null;
   display_order: number;
+  name_ar?: string | null;
+  description_ar?: string | null;
+  lang?: 'ar';
 }
 
 export interface Category {
@@ -43,6 +46,8 @@ export interface Category {
   name: string;
   description: string | null;
   color: string | null;
+  name_ar?: string | null;
+  description_ar?: string | null;
 }
 
 export interface Actor {
@@ -50,6 +55,9 @@ export interface Actor {
   slug?: string;
   name: string;
   description?: string | null;
+  name_ar?: string | null;
+  description_ar?: string | null;
+  lang?: 'ar';
 }
 
 export interface Resource {
@@ -86,6 +94,25 @@ export interface TimelineEvent {
   updated_at: string;
   actors: Actor[];
   resources: Resource[];
+  /** Published Arabic text, if any (from event_translations). */
+  ar?: EventTranslation | null;
+  /** Set on copies prepared for the Arabic site (see localizeData). */
+  lang?: 'ar';
+  /** Arabic site: true when the Arabic text is shown, false when the English is shown as a fallback. */
+  translated?: boolean;
+  /** Arabic site: the English text, so search finds entries in either language. */
+  search_extra?: string;
+}
+
+export interface EventTranslation {
+  title: string;
+  date_label: string | null;
+  short_description: string | null;
+  full_description: string | null;
+  contested_notes: string | null;
+  location: string | null;
+  image_caption: string | null;
+  updated_at: string;
 }
 
 export interface ArchiveData {
