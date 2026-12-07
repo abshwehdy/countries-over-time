@@ -56,13 +56,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
         {/* Brand row */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '40px 72px 0' }}>
           <div style={{ display: 'flex', alignItems: 'center' }}>
-            <svg width="46" height="46" viewBox="0 0 64 64">
-              <rect x="12" y="8" width="7" height="48" rx="1" fill={INK} />
-              <rect x="12" y="49" width="42" height="7" rx="1" fill={INK} />
-              <rect x="26.5" y="43" width="3" height="6" rx="1" fill={INK} />
-              <rect x="45.5" y="43" width="3" height="6" rx="1" fill={INK} />
-              <rect x="35" y="30" width="3" height="19" rx="1" fill={OX} />
-              <circle cx="36.5" cy="25" r="6.5" fill={OX} />
+            <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+              <path d="M12 10C22 7 42 7 52 11C56 22 57 42 52 52C42 57 22 56 12 52C7 42 8 22 12 10Z" stroke="#C86D51" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity="0.35" />
+              <path d="M32 14C43 14 50 22 50 32C50 43 41 50 31 50C21 50 15 42 15 33C15 24 22 19 30 19C37 19 42 24 42 31C42 37 37 41 31 41C26 41 23 37 23 32" stroke="#C86D51" strokeWidth="2.5" strokeLinecap="round" />
+              <circle cx="32" cy="14" r="2.5" fill="#1F1D1B" />
+              <circle cx="48" cy="39" r="2.5" fill="#1F1D1B" />
+              <circle cx="17" cy="40" r="2.5" fill="#1F1D1B" />
+              <circle cx="31" cy="19" r="2" fill="#D99B52" />
+              <circle cx="31" cy="32" r="3.5" fill="#C86D51" />
             </svg>
             <div style={{ display: 'flex', fontFamily: 'Newsreader', fontSize: 30, color: INK, marginLeft: 10 }}>Libya Over Time</div>
           </div>

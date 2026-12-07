@@ -20,9 +20,9 @@ export function SiteHeader({ active }: { active?: 'timeline' | 'events' | 'data'
   return (
     <header className="sticky top-0 z-30 print:hidden border-b border-line border-t-[3px] border-t-oxblood bg-paper/95 backdrop-blur">
       <div className="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-x-2 px-4 pt-3 sm:min-h-[60px] sm:px-6 sm:py-0">
-        {/* The mark's drawing starts 12/64 in from its box, hence the negative margin to align the L with the page edge. */}
-        <Link href="/" className="order-1 -ml-[6px] flex items-center gap-1.5 font-serif text-[21px] font-medium leading-none tracking-tight text-ink sm:-ml-[7px] sm:text-[22px]" aria-label={`${SITE_NAME}, home`}>
-          <LogoMark size={34} className="shrink-0 -translate-y-[2px]" />
+        {/* The mark's outer ring starts about 8/64 in from its box, hence the small negative margin. */}
+        <Link href="/" className="order-1 -ml-[4px] flex items-center gap-2 font-serif text-[21px] font-medium leading-none tracking-tight text-ink sm:-ml-[4px] sm:text-[22px]" aria-label={`${SITE_NAME}, home`}>
+          <LogoMark size={36} className="shrink-0" />
           <span>{SITE_NAME}</span>
         </Link>
         <ThemeToggle className="order-2 sm:order-3 sm:ml-3" />
