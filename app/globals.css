@@ -26,6 +26,10 @@
   --c-pine-soft: 231 241 236;
   --c-cream: 251 243 227;
   --data-lift: 0%; /* how much data colours (periods, categories) are lightened */
+  /* The logo mark (components/LogoMark.tsx) */
+  --mark-stroke: #C86D51;
+  --mark-node: #1F1D1B;
+  --mark-accent: #D99B52;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
@@ -44,6 +48,9 @@
   --c-pine-soft: 23 50 42;
   --c-cream: 42 37 25;
   --data-lift: 40%;
+  --mark-stroke: #D87D60;
+  --mark-node: #E8B878;
+  --mark-accent: #E8B878;
 }
 html { scroll-behavior: smooth; }
 body { @apply bg-paper text-ink font-sans antialiased; }
@@ -103,6 +110,9 @@ body { @apply bg-paper text-ink font-sans antialiased; }
   --c-pine-soft: 231 241 236;
   --c-cream: 251 243 227;
     --data-lift: 0%;
+    --mark-stroke: #C86D51;
+    --mark-node: #1F1D1B;
+    --mark-accent: #D99B52;
   }
   @page { margin: 16mm 15mm 18mm; }
   html, body { background: #fff !important; }
