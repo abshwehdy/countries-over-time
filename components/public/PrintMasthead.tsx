@@ -11,7 +11,7 @@ export default function PrintMasthead({ path }: { path: string }) {
         <LogoMark size={26} />
         {SITE_NAME}
       </span>
-      <span className="text-right text-[8.5pt] text-ink-mute">{SITE.replace(/^https?:\/\//, '')}{path}</span>
+      <span className="text-end text-[8.5pt] text-ink-mute">{SITE.replace(/^https?:\/\//, '')}{path}</span>
     </div>
   );
 }

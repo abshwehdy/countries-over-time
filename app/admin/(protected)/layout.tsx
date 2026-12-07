@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { requireStaff } from '@/lib/auth';
+import { requireTeam } from '@/lib/auth';
 import LogoMark from '@/components/LogoMark';
 import ThemeToggle from '@/components/ThemeToggle';
 import { signOut } from '../actions';
@@ -9,8 +9,11 @@ export const metadata: Metadata = { title: 'Dashboard', robots: { index: false, 
 export const dynamic = 'force-dynamic';
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const { user, role } = await requireStaff();
-  const nav = [
+  const { user, role } = await requireTeam();
+  const nav = role === 'translator' ? [
+    { href: '/admin/translations', label: 'Translations' },
+    { href: '/admin/translations/names', label: 'Names' },
+  ] : [
     { href: '/admin', label: 'Overview' },
     { href: '/admin/events/new', label: 'New event' },
     { href: '/admin/import', label: 'Import' },
@@ -19,13 +22,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: '/admin/categories', label: 'Categories' },
     { href: '/admin/submissions', label: 'Suggestions' },
     { href: '/admin/data-requests', label: 'Data requests' },
+    { href: '/admin/translations', label: 'Arabic' },
   ];
   return (
     <div className="min-h-screen">
       <header className="border-b border-line border-t-[3px] border-t-oxblood bg-paper">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-6">
-            <Link href="/admin" className="flex items-center gap-1.5 font-serif text-lg font-medium"><LogoMark size={28} />Libya Over Time <span className="text-ink-mute">· Editorial</span></Link>
+            <Link href={role === 'translator' ? '/admin/translations' : '/admin'} className="flex items-center gap-1.5 font-serif text-lg font-medium"><LogoMark size={28} />Libya Over Time <span className="text-ink-mute">· Editorial</span></Link>
             <nav className="flex flex-wrap gap-1 text-sm">
               {nav.map((n) => <Link key={n.href} href={n.href} className="rounded-md px-2.5 py-1.5 text-ink-soft hover:bg-sand-200 hover:text-ink">{n.label}</Link>)}
             </nav>

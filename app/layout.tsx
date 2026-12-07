@@ -2,20 +2,27 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import Analytics from '@/components/Analytics';
 import { themeInitScript } from '@/components/ThemeToggle';
+import { LangProvider } from '@/components/LangProvider';
+import { getLang } from '@/lib/lang-server';
+import { t } from '@/lib/i18n';
 
 const site = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000').replace(/\/+$/, '');
 
-export const metadata: Metadata = {
-  metadataBase: new URL(site),
-  title: { default: 'Libya Over Time', template: '%s · Libya Over Time' },
-  description:
-    'Explore the modern history of Libya through an interactive timeline documenting the events, people, and turning points that have shaped the country.',
-  openGraph: {
-    type: 'website', title: 'Libya Over Time', siteName: 'Libya Over Time', locale: 'en_GB',
-    images: [{ url: '/og.png', width: 1200, height: 630, alt: "Libya Over Time – an interactive, referenced timeline of Libya's modern history" }],
-  },
-  twitter: { card: 'summary_large_image', images: ['/og.png'] },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const lang = await getLang();
+  const L = t(lang);
+  return {
+    metadataBase: new URL(site),
+    title: { default: L.siteName, template: `%s · ${L.siteName}` },
+    description: L.siteDescription,
+    openGraph: {
+      type: 'website', title: L.siteName, siteName: L.siteName, locale: lang === 'ar' ? 'ar_LY' : 'en_GB',
+      alternateLocale: lang === 'ar' ? ['en_GB'] : ['ar_LY'],
+      images: [{ url: '/og.png', width: 1200, height: 630, alt: "Libya Over Time – an interactive, referenced timeline of Libya's modern history" }],
+    },
+    twitter: { card: 'summary_large_image', images: ['/og.png'] },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [
@@ -24,15 +31,18 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = await getLang();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang} dir={lang === 'ar' ? 'rtl' : 'ltr'} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
-        {children}
-        <Analytics />
+        <LangProvider lang={lang}>
+          {children}
+          <Analytics />
+        </LangProvider>
       </body>
     </html>
   );

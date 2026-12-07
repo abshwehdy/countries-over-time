@@ -1,5 +1,7 @@
 'use client';
 
+import { useT } from '@/components/LangProvider';
+
 import { useEffect, useState } from 'react';
 import { CITE_FORMATS, cite, type CiteFormat, type CiteSource } from '@/lib/cite';
 
@@ -9,6 +11,7 @@ const KEY = 'lot_cite_format';
 export default function CiteBox({ source }: { source: CiteSource }) {
   const [fmt, setFmt] = useState<CiteFormat>('chicago');
   const [copied, setCopied] = useState(false);
+  const L = useT().cite;
 
   // Remember the reader's preferred style in this browser.
   useEffect(() => {
@@ -46,13 +49,13 @@ export default function CiteBox({ source }: { source: CiteSource }) {
   return (
     <section className="mt-8 rounded-lg border border-line bg-tint p-4 print:hidden" aria-labelledby="cite-h">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 id="cite-h" className="text-[13px] font-semibold text-ink-soft">How to cite this entry</h3>
+        <h3 id="cite-h" className="text-[13px] font-semibold text-ink-soft">{L.title}</h3>
         <div className="flex gap-2">
-          {isCode && <button type="button" className="btn-ghost !py-1 !text-xs" onClick={download}>Download .{fmt === 'ris' ? 'ris' : 'bib'}</button>}
-          <button type="button" className="btn-ghost !py-1 !text-xs" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
+          {isCode && <button type="button" className="btn-ghost !py-1 !text-xs" onClick={download}>{L.download(fmt === 'ris' ? 'ris' : 'bib')}</button>}
+          <button type="button" className="btn-ghost !py-1 !text-xs" onClick={copy}>{copied ? L.copied : L.copy}</button>
         </div>
       </div>
-      <div role="tablist" aria-label="Citation style" className="mt-3 flex flex-wrap gap-1">
+      <div role="tablist" aria-label={L.style} className="mt-3 flex flex-wrap gap-1">
         {CITE_FORMATS.map((f) => (
           <button key={f.id} type="button" role="tab" aria-selected={fmt === f.id} onClick={() => choose(f.id)}
             className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${fmt === f.id ? 'bg-ink text-paper' : 'text-ink-soft hover:bg-sand-300/60 hover:text-ink'}`}>
@@ -61,11 +64,11 @@ export default function CiteBox({ source }: { source: CiteSource }) {
         ))}
       </div>
       {isCode ? (
-        <pre suppressHydrationWarning className="mt-3 select-all overflow-x-auto whitespace-pre rounded-md border border-line bg-paper p-3 font-mono text-[12px] leading-relaxed text-ink" role="tabpanel">{text}</pre>
+        <pre dir="ltr" suppressHydrationWarning className="mt-3 select-all overflow-x-auto whitespace-pre rounded-md border border-line bg-paper p-3 font-mono text-[12px] leading-relaxed text-ink" role="tabpanel">{text}</pre>
       ) : (
-        <p suppressHydrationWarning className="mt-3 select-all text-sm leading-relaxed text-ink" role="tabpanel">{text}</p>
+        <p dir="auto" suppressHydrationWarning className="mt-3 select-all text-sm leading-relaxed text-ink" role="tabpanel">{text}</p>
       )}
-      {fmt === 'ris' && <p className="mt-2 text-xs text-ink-mute">RIS files open in Zotero, Mendeley, EndNote and most reference managers.</p>}
+      {fmt === 'ris' && <p className="mt-2 text-xs text-ink-mute">{L.risNote}</p>}
     </section>
   );
 }

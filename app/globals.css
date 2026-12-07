@@ -2,6 +2,11 @@
 @import '@fontsource/ibm-plex-sans/400.css';
 @import '@fontsource/ibm-plex-sans/500.css';
 @import '@fontsource/ibm-plex-sans/600.css';
+/* Arabic: downloaded only on pages that contain Arabic text (the files are split by unicode-range). */
+@import '@fontsource/ibm-plex-sans-arabic/400.css';
+@import '@fontsource/ibm-plex-sans-arabic/500.css';
+@import '@fontsource/ibm-plex-sans-arabic/600.css';
+@import '@fontsource-variable/noto-naskh-arabic';
 
 @tailwind base;
 @tailwind components;
@@ -88,6 +93,7 @@ body { @apply bg-paper text-ink font-sans antialiased; }
 /* Light/dark switch: the knob follows the theme on <html>, even before scripts run. */
 .theme-moon { display: none; }
 :root[data-theme='dark'] .theme-knob { transform: translateX(22px); }
+:root[data-theme='dark'][dir='rtl'] .theme-knob { transform: translateX(-22px); }
 :root[data-theme='dark'] .theme-sun { display: none; }
 :root[data-theme='dark'] .theme-moon { display: block; }
 
@@ -122,3 +128,14 @@ body { @apply bg-paper text-ink font-sans antialiased; }
   h1, h2, h3 { break-after: avoid; }
   .print-entry + .print-entry { border-top: 1px solid rgb(var(--c-line)); padding-top: 14pt; margin-top: 14pt; }
 }
+
+/* ---------- Arabic (right-to-left) ---------- */
+/* Letter-spacing breaks the joins between Arabic letters, and Arabic has no capitals. */
+:lang(ar) { letter-spacing: 0 !important; }
+:lang(ar) .eyebrow { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+/* Arabic script reads smaller than Latin at the same size, and needs more line height. */
+html[lang='ar'] body { font-size: 1.04rem; }
+:lang(ar) .font-serif { line-height: 1.35; }
+:lang(ar) .prose-archive p { line-height: 1.9; }
+/* English text shown as a fallback inside an Arabic page keeps its own direction. */
+[lang='en'][dir='ltr'] { text-align: left; }

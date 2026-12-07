@@ -6,7 +6,8 @@ import { createSupabasePublic } from './supabase/server';
 import { getDemoData } from './demo';
 import { periodFor, sortChronological } from './dates';
 import { UUID_RE, eventPath } from './slug';
-import type { ArchiveData, Category, Period, TimelineEvent } from './types';
+import type { ArchiveData, Category, EventTranslation, Period, TimelineEvent } from './types';
+import type { Lang } from './i18n';
 
 /** Turn a Supabase/PostgREST error object into a readable Error. */
 export function dbError(err: { code?: string; message?: string; hint?: string | null } | null | undefined, where: string) {
@@ -18,8 +19,15 @@ export function dbError(err: { code?: string; message?: string; hint?: string | 
   return new Error(`Database error while loading ${where}${code}: ${err?.message ?? 'unknown error'}.${help}`);
 }
 
-export const EVENT_SELECT =
-  'id,slug,title,event_date,date_precision,date_label,short_description,full_description,contested_notes,period_id,category_id,location,tags,image_url,image_caption,image_attribution,verification_status,is_demo,is_featured,status,created_at,updated_at,event_actors(actors(id,slug,name,description)),resources(id,title,url,resource_type,publisher,publication_date,sort_order)';
+const EVENT_COLS =
+  'id,slug,title,event_date,date_precision,date_label,short_description,full_description,contested_notes,period_id,category_id,location,tags,image_url,image_caption,image_attribution,verification_status,is_demo,is_featured,status,created_at,updated_at';
+const RESOURCES = 'resources(id,title,url,resource_type,publisher,publication_date,sort_order)';
+export const EVENT_SELECT = `${EVENT_COLS},event_actors(actors(id,slug,name,description)),${RESOURCES}`;
+/** With the Arabic names added by 0005_arabic.sql. */
+const EVENT_SELECT_AR = `${EVENT_COLS},event_actors(actors(id,slug,name,description,name_ar,description_ar)),${RESOURCES}`;
+
+/** A column that doesn't exist yet: the Arabic migration hasn't been run, so carry on in English. */
+const missingColumn = (err: { code?: string } | null) => err?.code === '42703' || err?.code === 'PGRST204';
 
 export function normaliseEvent(row: any): TimelineEvent {
   const { event_actors, resources, ...rest } = row;
@@ -32,10 +40,18 @@ export function normaliseEvent(row: any): TimelineEvent {
 }
 
 export async function fetchReference(sb: SupabaseClient) {
-  const [p, c] = await Promise.all([
-    sb.from('historical_periods').select('id,slug,name,start_year,end_year,description,color,display_order').order('display_order'),
-    sb.from('categories').select('id,name,description,color').order('name'),
+  const P = 'id,slug,name,start_year,end_year,description,color,display_order';
+  const Cc = 'id,name,description,color';
+  let [p, c]: { data: any[] | null; error: any }[] = await Promise.all([
+    sb.from('historical_periods').select(`${P},name_ar,description_ar`).order('display_order'),
+    sb.from('categories').select(`${Cc},name_ar,description_ar`).order('name'),
   ]);
+  if (missingColumn(p.error) || missingColumn(c.error)) {
+    [p, c] = await Promise.all([
+      sb.from('historical_periods').select(P).order('display_order'),
+      sb.from('categories').select(Cc).order('name'),
+    ]);
+  }
   if (p.error) throw dbError(p.error, 'historical periods');
   if (c.error) throw dbError(c.error, 'categories');
   return { periods: (p.data ?? []) as Period[], categories: (c.data ?? []) as Category[] };
@@ -45,20 +61,62 @@ export async function fetchReference(sb: SupabaseClient) {
 export const getArchiveData = cache(async (): Promise<ArchiveData> => {
   if (!isSupabaseConfigured()) return getDemoData();
   const sb = createSupabasePublic();
-  const [{ periods, categories }, ev] = await Promise.all([
+  const published = (sel: string) => sb.from('events').select(sel).eq('status', 'published').order('event_date', { ascending: false });
+  let [{ periods, categories }, ev, tr]: [Awaited<ReturnType<typeof fetchReference>>, { data: any[] | null; error: any }, { data: any[] | null; error: any }] = await Promise.all([
     fetchReference(sb),
-    sb.from('events').select(EVENT_SELECT).eq('status', 'published').order('event_date', { ascending: false }),
+    published(EVENT_SELECT_AR),
+    sb.from('event_translations')
+      .select('event_id,title,date_label,short_description,full_description,contested_notes,location,image_caption,updated_at')
+      .eq('lang', 'ar').eq('state', 'published'),
   ]);
+  if (missingColumn(ev.error)) ev = await published(EVENT_SELECT);
   if (ev.error) throw dbError(ev.error, 'events');
-  return { events: sortChronological((ev.data ?? []).map(normaliseEvent)), periods, categories, source: 'supabase' };
+  // No translations table yet (migration not run) → no Arabic, English still works.
+  const ar = new Map<string, EventTranslation>((tr.error ? [] : tr.data ?? []).map((r: any) => [r.event_id, r]));
+  const events = (ev.data ?? []).map((row: any) => ({ ...normaliseEvent(row), ar: ar.get(row.id) ?? null }));
+  return { events: sortChronological(events), periods, categories, source: 'supabase' };
 });
+
+/**
+ * The archive as shown on the Arabic site. Entries with a published Arabic translation show
+ * it; the rest keep their English text (translated: false) and the page notes لم تُترجم بعد.
+ * Every item is stamped lang: 'ar', so links and dates follow the language automatically.
+ */
+export function localizeData(data: ArchiveData, lang: Lang): ArchiveData {
+  if (lang !== 'ar') return data;
+  const periods = data.periods.map((p) => ({ ...p, lang: 'ar' as const, name: p.name_ar || p.name, description: p.name_ar ? p.description_ar ?? null : p.description }));
+  const categories = data.categories.map((c) => ({ ...c, name: c.name_ar || c.name, description: c.description_ar || c.description }));
+  const events = data.events.map((e): TimelineEvent => {
+    const a = e.ar;
+    const english = [e.title, e.short_description, e.location, ...e.actors.map((x) => x.name), ...e.tags].filter(Boolean).join(' ');
+    const actors = e.actors.map((x) => ({ ...x, lang: 'ar' as const, name: x.name_ar || x.name, description: x.description_ar || x.description }));
+    if (!a?.title) return { ...e, lang: 'ar', translated: false, actors, search_extra: english };
+    return {
+      ...e, lang: 'ar', translated: true, actors, search_extra: english,
+      title: a.title,
+      date_label: a.date_label,
+      short_description: a.short_description,
+      full_description: a.full_description,
+      contested_notes: a.contested_notes,
+      location: a.location,
+      image_caption: a.image_caption,
+      updated_at: a.updated_at > e.updated_at ? a.updated_at : e.updated_at,
+    };
+  });
+  return { ...data, periods, categories, events };
+}
+
+/** The archive in the language of the current request. */
+export async function getLocalizedData(lang: Lang) {
+  return localizeData(await getArchiveData(), lang);
+}
 
 /**
  * Event by readable address. An old id address returns `redirectTo` so the page can
  * send a permanent redirect to the readable one.
  */
-export async function getPublicEvent(slugOrId: string) {
-  const data = await getArchiveData();
+export async function getPublicEvent(slugOrId: string, lang: Lang = 'en') {
+  const data = await getLocalizedData(lang);
   let key = slugOrId.toLowerCase();
   try { key = decodeURIComponent(slugOrId).toLowerCase(); } catch { /* malformed address */ }
   const event = data.events.find((e) => e.slug === key) ?? (UUID_RE.test(key) ? data.events.find((e) => e.id === key) : undefined);
@@ -67,8 +125,8 @@ export async function getPublicEvent(slugOrId: string) {
   return { event, data, redirectTo };
 }
 
-export async function getPublicPeriod(slug: string) {
-  const data = await getArchiveData();
+export async function getPublicPeriod(slug: string, lang: Lang = 'en') {
+  const data = await getLocalizedData(lang);
   const period = data.periods.find((p) => p.slug === slug.toLowerCase());
   if (!period) return null;
   const events = data.events.filter((e) => periodFor(e, data.periods)?.id === period.id);
@@ -76,8 +134,8 @@ export async function getPublicPeriod(slug: string) {
 }
 
 /** A person, institution or group, built from the published events they appear in. */
-export async function getPublicPerson(slug: string) {
-  const data = await getArchiveData();
+export async function getPublicPerson(slug: string, lang: Lang = 'en') {
+  const data = await getLocalizedData(lang);
   const key = slug.toLowerCase();
   const events = data.events.filter((e) => e.actors.some((a) => a.slug === key));
   if (!events.length) return null; // no published events → no page

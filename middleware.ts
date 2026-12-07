@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { LANG_HEADER, PATH_HEADER, hasArabic } from './lib/i18n';
 
 const LOCAL = /^(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/;
 
@@ -20,9 +21,30 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  if (!request.nextUrl.pathname.startsWith('/admin')) return NextResponse.next();
+  // 2. Languages. /ar/... serves the same page in Arabic: the request is rewritten to the
+  //    English route with a language flag that the pages read. The flag is always set here,
+  //    so a visitor can't choose it with a request header of their own.
+  const { pathname, search } = request.nextUrl;
+  if (pathname === '/ar' || pathname.startsWith('/ar/')) {
+    const rest = pathname.slice(3) || '/';
+    // Pages without an Arabic version (data download, suggestions, embeds…) open in English.
+    if (!hasArabic(rest)) return NextResponse.redirect(new URL(rest + search, request.url), 302);
+    const url = request.nextUrl.clone();
+    url.pathname = rest;
+    const headers = new Headers(request.headers);
+    headers.set(LANG_HEADER, 'ar');
+    headers.set(PATH_HEADER, pathname + search);
+    return NextResponse.rewrite(url, { request: { headers } });
+  }
 
-  // 2. Admin area: require a signed-in session.
+  if (!pathname.startsWith('/admin')) {
+    const headers = new Headers(request.headers);
+    headers.set(LANG_HEADER, 'en');
+    headers.set(PATH_HEADER, pathname + search);
+    return NextResponse.next({ request: { headers } });
+  }
+
+  // 3. Admin area: require a signed-in session.
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const isLogin = request.nextUrl.pathname.startsWith('/admin/login');

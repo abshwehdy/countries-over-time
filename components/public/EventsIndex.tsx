@@ -7,17 +7,20 @@ import EventModal from './EventModal';
 import { norm } from './Archive';
 import { eventPath, periodPath } from '@/lib/slug';
 import { C, dc } from '@/lib/data-colour';
+import { useLang } from '@/components/LangProvider';
+import { t } from '@/lib/i18n';
 
 export default function EventsIndex({ data }: { data: ArchiveData }) {
   const { periods, categories } = data;
+  const lang = useLang();
+  const L = t(lang).index;
   const [q, setQ] = useState('');
   const [dir, setDir] = useState<'desc' | 'asc'>('desc');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const list = useMemo(() => {
-    const t = norm(q.trim());
     return data.events
-      .filter((e) => !t || norm([e.title, e.short_description, e.location, e.actors.map((a) => a.name).join(' '), eventYear(e)].join(' ')).includes(t))
+      .filter((e) => !q.trim() || norm([e.title, e.short_description, e.location, e.actors.map((a) => a.name).join(' '), eventYear(e), e.search_extra].join(' ')).includes(norm(q.trim())))
       .sort((a, b) => (dir === 'desc' ? b.event_date.localeCompare(a.event_date) : a.event_date.localeCompare(b.event_date)));
   }, [data.events, q, dir]);
 
@@ -38,21 +41,21 @@ export default function EventsIndex({ data }: { data: ArchiveData }) {
   return (
     <>
       <div className="flex flex-wrap items-center gap-2.5">
-        <input className="input !min-h-[42px] max-w-[340px] !text-base" type="search" placeholder="Filter this list"
-          aria-label="Filter the list of events" value={q} onChange={(e) => setQ(e.target.value)} />
-        <span className="mr-auto text-[13px] tabular-nums text-ink-mute" aria-live="polite">{list.length} event{list.length === 1 ? '' : 's'}</span>
-        <button className="btn-ghost" onClick={() => setDir(dir === 'desc' ? 'asc' : 'desc')}>{dir === 'desc' ? 'Newest first ↓' : 'Oldest first ↑'}</button>
+        <input className="input !min-h-[42px] max-w-[340px] !text-base" type="search" placeholder={L.filter}
+          aria-label={L.filterLabel} value={q} onChange={(e) => setQ(e.target.value)} />
+        <span className="me-auto text-[13px] tabular-nums text-ink-mute" aria-live="polite">{L.count(list.length)}</span>
+        <button className="btn-ghost" onClick={() => setDir(dir === 'desc' ? 'asc' : 'desc')}>{dir === 'desc' ? L.newest : L.oldest}</button>
       </div>
 
-      {groups.length === 0 && <p className="mt-8 text-sm text-ink-mute">No events match. Try a different word.</p>}
+      {groups.length === 0 && <p className="mt-8 text-sm text-ink-mute">{L.none}</p>}
 
       {groups.map(({ p, items }) => (
         <section key={p?.id ?? 'other'} className="mt-10">
           <h2 className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 font-serif text-[21px] font-medium leading-tight sm:text-2xl">
             <span className="h-2.5 w-2.5 shrink-0 self-center rounded-full" style={{ background: dc(p?.color ?? '#72767c') }} />
-            {p && periodPath(p) ? <a href={periodPath(p)!} className="hover:underline">{p.name}</a> : (p?.name ?? 'Other')}
+            {p && periodPath(p) ? <a href={periodPath(p)!} className="hover:underline">{p.name}</a> : (p?.name ?? L.other)}
             <span className="font-sans text-sm font-normal text-ink-mute">
-              {p ? `${p.start_year}–${p.end_year ?? 'present'} · ` : ''}{items.length} event{items.length === 1 ? '' : 's'}
+              {p ? `${p.start_year}–${p.end_year ?? L.present} · ` : ''}{L.count(items.length)}
             </span>
           </h2>
           <ol className="mt-3 border-t border-line">
@@ -62,11 +65,12 @@ export default function EventsIndex({ data }: { data: ArchiveData }) {
                 <li key={e.id}>
                   <a href={eventPath(e)}
                     onClick={(ev) => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return; ev.preventDefault(); setSelectedId(e.id); }}
-                    className="grid w-full gap-1 border-b border-line px-1.5 py-3.5 text-left hover:bg-tint sm:grid-cols-[8em_minmax(0,1fr)_9em] sm:gap-4">
+                    className="grid w-full gap-1 border-b border-line px-1.5 py-3.5 text-start hover:bg-tint sm:grid-cols-[8em_minmax(0,1fr)_9em] sm:gap-4">
                     <span className="whitespace-nowrap text-sm tabular-nums text-ink-mute">{formatShortDate(e)}</span>
                     <span>
-                      <span className="block font-medium text-ink">{e.title}</span>
-                      {e.short_description && <span className="mt-0.5 block text-sm text-ink-soft">{e.short_description}</span>}
+                      <span className="block font-medium text-ink" {...(e.lang === 'ar' && !e.translated ? { lang: 'en', dir: 'ltr' } : {})}>{e.title}</span>
+                      {e.lang === 'ar' && !e.translated && <span className="mt-0.5 inline-block rounded-sm bg-tint px-1.5 text-[11.5px] text-ink-mute">{t(lang).untranslated}</span>}
+                      {e.short_description && <span className="mt-0.5 block text-sm text-ink-soft" {...(e.lang === 'ar' && !e.translated ? { lang: 'en', dir: 'ltr' } : {})}>{e.short_description}</span>}
                     </span>
                     {c && (
                       <span className="flex items-start gap-1.5 text-[13px] text-ink-mute sm:justify-end">

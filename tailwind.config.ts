@@ -17,8 +17,8 @@ export default {
         cream: 'rgb(var(--c-cream) / <alpha-value>)',
       },
       fontFamily: {
-        serif: ['"Newsreader Variable"', 'Georgia', 'serif'],
-        sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+        serif: ['"Newsreader Variable"', '"Noto Naskh Arabic Variable"', 'Georgia', 'serif'],
+        sans: ['"IBM Plex Sans"', '"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
       },
     },
   },

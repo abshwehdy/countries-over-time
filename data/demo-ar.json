@@ -1,0 +1,53 @@
+{
+  "_note": "Sample Arabic for local demo mode only (no database). Not used on the live site, where Arabic comes from the event_translations table.",
+  "periods": {
+    "contemporary": { "name": "ليبيا المعاصرة", "description": null },
+    "gaddafi": { "name": "حقبة القذافي", "description": null },
+    "kingdom": { "name": "المملكة الليبية", "description": null },
+    "allied": { "name": "إدارة الحلفاء", "description": null },
+    "italian": { "name": "الحقبة الاستعمارية الإيطالية", "description": null },
+    "ottoman": { "name": "الحقبة العثمانية وما قبلها من التاريخ الحديث", "description": null }
+  },
+  "categories": {
+    "Political": "سياسي",
+    "Military": "عسكري",
+    "Economic": "اقتصادي",
+    "Social": "اجتماعي",
+    "Constitutional": "دستوري",
+    "Diplomatic": "دبلوماسي",
+    "Cultural": "ثقافي",
+    "Institutional": "مؤسسي"
+  },
+  "actors": {
+    "United Nations": "الأمم المتحدة",
+    "House of Representatives": "مجلس النواب",
+    "Abdul Hamid Dbeibah": "عبد الحميد الدبيبة",
+    "Libyan Political Dialogue Forum": "ملتقى الحوار السياسي الليبي",
+    "Presidency Council": "المجلس الرئاسي",
+    "General National Congress": "المؤتمر الوطني العام",
+    "King Idris I": "الملك إدريس الأول",
+    "National Assembly of Libya": "الجمعية الوطنية الليبية",
+    "Muammar Gaddafi": "معمر القذافي",
+    "National Transitional Council": "المجلس الوطني الانتقالي"
+  },
+  "events": {
+    "gnu-2021": {
+      "title": "اعتماد حكومة الوحدة الوطنية",
+      "short_description": "منح مجلس النواب الثقة لحكومة الوحدة الوطنية برئاسة رئيس الوزراء عبد الحميد الدبيبة.",
+      "full_description": "اختار ملتقى الحوار السياسي الليبي، برعاية الأمم المتحدة، السلطة التنفيذية المؤقتة في فبراير 2021، وكُلّفت بتوحيد المؤسسات والتحضير لانتخابات وطنية.",
+      "location": "سرت"
+    },
+    "lpa-2015": {
+      "title": "توقيع الاتفاق السياسي الليبي في الصخيرات",
+      "short_description": "اتفاق برعاية الأمم المتحدة وُقّع في الصخيرات بالمغرب، نصّ على تشكيل مجلس رئاسي وحكومة وفاق وطني.",
+      "full_description": "سعى الاتفاق إلى إنهاء الانقسام المؤسسي الذي أعقب عام 2014. وقد أيّده مجلس الأمن الدولي، غير أن تنفيذه ظلّ موضع خلاف، ولم يعتمد مجلس النواب الحكومة المنبثقة عنه رسميًا قط.",
+      "location": "الصخيرات، المغرب"
+    },
+    "independence-1951": {
+      "title": "استقلال المملكة الليبية المتحدة",
+      "short_description": "أعلن الملك إدريس الأول استقلال المملكة الليبية المتحدة، وهي اتحاد يضم طرابلس وبرقة وفزان.",
+      "full_description": "كانت ليبيا أول دولة تنال استقلالها بقرار من الجمعية العامة للأمم المتحدة. وأرسى الدستور، الذي أقرّته جمعية وطنية في أكتوبر 1951، نظامًا ملكيًا دستوريًا وراثيًا.",
+      "location": "بنغازي"
+    }
+  }
+}

@@ -4,6 +4,7 @@
  * and the database produce the same addresses.
  */
 import type { Actor, Period, TimelineEvent } from './types';
+import { lp } from './i18n';
 
 export function slugify(input: string, maxLen = 80) {
   return (input ?? '')
@@ -20,9 +21,10 @@ export function slugify(input: string, maxLen = 80) {
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Public paths. Fall back to the id when a row has no slug yet (before 0002_slugs.sql is run). */
-export const eventPath = (e: Pick<TimelineEvent, 'id' | 'slug'>) => `/events/${e.slug || e.id}`;
-export const periodPath = (p: Pick<Period, 'id' | 'slug'>) => (p.slug ? `/periods/${p.slug}` : null);
-export const personPath = (a: Pick<Actor, 'id' | 'slug'>) => (a.slug ? `/people/${a.slug}` : null);
+/* Items prepared for the Arabic site carry lang: 'ar', so their links point to /ar/... */
+export const eventPath = (e: Pick<TimelineEvent, 'id' | 'slug' | 'lang'>) => lp(e.lang, `/events/${e.slug || e.id}`);
+export const periodPath = (p: Pick<Period, 'id' | 'slug' | 'lang'>) => (p.slug ? lp(p.lang, `/periods/${p.slug}`) : null);
+export const personPath = (a: Pick<Actor, 'id' | 'slug' | 'lang'>) => (a.slug ? lp(a.lang, `/people/${a.slug}`) : null);
 
 /* ------------------------------------------------------------------ *
  * Spelling variants of Libyan names and places.
@@ -53,7 +55,11 @@ export const SPELLINGS: string[][] = [
   ['Turgut Reis', 'Dragut'],
 ];
 
-const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+/** Lower-case, no accents; Arabic: no vowel marks or tatweel, and alef/yaa/taa marbuta forms unified. */
+const fold = (s: string) =>
+  s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
 const VARIANT_TO_MAIN = new Map<string, string>();
 for (const [main, ...alts] of SPELLINGS) for (const v of [main, ...alts]) VARIANT_TO_MAIN.set(fold(v), fold(main));
 // longest first so multi-word variants win over single words
