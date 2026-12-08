@@ -120,7 +120,11 @@ export function ogImages(imageUrl?: string | null, alt = 'Libya Over Time') {
  */
 export function langAlternates(enPath: string, lang: Lang, arabicHasOwnText = true) {
   const ar = lp('ar', enPath);
+  const here = lang === 'ar' ? ar : enPath;
+  const md = here.replace(/\/+$/, '') === '' || here === '/ar' ? `${here.replace(/\/+$/, '')}/index.md` : `${here}.md`;
   return {
+    // The same page as Markdown, for AI tools (see lib/markdown.ts). Not for /about.
+    ...(enPath === '/about' ? {} : { types: { 'text/markdown': md } }),
     canonical: lang === 'ar' && arabicHasOwnText ? ar : enPath,
     languages: arabicHasOwnText ? { en: enPath, ar, 'x-default': enPath } : { en: enPath, 'x-default': enPath },
   };

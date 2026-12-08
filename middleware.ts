@@ -3,6 +3,19 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { LANG_HEADER, PATH_HEADER, hasArabic } from './lib/i18n';
 
 const LOCAL = /^(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/;
+/** Pages that have a Markdown version. */
+const MD_PAGES = /^(\/ar)?(\/|\/events|\/(events|periods|people)\/[^/]+)?\/?$/;
+/** True when the client asks for Markdown ahead of HTML (browsers never do). */
+function prefersMarkdown(accept: string | null) {
+  if (!accept || !/text\/markdown/i.test(accept)) return false;
+  const q = (type: string) => {
+    const m = accept.split(',').map((s) => s.trim()).find((s) => s.toLowerCase().startsWith(type));
+    if (!m) return -1;
+    const qm = /;\s*q=([\d.]+)/.exec(m);
+    return qm ? parseFloat(qm[1]) : 1;
+  };
+  return q('text/markdown') >= q('text/html');
+}
 
 export async function middleware(request: NextRequest) {
   // 1. One public address: send visitors and crawlers from any other host
@@ -21,7 +34,19 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  // 2. Languages. /ar/... serves the same page in Arabic: the request is rewritten to the
+  // 2. Markdown versions for AI tools and other text readers: /events/x.md, or any content
+  //    page requested with Accept: text/markdown, is served by app/md/[...path]/route.ts.
+  const { pathname: p0 } = request.nextUrl;
+  const wantsMd = /\.md$/i.test(p0) || (MD_PAGES.test(p0) && prefersMarkdown(request.headers.get('accept')));
+  if (wantsMd && !p0.startsWith('/admin') && !p0.startsWith('/md/')) {
+    const url = request.nextUrl.clone();
+    const base = p0.replace(/\.md$/i, '').replace(/\/index$/, '').replace(/\/+$/, '');
+    url.pathname = `/md${base || '/index'}`;
+    url.search = '';
+    return NextResponse.rewrite(url);
+  }
+
+  // 3. Languages. /ar/... serves the same page in Arabic: the request is rewritten to the
   //    English route with a language flag that the pages read. The flag is always set here,
   //    so a visitor can't choose it with a request header of their own.
   const { pathname, search } = request.nextUrl;
@@ -44,7 +69,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.next({ request: { headers } });
   }
 
-  // 3. Admin area: require a signed-in session.
+  // 4. Admin area: require a signed-in session.
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const isLogin = request.nextUrl.pathname.startsWith('/admin/login');
