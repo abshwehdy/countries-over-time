@@ -115,8 +115,8 @@ export async function deleteEventAndReturn(id: string) {
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const cleanIds = (ids: unknown) => {
   const list = Array.isArray(ids) ? [...new Set(ids.filter((x): x is string => typeof x === 'string' && UUID.test(x)))] : [];
-  if (!list.length) throw new Error('No events selected.');
-  if (list.length > 500) throw new Error('Select 500 events or fewer at a time.');
+  if (!list.length) throw new Error('Nothing selected.');
+  if (list.length > 500) throw new Error('Select 500 or fewer at a time.');
   return list;
 };
 const refreshAfterBulk = () => {
@@ -217,6 +217,37 @@ export async function saveActor(_: ActionState, form: FormData): Promise<ActionS
   refreshPublic();
   revalidatePath('/admin/actors');
   return { ok: true };
+}
+
+/* Bulk editing of actors from the actors page. */
+export async function bulkSaveActors(rows: { id: string; name: string; description: string }[]) {
+  const { supabase } = await requireStaff('editor');
+  if (!Array.isArray(rows) || !rows.length) return { saved: 0, errors: {} as Record<string, string> };
+  if (rows.length > 500) throw new Error('Save 500 actors or fewer at a time.');
+  const errors: Record<string, string> = {};
+  let saved = 0;
+  for (const r of rows) {
+    const p = actorSchema.safeParse({ id: r?.id, name: r?.name, description: r?.description });
+    if (!p.success || !p.data.id) { errors[String(r?.id)] = p.success ? 'Missing id.' : p.error.issues.map((i) => i.message).join('; '); continue; }
+    const { error } = await supabase.from('actors').update({ name: p.data.name, description: p.data.description || null }).eq('id', p.data.id);
+    if (error) errors[p.data.id] = error.code === '23505' ? 'Another actor already has this name.' : friendly(error.message);
+    else saved++;
+  }
+  refreshPublic();
+  revalidatePath('/', 'layout');
+  revalidatePath('/admin/actors');
+  return { saved, errors };
+}
+
+export async function bulkDeleteActors(ids: string[]) {
+  const { supabase } = await requireStaff('editor');
+  const list = cleanIds(ids);
+  const { data, error } = await supabase.from('actors').delete().in('id', list).select('id');
+  if (error) throw new Error(friendly(error.message));
+  refreshPublic();
+  revalidatePath('/', 'layout');
+  revalidatePath('/admin/actors');
+  return { deleted: data?.length ?? 0 };
 }
 
 export async function deleteActor(id: string) {
