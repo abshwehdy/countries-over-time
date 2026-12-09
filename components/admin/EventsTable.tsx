@@ -21,6 +21,7 @@ export default function EventsTable({ events, periods, categories, isAdmin }: {
 }) {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
+  const [verif, setVerif] = useState('');
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'event_date', dir: -1 });
   const [pending, start] = useTransition();
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -32,7 +33,7 @@ export default function EventsTable({ events, periods, categories, isAdmin }: {
   const rows = useMemo(() => {
     const t = q.toLowerCase();
     return events
-      .filter((e) => (!status || e.status === status) &&
+      .filter((e) => (!status || e.status === status) && (!verif || e.verification_status === verif) &&
         (!t || [e.title, e.short_description, e.location, e.actors.map((a) => a.name).join(' '), e.event_date].join(' ').toLowerCase().includes(t)))
       .sort((a, b) => {
         const va = sort.key === 'category' ? catName(a.category_id) : String(a[sort.key] ?? '');
@@ -40,7 +41,7 @@ export default function EventsTable({ events, periods, categories, isAdmin }: {
         return va.localeCompare(vb) * sort.dir;
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [events, q, status, sort]);
+  }, [events, q, status, verif, sort]);
 
   // Forget selected events that no longer exist (e.g. after a delete).
   useEffect(() => {
@@ -83,6 +84,12 @@ export default function EventsTable({ events, periods, categories, isAdmin }: {
           <option value="published">Published</option>
           <option value="draft">Draft</option>
           <option value="archived">Archived</option>
+        </select>
+        <select className="input w-48" aria-label="Verification" value={verif} onChange={(e) => setVerif(e.target.value)}>
+          <option value="">Any verification</option>
+          <option value="needs_review">Needs review ({events.filter((e) => e.verification_status === 'needs_review').length})</option>
+          <option value="verified">Verified ({events.filter((e) => e.verification_status === 'verified').length})</option>
+          <option value="placeholder">Placeholder ({events.filter((e) => e.verification_status === 'placeholder').length})</option>
         </select>
         <span className="ml-auto self-center text-xs text-ink-mute">{rows.length} shown {pending && '· updating…'}</span>
       </div>
