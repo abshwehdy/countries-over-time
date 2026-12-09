@@ -7,11 +7,11 @@ import ConfirmButton from './ConfirmButton';
 export type Field = { name: string; label: string; type?: 'text' | 'number' | 'color' | 'textarea'; required?: boolean; placeholder?: string; span?: number };
 type Item = Record<string, any> & { id: string };
 
-export default function ReferenceEditor({ items, fields, save, remove, usage, canEdit = true, newLabel }: {
+export default function ReferenceEditor({ items, fields, save, remove, usage, canEdit = true, newLabel, hideEmpty }: {
   items: Item[]; fields: Field[];
   save: (s: ActionState, f: FormData) => Promise<ActionState>;
   remove: (id: string) => Promise<void>;
-  usage?: Record<string, number>; canEdit?: boolean; newLabel: string;
+  usage?: Record<string, number>; canEdit?: boolean; newLabel: string; hideEmpty?: boolean;
 }) {
   return (
     <div className="space-y-3">
@@ -32,7 +32,7 @@ export default function ReferenceEditor({ items, fields, save, remove, usage, ca
             } />
         </div>
       ))}
-      {items.length === 0 && <p className="text-sm text-ink-mute">Nothing here yet.</p>}
+      {items.length === 0 && !hideEmpty && <p className="text-sm text-ink-mute">Nothing here yet.</p>}
     </div>
   );
 }
