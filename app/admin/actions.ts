@@ -111,6 +111,38 @@ export async function deleteEventAndReturn(id: string) {
   redirect('/admin');
 }
 
+/* Bulk actions from the events table. Up to 500 events at a time. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const cleanIds = (ids: unknown) => {
+  const list = Array.isArray(ids) ? [...new Set(ids.filter((x): x is string => typeof x === 'string' && UUID.test(x)))] : [];
+  if (!list.length) throw new Error('No events selected.');
+  if (list.length > 500) throw new Error('Select 500 events or fewer at a time.');
+  return list;
+};
+const refreshAfterBulk = () => {
+  revalidatePath('/', 'layout'); // every public page, English and Arabic
+  revalidatePath('/admin');
+};
+
+export async function bulkSetEventStatus(ids: string[], status: 'draft' | 'published' | 'archived') {
+  const { supabase } = await requireStaff('editor');
+  if (!['draft', 'published', 'archived'].includes(status)) throw new Error('Unknown status.');
+  const list = cleanIds(ids);
+  const { data, error } = await supabase.from('events').update({ status }).in('id', list).select('id');
+  if (error) throw new Error(friendly(error.message));
+  refreshAfterBulk();
+  return { changed: data?.length ?? 0 };
+}
+
+export async function bulkDeleteEvents(ids: string[]) {
+  const { supabase } = await requireStaff('admin');
+  const list = cleanIds(ids);
+  const { data, error } = await supabase.from('events').delete().in('id', list).select('id');
+  if (error) throw new Error(friendly(error.message));
+  refreshAfterBulk();
+  return { deleted: data?.length ?? 0 };
+}
+
 export async function duplicateEvent(id: string) {
   const { supabase } = await requireStaff('editor');
   const { data, error } = await supabase.rpc('duplicate_event', { source: id });
