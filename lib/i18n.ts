@@ -9,7 +9,7 @@ export const LANG_HEADER = 'x-lot-lang';
 export const PATH_HEADER = 'x-lot-path';
 
 /** Routes that exist in Arabic. Other /ar/... addresses redirect to the English page. */
-export const ARABIC_ROUTES = [/^\/$/, /^\/events$/, /^\/events\/[^/]+$/, /^\/periods\/[^/]+$/, /^\/people\/[^/]+$/, /^\/about$/];
+export const ARABIC_ROUTES = [/^\/$/, /^\/events$/, /^\/events\/[^/]+$/, /^\/periods\/[^/]+$/, /^\/people\/[^/]+$/, /^\/about$/, /^\/contributors$/];
 export const hasArabic = (path: string) => ARABIC_ROUTES.some((re) => re.test(path.split('?')[0] || '/'));
 
 /** A site path in the given language: "/events" → "/ar/events". */
@@ -62,7 +62,7 @@ const en = {
     sources: 'Sources library', data: 'Download the data', embed: 'Embed the timeline',
     aboutUs: 'About us', principles: 'Editorial principles', methodology: 'Methodology', cite: 'How to cite', licence: 'Licence and reuse',
     contributeText: 'Spotted an error, or know an event or source we’re missing?', suggest: 'Suggest an event or correction',
-    licensedUnder: 'Text licensed under', privacy: 'Privacy and cookies',
+    licensedUnder: 'Text licensed under', privacy: 'Privacy and cookies', contributors: 'Contributors and supporters',
   },
   demoNotice: 'Some entries are demonstration content awaiting editorial review.',
   cookie: {
@@ -121,6 +121,31 @@ const en = {
     ago: (n: number) => `${n} years ago`, tomorrow: 'tomorrow', inDays: (n: number) => `in ${n} days`,
   },
   breadcrumb: 'Breadcrumb', crumbTimeline: 'Timeline', crumbEvents: 'All events',
+  contributors: {
+    title: 'Contributors and supporters', eyebrow: 'Acknowledgements',
+    intro: 'This archive is built by many hands, online and off. These are the people and organisations who research, check, translate and correct its entries, and those who keep it running.',
+    description: 'The people and organisations who research, check, translate and correct the entries of Libya Over Time, and those who support it.',
+    statContributors: 'Contributors', statContributions: 'Contributions', statTranslations: 'Translated entries',
+    jump: 'Jump to',
+    groups: {
+      team: ['Editorial team', 'Write, review and publish entries'],
+      translator: ['Translators', 'Bring the archive to Arabic readers'],
+      community: ['Community contributors', 'Suggestions, corrections, documents and research, online and off'],
+      supporter: ['Supporters', 'Individuals who help keep the archive running'],
+      partner: ['Partners', 'Organisations who fund, host or work with the archive'],
+    } as Record<string, [string, string]>,
+    offline: 'Offline work', anonymous: (n: number) => `And ${enCount(n, 'contributor', 'contributors')} who asked not to be named.`,
+    independence: 'Editorial independence.', independenceText: 'Supporters and partners have no say over what the archive publishes or how events are described. Every entry follows the same',
+    principles: 'editorial principles', independenceEnd: ', whoever funds the work.',
+    join: 'Add your name to this page',
+    joinSuggest: ['Suggest or correct', 'Spotted an error, or hold documents, photos or memories of an event? Published contributions are credited here, if you wish.', 'Suggest a correction'],
+    joinTranslate: ['Translate', 'Fluent in Arabic and English? Join the team bringing each entry to Arabic readers.', 'Volunteer to translate'],
+    joinSupport: ['Support the archive', 'Help cover hosting and research. Supporters are listed by name only with permission.', 'Become a supporter'],
+    translateSubject: 'Volunteering to translate', supportSubject: 'Supporting Libya Over Time',
+    permission: 'Names, photos and links appear only with permission. To be listed, change how you appear or be removed, write to',
+    empty: 'Contributors will be listed here as the archive grows.',
+    opens: '(opens their site)',
+  },
   pages: {
     eventsTitle: 'All events, chronologically', eventsIntro: 'Every published entry in the archive, grouped by historical period.',
     periodCount: (n: number) => enCount(n, 'event', 'events'), periodOnTimeline: 'See this period on the timeline →', printable: 'Printable edition (PDF)',
@@ -149,7 +174,7 @@ const ar: Dict = {
     sources: 'مكتبة المصادر', data: 'تنزيل البيانات', embed: 'تضمين الخط الزمني',
     aboutUs: 'من نحن', principles: 'المبادئ التحريرية', methodology: 'المنهجية', cite: 'كيفية الاستشهاد', licence: 'الترخيص وإعادة الاستخدام',
     contributeText: 'هل لاحظت خطأً، أو تعرف حدثًا أو مصدرًا غير موجود لدينا؟', suggest: 'اقترح حدثًا أو تصحيحًا',
-    licensedUnder: 'النصوص مرخّصة بموجب', privacy: 'الخصوصية وملفات تعريف الارتباط',
+    licensedUnder: 'النصوص مرخّصة بموجب', privacy: 'الخصوصية وملفات تعريف الارتباط', contributors: 'المساهمون والداعمون',
   },
   demoNotice: 'بعض المواد محتوى تجريبي بانتظار المراجعة التحريرية.',
   cookie: {
@@ -212,6 +237,31 @@ const ar: Dict = {
     tomorrow: 'غدًا', inDays: (n: number) => (n === 2 ? 'بعد يومين' : n % 100 >= 3 && n % 100 <= 10 ? `بعد ${n} أيام` : `بعد ${n} يومًا`),
   },
   breadcrumb: 'مسار التنقل', crumbTimeline: 'الخط الزمني', crumbEvents: 'كل الأحداث',
+  contributors: {
+    title: 'المساهمون والداعمون', eyebrow: 'شكر وتقدير',
+    intro: 'هذا الأرشيف ثمرة جهود كثيرين، على الإنترنت وخارجه. هؤلاء هم الأشخاص والمؤسسات الذين يبحثون في مواده ويدققونها ويترجمونها ويصححونها، والذين يساندون استمراره.',
+    description: 'الأشخاص والمؤسسات الذين يبحثون في مواد «ليبيا عبر الزمن» ويدققونها ويترجمونها ويصححونها، والذين يدعمونه.',
+    statContributors: 'المساهمون', statContributions: 'المساهمات', statTranslations: 'المواد المترجمة',
+    jump: 'انتقل إلى',
+    groups: {
+      team: ['فريق التحرير', 'يكتبون المواد ويراجعونها وينشرونها'],
+      translator: ['المترجمون', 'ينقلون الأرشيف إلى القرّاء بالعربية'],
+      community: ['مساهمون من المجتمع', 'اقتراحات وتصحيحات ووثائق وأبحاث، على الإنترنت وخارجه'],
+      supporter: ['الداعمون', 'أفراد يساعدون على استمرار الأرشيف'],
+      partner: ['الشركاء', 'مؤسسات تموّل الأرشيف أو تستضيفه أو تتعاون معه'],
+    } as Record<string, [string, string]>,
+    offline: 'عمل ميداني', anonymous: (n: number) => `و${arCount(n, { one: 'مساهم واحد', two: 'مساهمان', few: 'مساهمين', many: 'مساهمًا' })} فضّلوا عدم ذكر أسمائهم.`,
+    independence: 'الاستقلالية التحريرية.', independenceText: 'لا يملك الداعمون والشركاء أي رأي في ما ينشره الأرشيف أو في طريقة وصف الأحداث. وتخضع كل مادة',
+    principles: 'للمبادئ التحريرية', independenceEnd: ' نفسها، أيًّا كان مموّل العمل.',
+    join: 'أضف اسمك إلى هذه الصفحة',
+    joinSuggest: ['اقترح أو صحّح', 'لاحظت خطأً، أو لديك وثائق أو صور أو ذكريات عن حدث ما؟ تُذكر المساهمات المنشورة هنا إن رغبت.', 'اقترح تصحيحًا (بالإنجليزية)'],
+    joinTranslate: ['ترجم', 'تجيد العربية والإنجليزية؟ انضم إلى الفريق الذي ينقل كل مادة إلى القرّاء بالعربية.', 'تطوّع للترجمة'],
+    joinSupport: ['ادعم الأرشيف', 'ساعد في تغطية تكاليف الاستضافة والبحث. لا تُذكر أسماء الداعمين إلا بإذنهم.', 'كن داعمًا'],
+    translateSubject: 'التطوع للترجمة', supportSubject: 'دعم ليبيا عبر الزمن',
+    permission: 'لا تظهر الأسماء والصور والروابط إلا بإذن أصحابها. لإضافة اسمك أو تعديل طريقة ظهورك أو حذفه، راسلنا على',
+    empty: 'ستُذكر أسماء المساهمين هنا مع نمو الأرشيف.',
+    opens: '(يفتح موقعه)',
+  },
   pages: {
     eventsTitle: 'كل الأحداث بالترتيب الزمني', eventsIntro: 'كل المواد المنشورة في الأرشيف، مصنّفة حسب الحقبة التاريخية.',
     periodCount: (n: number) => arCount(n, { one: 'حدث واحد', two: 'حدثان', few: 'أحداث', many: 'حدثًا', zero: 'لا أحداث' }),

@@ -91,6 +91,7 @@ export async function SiteFooter() {
             { href: lp(lang, '/about#methodology'), label: F.methodology },
             { href: lp(lang, '/about#cite'), label: F.cite },
             { href: lp(lang, '/about#licence'), label: F.licence },
+            { href: lp(lang, '/contributors'), label: F.contributors },
           ])}
         </div>
         <div className="col-span-2 lg:col-span-3">

@@ -1,0 +1,163 @@
+[
+ {
+  "id": "00000000-0000-0000-0000-000000000001",
+  "name": "Sample Editor",
+  "name_ar": "محرر تجريبي",
+  "grp": "team",
+  "role": "Founder and editor",
+  "role_ar": "مؤسس ومحرر",
+  "photo_url": null,
+  "links": [
+   {
+    "platform": "Website",
+    "url": "https://example.org"
+   },
+   {
+    "platform": "LinkedIn",
+    "url": "https://www.linkedin.com/"
+   }
+  ],
+  "consent": true,
+  "consent_note": null,
+  "anonymous": false,
+  "visible": true,
+  "created_at": "2026-01-01T00:00:00Z",
+  "updated_at": "2026-01-01T00:00:00Z",
+  "contributions": [
+   {
+    "kind": "offline",
+    "description": "Reviewed the entries of the colonial period",
+    "description_ar": "راجع مواد الحقبة الاستعمارية",
+    "event_id": null,
+    "url": null,
+    "happened_on": "2026-11-01"
+   }
+  ]
+ },
+ {
+  "id": "00000000-0000-0000-0000-000000000002",
+  "name": "Sample Translator",
+  "name_ar": null,
+  "grp": "translator",
+  "role": "Arabic translator",
+  "role_ar": null,
+  "photo_url": null,
+  "links": [
+   {
+    "platform": "X",
+    "url": "https://x.com/"
+   }
+  ],
+  "consent": true,
+  "consent_note": null,
+  "anonymous": false,
+  "visible": true,
+  "created_at": "2026-01-01T00:00:00Z",
+  "updated_at": "2026-01-01T00:00:00Z",
+  "contributions": [
+   {
+    "kind": "site",
+    "description": "Translated",
+    "description_ar": "ترجم",
+    "event_id": "slug:1951-independence-of-the-united-kingdom-of-libya",
+    "url": null,
+    "happened_on": "2026-12-01"
+   }
+  ]
+ },
+ {
+  "id": "00000000-0000-0000-0000-000000000003",
+  "name": "Sample Contributor",
+  "name_ar": "مساهم تجريبي",
+  "grp": "community",
+  "role": "Local historian, Misrata",
+  "role_ar": "مؤرخ محلي، مصراتة",
+  "photo_url": null,
+  "links": [
+   {
+    "platform": "Website",
+    "url": "https://example.com"
+   }
+  ],
+  "consent": true,
+  "consent_note": null,
+  "anonymous": false,
+  "visible": true,
+  "created_at": "2026-01-01T00:00:00Z",
+  "updated_at": "2026-01-01T00:00:00Z",
+  "contributions": [
+   {
+    "kind": "site",
+    "description": "Corrected the date of",
+    "description_ar": "صحّح تاريخ",
+    "event_id": "slug:1912-treaty-of-ouchy-ends-the-italo-turkish-war",
+    "url": null,
+    "happened_on": "2026-03-01"
+   },
+   {
+    "kind": "offline",
+    "description": "Photographed family documents from the 1940s and shared them with the editors",
+    "description_ar": "صوّر وثائق عائلية من أربعينيات القرن الماضي وشاركها مع المحررين",
+    "event_id": null,
+    "url": null,
+    "happened_on": "2026-01-01"
+   },
+   {
+    "kind": "online",
+    "description": "Wrote an article on the Sanusi order",
+    "description_ar": "كتب مقالًا عن الحركة السنوسية",
+    "event_id": null,
+    "url": "https://example.com/article",
+    "happened_on": null
+   }
+  ]
+ },
+ {
+  "id": "00000000-0000-0000-0000-000000000004",
+  "name": "Sample Supporter",
+  "name_ar": null,
+  "grp": "supporter",
+  "role": null,
+  "role_ar": null,
+  "photo_url": null,
+  "links": [],
+  "consent": true,
+  "consent_note": null,
+  "anonymous": false,
+  "visible": true,
+  "created_at": "2026-01-01T00:00:00Z",
+  "updated_at": "2026-01-01T00:00:00Z",
+  "contributions": [
+   {
+    "kind": "offline",
+    "description": "Covered a year of hosting costs",
+    "description_ar": null,
+    "event_id": null,
+    "url": null,
+    "happened_on": "2025-06-01"
+   }
+  ]
+ },
+ {
+  "id": "00000000-0000-0000-0000-000000000005",
+  "name": "Sample Partner Organisation",
+  "name_ar": null,
+  "grp": "partner",
+  "role": "Research centre",
+  "role_ar": "مركز أبحاث",
+  "photo_url": null,
+  "links": [
+   {
+    "platform": "Website",
+    "url": "https://example.net"
+   }
+  ],
+  "consent": true,
+  "consent_note": null,
+  "anonymous": false,
+  "visible": true,
+  "created_at": "2026-01-01T00:00:00Z",
+  "updated_at": "2026-01-01T00:00:00Z",
+  "contributions": []
+ }
+]

@@ -257,6 +257,7 @@ export function llmsTxt(en: ArchiveData, ar: ArchiveData) {
     `- [All events in chronological order](${md('/events')}): ${real.length} events with dates and one-line summaries`,
     `- [Full text of every event](${abs('/llms-full.txt')}): one file, for reading the whole archive at once`,
     `- [Sources library](${abs('/sources')}): every reference cited in the archive`,
+    `- [Contributors and supporters](${abs('/contributors')}): the people and organisations behind the archive`,
     '',
     '## Periods',
     '',

@@ -35,7 +35,10 @@ export default async function Translations({ searchParams }: { searchParams: Pro
             {!canPublish && ' You can save drafts; an editor publishes them.'}
           </p>
         </div>
-        <Link href="/admin/translations/names" className="btn-ghost">Names of people, periods and categories →</Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/translations/names" className="btn-ghost">Names of people, periods and categories →</Link>
+          <Link href="/admin/translations/contributors" className="btn-ghost">Contributors →</Link>
+        </div>
       </div>
       {missingTable && <p className="rounded-md bg-oxblood-soft px-3 py-2 text-sm text-oxblood">The Arabic database update (supabase/migrations/0005_arabic.sql) has not been run yet, so translations cannot be saved.</p>}
 
