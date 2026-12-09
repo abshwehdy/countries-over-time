@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { requireStaff } from '@/lib/auth';
-import ContributorForm, { emptyContribution } from '@/components/admin/ContributorForm';
+import ContributorForm from '@/components/admin/ContributorForm';
+import { emptyContribution } from '@/lib/contributor-shared';
 import { PLATFORMS } from '@/lib/contributors';
 import { eventOptions, fromSubmission } from '@/lib/contributor-admin';
 

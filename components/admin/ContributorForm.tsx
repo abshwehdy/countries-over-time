@@ -2,9 +2,10 @@
 
 import { useActionState, useMemo, useState } from 'react';
 import { saveContributor, type CState } from '@/app/admin/contributor-actions';
+import { emptyContribution, type ContributionInput } from '@/lib/contributor-shared';
 
 type Link = { platform: string; url: string };
-type Contribution = { kind: 'site' | 'online' | 'offline'; description: string; description_ar: string; event_id: string; url: string; month: string };
+type Contribution = ContributionInput;
 export type ContributorInput = {
   id?: string; name: string; name_ar: string; grp: string; role: string; role_ar: string; photo_url: string | null;
   links: Link[]; consent: boolean; consent_note: string; anonymous: boolean; visible: boolean; submission_id?: string | null;
@@ -17,7 +18,6 @@ const KINDS: { k: Contribution['kind']; label: string }[] = [
 const GROUP_OPTIONS = [
   ['community', 'Community contributor'], ['team', 'Editorial team'], ['translator', 'Translator'], ['supporter', 'Supporter'], ['partner', 'Partner organisation'],
 ];
-export const emptyContribution = (): Contribution => ({ kind: 'site', description: '', description_ar: '', event_id: '', url: '', month: '' });
 
 export default function ContributorForm({ initial, events, platforms, notice }: {
   initial: ContributorInput; events: { id: string; label: string }[]; platforms: readonly string[]; notice?: React.ReactNode;
