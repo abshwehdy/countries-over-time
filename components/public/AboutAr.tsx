@@ -146,6 +146,7 @@ export default function AboutAr() {
         <Link href="/suggest" className="btn-primary !px-5 !py-2.5">اقترح حدثًا أو تصحيحًا (بالإنجليزية)</Link>
         <a href={`mailto:${CONTACT_EMAIL}`} dir="ltr" className="border-b border-oxblood/30 text-[17px] font-medium text-oxblood hover:border-oxblood">{CONTACT_EMAIL}</a>
       </p>
+      <P>نشكر الأشخاص والمؤسسات الذين يبحثون في الأرشيف ويترجمونه ويصححونه ويدعمونه في صفحة <Link href="/ar/contributors" className="text-oxblood underline underline-offset-2">المساهمون والداعمون</Link>.</P>
       <p className="mt-10 text-sm"><Link href="/ar" className="text-ink-soft hover:text-ink">→ العودة إلى الخط الزمني</Link></p>
     </>
   );

@@ -26,6 +26,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: abs('/suggest'), changeFrequency: 'yearly', priority: 0.3 },
     { url: abs('/about'), changeFrequency: 'yearly', priority: 0.4, ...both('/about', '/ar/about') },
     { url: abs('/ar/about'), changeFrequency: 'yearly', priority: 0.4, ...both('/about', '/ar/about') },
+    { url: abs('/contributors'), changeFrequency: 'monthly', priority: 0.4, ...both('/contributors', '/ar/contributors') },
+    { url: abs('/ar/contributors'), changeFrequency: 'monthly', priority: 0.3, ...both('/contributors', '/ar/contributors') },
     ...periods.filter((p) => periodPath(p)).map((p) => ({ url: abs(periodPath(p)!), changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...events.map((e) => ({ url: abs(eventPath(e)), lastModified: e.updated_at, priority: 0.6 })),
     ...people.map((p) => ({ url: abs(`/people/${p.slug}`), lastModified: p.updated, priority: 0.5 })),

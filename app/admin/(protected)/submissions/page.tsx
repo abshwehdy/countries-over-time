@@ -113,6 +113,7 @@ export default async function Submissions({ searchParams }: { searchParams: Prom
                   From {r.name ? <strong className="font-medium text-ink">{r.name}</strong> : 'an unnamed visitor'} ·{' '}
                   <a href={`mailto:${r.email}?subject=${encodeURIComponent('Re: your suggestion to Libya Over Time')}`} className="text-oxblood hover:underline">{r.email}</a>
                   {r.credit_ok && <span className="ml-2 rounded-full bg-pine-soft px-2 py-0.5 text-[11px] font-medium text-pine">Happy to be credited</span>}
+                  {r.credit_ok && <Link href={`/admin/contributors/new?from=${r.id}`} className="ml-2 text-[12px] font-medium text-oxblood underline underline-offset-2">Credit this person</Link>}
                 </p>
 
                 <form action={updateSubmission.bind(null, r.id)} className="mt-4 flex flex-wrap items-end gap-3 border-t border-line pt-4">

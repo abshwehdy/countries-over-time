@@ -13,6 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const nav = role === 'translator' ? [
     { href: '/admin/translations', label: 'Translations' },
     { href: '/admin/translations/names', label: 'Names' },
+    { href: '/admin/translations/contributors', label: 'Contributors' },
   ] : [
     { href: '/admin', label: 'Overview' },
     { href: '/admin/events/new', label: 'New event' },
@@ -22,6 +23,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: '/admin/categories', label: 'Categories' },
     { href: '/admin/submissions', label: 'Suggestions' },
     { href: '/admin/data-requests', label: 'Data requests' },
+    { href: '/admin/contributors', label: 'Contributors' },
     { href: '/admin/translations', label: 'Arabic' },
   ];
   return (

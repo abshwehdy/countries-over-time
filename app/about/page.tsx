@@ -167,6 +167,7 @@ export default async function AboutPage() {
           <Link href="/suggest" className="btn-primary !px-5 !py-2.5">Suggest an event or correction</Link>
           <a href={`mailto:${CONTACT_EMAIL}`} className="border-b border-oxblood/30 text-[17px] font-medium text-oxblood hover:border-oxblood">{CONTACT_EMAIL}</a>
         </p>
+        <P>The people and organisations who research, translate, correct and support the archive are thanked on the <Link href="/contributors" className="text-oxblood underline underline-offset-2">contributors and supporters</Link> page.</P>
         <p className="mt-10 text-sm"><Link href="/" className="text-ink-soft hover:text-ink">← Back to the timeline</Link></p>
         </>)}
       </main>
