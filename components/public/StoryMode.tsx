@@ -15,15 +15,15 @@ const T = {
     view: 'View', timeline: 'Timeline', story: 'Story', jump: 'Jump to', themes: 'Show themes', decades: 'Decades',
     present: 'present', now: 'now', events: (n: number) => `${n} event${n === 1 ? '' : 's'}`, none: 'No events in this period for the themes you picked.',
     referenced: 'Referenced', review: 'Under editorial review', contested: 'Contested points',
-    more: 'Read more', less: 'Show less', open: 'Open the entry', end: 'You have reached the present.', top: 'Back to the start',
-    feed: 'Events, oldest first', test: 'Test page: the timeline as a vertical story. Tell us what you think.',
+    more: 'Read more', less: 'Show less', open: 'Open the entry', end: 'You have reached the earliest entry.', top: 'Back to the present',
+    feed: 'Events, newest first', test: 'Test page: the timeline as a vertical story. Tell us what you think.',
   },
   ar: {
     view: 'طريقة العرض', timeline: 'الخط الزمني', story: 'قصة', jump: 'انتقل إلى', themes: 'إظهار المواضيع', decades: 'العقود',
     present: 'الحاضر', now: 'الآن', events: (n: number) => `عدد الأحداث: ${n}`, none: 'لا أحداث في هذه الحقبة للمواضيع التي اخترتها.',
     referenced: 'موثّق', review: 'قيد المراجعة التحريرية', contested: 'نقاط خلافية',
-    more: 'اقرأ المزيد', less: 'عرض أقل', open: 'افتح المادة', end: 'وصلت إلى الحاضر.', top: 'العودة إلى البداية',
-    feed: 'الأحداث من الأقدم إلى الأحدث', test: 'صفحة تجريبية: الخط الزمني كقصة عمودية. أخبرنا برأيك.',
+    more: 'اقرأ المزيد', less: 'عرض أقل', open: 'افتح المادة', end: 'وصلت إلى أقدم مادة.', top: 'العودة إلى الحاضر',
+    feed: 'الأحداث من الأحدث إلى الأقدم', test: 'صفحة تجريبية: الخط الزمني كقصة عمودية. أخبرنا برأيك.',
   },
 };
 
@@ -41,7 +41,7 @@ export default function StoryMode({ lang, events, periods, categories, timelineH
 
   const shown = useMemo(() => events.filter((e) => !e.categoryId || on.has(e.categoryId)), [events, on]);
   const byPeriod = useMemo(() => periods.map((p) => ({ p, items: shown.filter((e) => e.period === p.id) })), [periods, shown]);
-  const decades = useMemo(() => [...new Set(shown.map((e) => Math.floor(e.year / 10) * 10))].sort((a, b) => a - b), [shown]);
+  const decades = useMemo(() => [...new Set(shown.map((e) => Math.floor(e.year / 10) * 10))].sort((a, b) => b - a), [shown]);
   const periodName = (id: string | null) => periods.find((p) => p.id === id)?.name ?? '';
 
   const toggle = (id: string) => setOn((s) => {
@@ -93,7 +93,7 @@ export default function StoryMode({ lang, events, periods, categories, timelineH
       <div className="sticky top-0 z-30 border-b border-line bg-paper">
         <div className="mx-auto flex max-w-[1180px] items-center gap-3 px-4 pb-2 pt-3 sm:px-6">
           <div className="flex min-w-0 flex-1 items-baseline gap-2.5" aria-live="polite">
-            <span className="font-serif text-[30px] font-medium leading-none tabular-nums text-oxblood">{now?.year ?? periods[0]?.start}</span>
+            <span className="font-serif text-[30px] font-medium leading-none tabular-nums text-oxblood">{now?.year ?? shown[0]?.year ?? periods[0]?.end ?? periods[0]?.start}</span>
             <span className="truncate text-sm text-ink-soft">{now ? periodName(now.period) : periods[0]?.name}</span>
           </div>
           <div role="group" aria-label={L.view} className="hidden shrink-0 rounded-full border border-line p-0.5 sm:inline-flex">
@@ -138,7 +138,7 @@ export default function StoryMode({ lang, events, periods, categories, timelineH
               let last: number | null = null;
               return (
                 <div key={p.id}>
-                  <section id={`p-${p.id}`} data-y={p.start} data-p={p.id} className="relative mb-4 mt-10 scroll-mt-36">
+                  <section id={`p-${p.id}`} data-y={items[0]?.year ?? p.end ?? p.start} data-p={p.id} className="relative mb-4 mt-10 scroll-mt-36">
                     <span aria-hidden="true" className="absolute -start-[37px] top-2 h-[18px] w-[18px] rounded-full border-[3px] border-paper" style={{ background: p.color }} />
                     <h2 className="font-serif text-[28px] font-medium leading-tight sm:text-[34px]">{p.name}</h2>
                     <p className="mt-1 text-sm tabular-nums text-ink-mute"><bdi dir="ltr">{p.start}–{p.end ?? L.present}</bdi> · {L.events(items.length)}</p>
