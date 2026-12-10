@@ -4,9 +4,16 @@ import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/components/LangProvider';
 import { otdFileName, renderOtdCard, type OtdCardInput } from '@/lib/otd-card';
 
+/** True on phones (not tablets or computers): iPhone, or Android with "Mobile" in its user agent. */
+function isPhone() {
+  const ua = navigator.userAgent;
+  return /iPhone|iPod/.test(ua) || (/Android/.test(ua) && /Mobile/.test(ua)) || /Windows Phone|IEMobile/.test(ua);
+}
+
 /**
  * "Share as an image" for On this day: draws a story (9:16) or post (4:5) graphic and opens the
- * phone's share sheet with it (Instagram, WhatsApp…), or downloads it where that isn't possible.
+ * phone's share sheet with it (Instagram, WhatsApp…). Shown on phones only; the team gets the
+ * same images on any device in Dashboard → Social graphics.
  */
 export default function OtdShare({ card, monthNumber }: { card: Omit<OtdCardInput, 'format'>; monthNumber: number }) {
   const L = useT().otd;
@@ -14,6 +21,9 @@ export default function OtdShare({ card, monthNumber }: { card: Omit<OtdCardInpu
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
+  // Decided after loading, in the browser, so the server-drawn page is the same for everyone.
+  const [phone, setPhone] = useState(false);
+  useEffect(() => { setPhone(isPhone()); }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -33,7 +43,7 @@ export default function OtdShare({ card, monthNumber }: { card: Omit<OtdCardInpu
       const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
       const w = window as unknown as { dataLayer?: unknown[] };
       w.dataLayer?.push({ event: 'share', method: `otd_${format}`, content_type: 'on_this_day' });
-      if (nav.canShare?.({ files: [file] }) && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      if (nav.canShare?.({ files: [file] })) {
         try { await nav.share({ files: [file] }); } catch { /* closed the share sheet */ }
       } else {
         const url = URL.createObjectURL(blob);
@@ -57,6 +67,7 @@ export default function OtdShare({ card, monthNumber }: { card: Omit<OtdCardInpu
     </button>
   );
 
+  if (!phone) return null;
   return (
     <div ref={box} className="relative mt-4 inline-block print:hidden">
       <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="btn-ghost !px-3 !py-1.5 !text-[13px]">
