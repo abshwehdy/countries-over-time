@@ -9,7 +9,7 @@ export const LANG_HEADER = 'x-lot-lang';
 export const PATH_HEADER = 'x-lot-path';
 
 /** Routes that exist in Arabic. Other /ar/... addresses redirect to the English page. */
-export const ARABIC_ROUTES = [/^\/$/, /^\/events$/, /^\/events\/[^/]+$/, /^\/periods\/[^/]+$/, /^\/people\/[^/]+$/, /^\/about$/, /^\/contributors$/];
+export const ARABIC_ROUTES = [/^\/$/, /^\/events$/, /^\/events\/[^/]+$/, /^\/periods\/[^/]+$/, /^\/people\/[^/]+$/, /^\/about$/, /^\/contributors$/, /^\/test$/];
 export const hasArabic = (path: string) => ARABIC_ROUTES.some((re) => re.test(path.split('?')[0] || '/'));
 
 /** A site path in the given language: "/events" → "/ar/events". */
