@@ -10,11 +10,11 @@ import { C, dc } from '@/lib/data-colour';
 import { useLang } from '@/components/LangProvider';
 import { t } from '@/lib/i18n';
 
-export default function EventsIndex({ data }: { data: ArchiveData }) {
+export default function EventsIndex({ data, initialQuery = '' }: { data: ArchiveData; initialQuery?: string }) {
   const { periods, categories } = data;
   const lang = useLang();
   const L = t(lang).index;
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(initialQuery);
   const [dir, setDir] = useState<'desc' | 'asc'>('desc');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 

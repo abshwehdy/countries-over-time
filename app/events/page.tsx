@@ -15,7 +15,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: P.eventsTitle, description: P.eventsIntro, alternates: langAlternates('/events', lang) };
 }
 
-export default async function EventsPage() {
+export default async function EventsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  const { q } = await searchParams;
   const lang = await getLang();
   const L = t(lang);
   const data = await getLocalizedData(lang);
@@ -28,7 +29,7 @@ export default async function EventsPage() {
           <h1 className="font-serif text-[36px] font-medium leading-[1.05] tracking-tight sm:text-5xl">{L.pages.eventsTitle}</h1>
           <p className="mt-2.5 text-[16.5px] text-ink-soft">{L.pages.eventsIntro}</p>
         </section>
-        <EventsIndex data={data} />
+        <EventsIndex data={data} initialQuery={typeof q === 'string' ? q.slice(0, 120) : ''} />
       </main>
       <SiteFooter />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(collectionLd({
