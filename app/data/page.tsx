@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/public/Breadcrumbs';
@@ -12,7 +13,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'Download the data',
   description:
-    "Download the Libya Over Time archive of events in Libya's modern history as a CSV file, with dates, people, descriptions and sources. Free to reuse under CC BY 4.0.",
+    `Download the ${SITE.name.en} archive of events in ${SITE.country.enPossessive} modern history as a CSV file, with dates, people, descriptions and sources. Free to reuse under CC BY 4.0.`,
   alternates: { canonical: '/data' },
 };
 
@@ -27,7 +28,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
   const dataset = {
     '@context': 'https://schema.org',
     '@type': 'Dataset',
-    name: `${SITE_NAME}: events in Libya's modern history`,
+    name: `${SITE_NAME}: events in ${SITE.country.enPossessive} modern history`,
     description: metadata.description,
     url: abs('/data'),
     license: LICENCE.url,
@@ -35,7 +36,7 @@ export default async function DataPage({ searchParams }: { searchParams: Promise
     creator: { '@type': 'Organization', name: SITE_NAME, url: abs('/') },
     ...(latest && { dateModified: latest.slice(0, 10) }),
     ...(years && { temporalCoverage: years.replace('–', '/') }),
-    spatialCoverage: { '@type': 'Place', name: 'Libya' },
+    spatialCoverage: { '@type': 'Place', name: SITE.country.en },
     variableMeasured: DATA_COLUMNS.map((c) => c.key),
   };
 

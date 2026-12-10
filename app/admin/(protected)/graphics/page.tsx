@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import Link from 'next/link';
 import { requireStaff } from '@/lib/auth';
 import { getArchiveData, localizeData } from '@/lib/data';
@@ -8,8 +9,8 @@ import OtdStudio from '@/components/admin/OtdStudio';
 
 export const dynamic = 'force-dynamic';
 
-function libyaToday() {
-  const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Tripoli', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+function countryToday() {
+  const p = new Intl.DateTimeFormat('en-CA', { timeZone: SITE.timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
   const g = (k: string) => Number(p.find((x) => x.type === k)?.value);
   return { y: g('year'), m: g('month'), d: g('day') };
 }
@@ -17,7 +18,7 @@ function libyaToday() {
 export default async function Graphics({ searchParams }: { searchParams: Promise<{ date?: string; d?: string }> }) {
   await requireStaff();
   const sp = await searchParams;
-  const today = libyaToday();
+  const today = countryToday();
   const pick = /^(\d{2})-(\d{2})$/.exec(sp.date ?? '') ?? /^\d{4}-(\d{2})-(\d{2})$/.exec(sp.d ?? '');
   const m = pick ? Number(pick[1]) : today.m;
   const d = pick ? Number(pick[2]) : today.d;

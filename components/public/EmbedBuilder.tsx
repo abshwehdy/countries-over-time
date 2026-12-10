@@ -1,5 +1,6 @@
 'use client';
 
+import { SITE as CONFIG } from '@/site.config';
 import { useMemo, useState } from 'react';
 import { embedQuery, type EmbedOptions } from '@/lib/embed';
 
@@ -28,11 +29,11 @@ export default function EmbedBuilder({ periods, categories }: { periods: P[]; ca
   const query = embedQuery(opts);
   const origin = SITE || (typeof window !== 'undefined' ? window.location.origin : '');
   const src = `${origin}/embed${query}`;
-  const label = title.trim() || `Libya Over Time: ${periods.find((p) => p.slug === period)?.name ?? 'timeline of modern Libya'}`;
+  const label = title.trim() || `${CONFIG.name.en}: ${periods.find((p) => p.slug === period)?.name ?? `timeline of modern ${CONFIG.country.en}`}`;
 
   const code = useMemo(() => [
     `<iframe src="${esc(src)}" title="${esc(label)}" width="100%" height="${height}" style="border:0;max-width:100%" loading="lazy"></iframe>`,
-    `<p style="font-size:13px">Timeline from <a href="${origin}/">Libya Over Time</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>`,
+    `<p style="font-size:13px">Timeline from <a href="${origin}/">${CONFIG.name.en}</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>`,
   ].join('\n'), [src, label, height, origin]);
 
   const copy = async () => {

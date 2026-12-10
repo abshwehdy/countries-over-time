@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import type { ArchiveData } from './types';
 import { eventYear, periodFor } from './dates';
 import { slugify } from './slug';
@@ -35,7 +36,7 @@ export function selectEmbed(data: ArchiveData, o: EmbedOptions) {
   const years = events.map(eventYear);
   const lo = Math.min(...years), hi = Math.max(...years);
   const span = years.length ? (lo === hi ? String(lo) : `${lo}–${hi}`) : '';
-  const heading = o.title || [period?.name ?? 'Timeline of modern Libya', cats.length ? cats.map((c) => c.name).join(', ') : null].filter(Boolean).join(' · ');
+  const heading = o.title || [period?.name ?? `Timeline of modern ${SITE.country.en}`, cats.length ? cats.map((c) => c.name).join(', ') : null].filter(Boolean).join(' · ');
   return { events, period, cats, heading, span };
 }
 

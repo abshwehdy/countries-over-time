@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import LogoMark from '@/components/LogoMark';
 import type { Metadata } from 'next';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
@@ -11,7 +12,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-sm">
-        <div className="flex flex-col items-center gap-2"><LogoMark size={48} /><p className="text-center font-serif text-lg text-ink-soft">Libya Over Time</p></div>
+        <div className="flex flex-col items-center gap-2"><LogoMark size={48} /><p className="text-center font-serif text-lg text-ink-soft">{SITE.name.en}</p></div>
         <h1 className="mt-2 text-center font-serif text-3xl font-medium">Editorial dashboard</h1>
         <div className="card mt-8 p-6">
           {configured ? (
@@ -29,7 +30,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             </div>
           )}
         </div>
-        <p className="mt-6 text-center text-xs text-ink-mute"><a href="/" className="hover:text-ink">← Back to Libya Over Time</a></p>
+        <p className="mt-6 text-center text-xs text-ink-mute"><a href="/" className="hover:text-ink">← Back to {SITE.name.en}</a></p>
       </div>
     </main>
   );

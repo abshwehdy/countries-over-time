@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import type { Metadata } from 'next';
 import Breadcrumbs from '@/components/public/Breadcrumbs';
 import SuggestForm from '@/components/public/SuggestForm';
@@ -9,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Suggest an event or correction',
-  description: 'Help improve Libya Over Time: suggest a new event, a correction to an entry, or a source the archive should include.',
+  description: `Help improve ${SITE.name.en}: suggest a new event, a correction to an entry, or a source the archive should include.`,
   alternates: { canonical: '/suggest' },
 };
 

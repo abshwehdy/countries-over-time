@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import Link from 'next/link';
 import CookieSettingsLink from './CookieSettingsLink';
 import { CONTACT_EMAIL, LICENCE } from '@/lib/site';
@@ -8,7 +9,7 @@ import { abs } from '@/lib/seo';
  * Arabic About page: a translation of the English page (app/about/page.tsx) for the
  * editorial team to review. Keep the two in step when either changes.
  */
-const NAME = 'ليبيا عبر الزمن';
+const NAME: string = SITE.name.ar;
 
 const H2 = ({ id, children }: { id?: string; children: React.ReactNode }) => (
   <h2 id={id} className="mt-12 scroll-mt-24 font-serif text-[26px] font-medium leading-tight">{children}</h2>
@@ -17,7 +18,7 @@ const P = ({ children }: { children: React.ReactNode }) => <p className="mt-3 te
 const En = ({ children }: { children: React.ReactNode }) => <span className="text-[12.5px] text-ink-mute"> (بالإنجليزية){children}</span>;
 
 export default function AboutAr() {
-  const attribution = `«[عنوان المادة]»، ${NAME} (Libya Over Time)، ${abs('/ar/events/…')}، مرخّصة بموجب ${LICENCE.name}.`;
+  const attribution = `«[عنوان المادة]»، ${NAME} (${SITE.name.en})، ${abs('/ar/events/…')}، مرخّصة بموجب ${LICENCE.name}.`;
   return (
     <>
       <h1 className="mt-5 font-serif text-[36px] font-medium leading-[1.2] sm:text-5xl">من نحن</h1>

@@ -1,5 +1,6 @@
 'use server';
 
+import { SITE } from '@/site.config';
 import { z } from 'zod';
 import { CONTACT_EMAIL } from '@/lib/site';
 import { escapeHtml, sendEmail, suggestionsInbox } from '@/lib/email';
@@ -87,7 +88,7 @@ export async function submitSuggestion(_: SuggestState, form: FormData): Promise
   const mail = await sendEmail({
     to: await suggestionsInbox(CONTACT_EMAIL),
     replyTo: s.email,
-    subject: `[Libya Over Time] ${kindLabel(s.kind)}${subjectBits}`.slice(0, 180),
+    subject: `[${SITE.name.en}] ${kindLabel(s.kind)}${subjectBits}`.slice(0, 180),
     text: rows.map(([k, v]) => `${k}:\n${v}`).join('\n\n') + `\n\n—\n${footer}`,
     html:
       `<table cellpadding="6" style="font-family:Arial,sans-serif;font-size:14px;border-collapse:collapse">` +

@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import type { Category, TimelineEvent } from '@/lib/types';
 import { eventPath } from '@/lib/slug';
 import { C, dc } from '@/lib/data-colour';
@@ -7,10 +8,10 @@ import OtdShare from './OtdShare';
 import type { OtdItem } from '@/lib/otd-card';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const TZ = 'Africa/Tripoli';
+const TZ: string = SITE.timeZone;
 
-/** Today's month and day in Libya. */
-function todayInLibya(now = new Date()) {
+/** Today's month and day in the country's time zone. */
+function todayInCountry(now = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(now);
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
   return { y: get('year'), m: get('month'), d: get('day') };
@@ -27,7 +28,7 @@ export default function OnThisDay({ events, categories }: { events: TimelineEven
   const lang = events[0]?.lang === 'ar' ? 'ar' : 'en';
   const L = t(lang).otd;
   const months = lang === 'ar' ? AR_MONTHS : MONTHS;
-  const today = todayInLibya();
+  const today = todayInCountry();
   const exact = events.filter((e) => e.date_precision === 'exact' && e.verification_status !== 'placeholder');
   if (!exact.length) return null;
 

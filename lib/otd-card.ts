@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 /**
  * "On this day" social images, drawn in the browser on a <canvas>.
  *
@@ -128,7 +129,7 @@ export async function renderOtdCard(input: OtdCardInput): Promise<Blob> {
   text(labels.siteName, PAD + 80, footY + 30, `500 44px ${serif(labels.siteName)}`, C.ink);
   ctx.font = `400 30px ${SANS_EN}`; ctx.fillStyle = C.mute; ctx.direction = 'ltr';
   ctx.textAlign = rtl ? 'left' : 'right';
-  ctx.fillText('libyaovertime.org', rtl ? PAD : W - PAD, footY + 28);
+  ctx.fillText(SITE.domain, rtl ? PAD : W - PAD, footY + 28);
 
   const badge = (item: OtdItem, y: number) => {
     const label = item.status === 'verified' ? labels.referenced : labels.review;
@@ -208,7 +209,7 @@ export async function renderOtdCard(input: OtdCardInput): Promise<Blob> {
 }
 
 export function otdFileName(input: Pick<OtdCardInput, 'format' | 'lang' | 'day' | 'items'>, monthNumber: number) {
-  return `libya-over-time-${String(monthNumber).padStart(2, '0')}-${String(input.day).padStart(2, '0')}-${input.format}${input.lang === 'ar' ? '-ar' : ''}.png`;
+  return `${SITE.fileSlug}-${String(monthNumber).padStart(2, '0')}-${String(input.day).padStart(2, '0')}-${input.format}${input.lang === 'ar' ? '-ar' : ''}.png`;
 }
 
 /** Caption for the post, in the card's language. */
@@ -216,6 +217,6 @@ export function otdCaption(input: OtdCardInput, dateWithYear: (year: number) => 
   const ar = input.lang === 'ar';
   const lines = input.items.slice(0, 3).map((i) => `${dateWithYear(i.year)}: ${i.title}${i.summary && input.items.length === 1 ? `\n\n${i.summary}` : ''}\n${i.href}`);
   const head = ar ? `في مثل هذا اليوم، ${input.day} ${input.month}` : `On this day, ${input.day} ${input.month}`;
-  const tags = ar ? '#ليبيا #تاريخ_ليبيا #في_مثل_هذا_اليوم #ليبيا_عبر_الزمن' : '#Libya #LibyanHistory #OnThisDay #LibyaOverTime';
+  const tags = SITE.hashtags[ar ? 'ar' : 'en'].join(' ');
   return `${head}\n\n${lines.join('\n\n')}\n\n${tags}`;
 }

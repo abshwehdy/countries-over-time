@@ -1,5 +1,6 @@
 'use client';
 
+import { SITE } from '@/site.config';
 import { useT } from '@/components/LangProvider';
 
 import { useEffect, useState } from 'react';
@@ -41,7 +42,7 @@ export default function CiteBox({ source }: { source: CiteSource }) {
     const blob = new Blob([text], { type: fmt === 'ris' ? 'application/x-research-info-systems' : 'application/x-bibtex' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `libya-over-time-${source.key}.${ext}`;
+    a.download = `${SITE.fileSlug}-${source.key}.${ext}`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };

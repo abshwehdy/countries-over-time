@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Breadcrumbs from '@/components/public/Breadcrumbs';
@@ -20,11 +21,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { person, events } = found;
   const years = `${eventYear(events[0])}${events.length > 1 ? `–${eventYear(events[events.length - 1])}` : ''}`;
   const title = lang === 'ar'
-    ? `${person.name} في تاريخ ليبيا: ${t(lang).pages.periodCount(events.length)} (${years})`
-    : `${person.name} in Libyan history: ${events.length} event${events.length === 1 ? '' : 's'} (${years})`;
+    ? `${person.name} في تاريخ ${SITE.country.ar}: ${t(lang).pages.periodCount(events.length)} (${years})`
+    : `${person.name} in ${SITE.country.enAdjective} history: ${events.length} event${events.length === 1 ? '' : 's'} (${years})`;
   const description = person.description || (lang === 'ar'
-    ? `أحداث من تاريخ ليبيا الحديث ارتبطت بـ${person.name}، مع التواريخ والمصادر.`
-    : `Events in Libya's modern history involving ${person.name}, with dates and sources.`);
+    ? `أحداث من تاريخ ${SITE.country.ar} الحديث ارتبطت بـ${person.name}، مع التواريخ والمصادر.`
+    : `Events in ${SITE.country.enPossessive} modern history involving ${person.name}, with dates and sources.`);
   return { title, description, alternates: langAlternates(`/people/${person.slug}`, lang), openGraph: { title, description, url: personPath(person)!, images: ogImages() }, twitter: { card: 'summary_large_image', images: ['/og.png'] } };
 }
 
@@ -70,7 +71,7 @@ export default async function PersonPage({ params }: Params) {
       </main>
       <SiteFooter />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(collectionLd({
-        name: lang === 'ar' ? `${person.name} في تاريخ ليبيا` : `${person.name} in Libyan history`, description: person.description, path: personPath(person)!, events, lang,
+        name: lang === 'ar' ? `${person.name} في تاريخ ${SITE.country.ar}` : `${person.name} in ${SITE.country.enAdjective} history`, description: person.description, path: personPath(person)!, events, lang,
         crumbs: [{ name: L.siteName, path: lp(lang, '/') }, { name: L.crumbEvents, path: lp(lang, '/events') }, { name: person.name, path: personPath(person)! }],
         about: { '@type': 'Thing', name: person.name, alternateName: spellings.length ? spellings : undefined },
       })) }} />

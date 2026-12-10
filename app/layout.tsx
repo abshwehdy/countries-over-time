@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import Analytics from '@/components/Analytics';
@@ -16,9 +17,9 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: L.siteName, template: `%s · ${L.siteName}` },
     description: L.siteDescription,
     openGraph: {
-      type: 'website', title: L.siteName, siteName: L.siteName, locale: lang === 'ar' ? 'ar_LY' : 'en_GB',
-      alternateLocale: lang === 'ar' ? ['en_GB'] : ['ar_LY'],
-      images: [{ url: '/og.png', width: 1200, height: 630, alt: "Libya Over Time – an interactive, referenced timeline of Libya's modern history" }],
+      type: 'website', title: L.siteName, siteName: L.siteName, locale: SITE.locale[lang],
+      alternateLocale: [SITE.locale[lang === 'ar' ? 'en' : 'ar']],
+      images: [{ url: '/og.png', width: 1200, height: 630, alt: `${SITE.name.en} – an interactive, referenced timeline of ${SITE.country.enPossessive} modern history` }],
     },
     twitter: { card: 'summary_large_image', images: ['/og.png'] },
   };

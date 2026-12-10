@@ -1,6 +1,8 @@
 /** Site-wide constants (safe to import anywhere, including server actions). */
-export const SITE_NAME = 'Libya Over Time';
-export const SITE_DESCRIPTION =
-  'Explore the modern history of Libya through an interactive timeline documenting the events, people, and turning points that have shaped the country.';
-export const CONTACT_EMAIL = 'contact@libyaovertime.org';
+// The values come from site.config.ts, the one file to edit for another country.
+import { SITE } from '@/site.config';
+export { SITE };
+export const SITE_NAME: string = SITE.name.en;
+export const SITE_DESCRIPTION: string = SITE.description.en;
+export const CONTACT_EMAIL: string = SITE.contactEmail;
 export const LICENCE = { name: 'CC BY 4.0', title: 'Creative Commons Attribution 4.0 International', url: 'https://creativecommons.org/licenses/by/4.0/' };

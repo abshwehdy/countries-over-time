@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import type { Category, Period, TimelineEvent } from './types';
 import { CONTACT_EMAIL, LICENCE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 import { lp, t, type Lang } from '@/lib/i18n';
@@ -108,7 +109,7 @@ export function collectionLd(opts: { name: string; description?: string | null; 
 export const ldJson = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 /** Preview image for social cards: the event's own image when it has one, else the site card. */
-export function ogImages(imageUrl?: string | null, alt = 'Libya Over Time') {
+export function ogImages(imageUrl?: string | null, alt: string = SITE.name.en) {
   const own = safeUrl(imageUrl ?? null);
   return own ? [{ url: own, alt }] : [{ url: '/og.png', width: 1200, height: 630, alt }];
 }

@@ -5,7 +5,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import { getLang, getRequestPath } from '@/lib/lang-server';
 import { lp, switchPath, t } from '@/lib/i18n';
 
-import { CONTACT_EMAIL, LICENCE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
+import { CONTACT_EMAIL, LICENCE, SITE, SITE_DESCRIPTION, SITE_NAME } from '@/lib/site';
 
 export { CONTACT_EMAIL, LICENCE, SITE_DESCRIPTION, SITE_NAME };
 
@@ -112,6 +112,7 @@ export async function SiteFooter() {
           <nav aria-label={F.legal} className="flex flex-wrap gap-x-4 gap-y-1">
             <Link href={lp(lang, '/about#privacy')} className="hover:text-ink hover:underline hover:underline-offset-2">{F.privacy}</Link>
             <CookieSettingsLink className="hover:text-ink hover:underline hover:underline-offset-2" />
+            {SITE.sourceCodeUrl && <a href={SITE.sourceCodeUrl} target="_blank" rel="noopener" className="hover:text-ink hover:underline hover:underline-offset-2">{F.sourceCode}</a>}
           </nav>
         </div>
       </div>

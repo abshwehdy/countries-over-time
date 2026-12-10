@@ -1,3 +1,4 @@
+import { SITE as CONFIG } from '@/site.config';
 import type { Metadata } from 'next';
 import EmbedTimeline from '@/components/public/EmbedTimeline';
 import LogoMark from '@/components/LogoMark';
@@ -38,7 +39,7 @@ export default async function EmbedPage({ searchParams }: { searchParams: Promis
       )}
       <footer className="mt-2 flex items-center justify-between gap-3 text-[12px] text-ink-mute">
         <span>{events.length} events · Text CC BY 4.0</span>
-        <a href={full} target="_blank" rel="noopener" className="font-medium text-oxblood hover:underline">Explore on libyaovertime.org ↗</a>
+        <a href={full} target="_blank" rel="noopener" className="font-medium text-oxblood hover:underline">Explore on {CONFIG.domain} ↗</a>
       </footer>
     </div>
   );
