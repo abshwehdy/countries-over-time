@@ -1,8 +1,14 @@
-# Libya Over Time
+# Countries Over Time
 
-Explore the modern history of Libya through an interactive timeline documenting the events, people, and turning points that have shaped the country. Includes a password-protected editorial dashboard.
+The code behind **[Libya Over Time](https://libyaovertime.org)**: an independent, referenced timeline of Libya's modern history in English and Arabic, with a password-protected editorial dashboard. The project is built so that other countries can follow.
 
-Contact: contact@libyaovertime.org
+Explore the modern history of Libya through an interactive timeline documenting the events, people, and turning points that have shaped the country.
+
+- Repository: <https://github.com/abshwehdy/countries-over-time> (formerly `libya-timeline`; old links redirect)
+- Live site: <https://libyaovertime.org>
+- Contact: contact@libyaovertime.org
+
+> **Names.** The repository is called *Countries Over Time*; the website is still *Libya Over Time*. Renaming the repository does not change the site, its address or the Cloudflare Worker that serves it. Don't rename the Worker: the domain, its secrets and its deployment history are attached to the Worker's name.
 
 - **Public site** (`/`): a horizontal timeline that starts at the current year and moves back to 1551. The time axis runs through the middle, with events alternating above and below it. Below the timeline are the period list, then the search panel (keyword search, "More filters", category buttons, and a Reset filters bar), then a featured event.
 - **All events** (`/events`): every published event, grouped by period, with a filter box and newest/oldest toggle.
@@ -16,6 +22,8 @@ Stack: Next.js 15 (App Router) · React 19 · Tailwind CSS · Supabase (PostgreS
 ## 1. Run locally in demo mode (no database)
 
 ```bash
+git clone https://github.com/abshwehdy/countries-over-time.git
+cd countries-over-time
 npm install
 npm run dev        # http://localhost:3000
 ```
@@ -140,7 +148,7 @@ Constraints enforce the following: required fields, allowed enum values, http(s)
 - For an independent copy, schedule a dump (connection string in **Project Settings → Database**):
 
   ```bash
-  pg_dump "$SUPABASE_DB_URL" --schema=public --data-only -Fc -f libya-timeline-$(date +%F).dump
+  pg_dump "$SUPABASE_DB_URL" --schema=public --data-only -Fc -f libya-over-time-$(date +%F).dump
   ```
 
   Also back up the `event-images` storage bucket.
