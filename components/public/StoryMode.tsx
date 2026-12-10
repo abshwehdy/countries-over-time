@@ -12,23 +12,23 @@ export type StoryEvent = {
 
 const T = {
   en: {
-    view: 'View', timeline: 'Timeline', story: 'Story', jump: 'Jump to', themes: 'Show themes', decades: 'Decades',
+    jump: 'Jump to', themes: 'Show themes', decades: 'Decades',
     present: 'present', now: 'now', events: (n: number) => `${n} event${n === 1 ? '' : 's'}`, none: 'No events in this period for the themes you picked.',
     referenced: 'Referenced', review: 'Under editorial review', contested: 'Contested points',
     more: 'Read more', less: 'Show less', open: 'Open the entry', end: 'You have reached the earliest entry.', top: 'Back to the present',
-    feed: 'Events, newest first', test: 'Test page: the timeline as a vertical story. Tell us what you think.',
+    feed: 'Events, newest first',
   },
   ar: {
-    view: 'طريقة العرض', timeline: 'الخط الزمني', story: 'قصة', jump: 'انتقل إلى', themes: 'إظهار المواضيع', decades: 'العقود',
+    jump: 'انتقل إلى', themes: 'إظهار المواضيع', decades: 'العقود',
     present: 'الحاضر', now: 'الآن', events: (n: number) => `عدد الأحداث: ${n}`, none: 'لا أحداث في هذه الحقبة للمواضيع التي اخترتها.',
     referenced: 'موثّق', review: 'قيد المراجعة التحريرية', contested: 'نقاط خلافية',
     more: 'اقرأ المزيد', less: 'عرض أقل', open: 'افتح المادة', end: 'وصلت إلى أقدم مادة.', top: 'العودة إلى الحاضر',
-    feed: 'الأحداث من الأحدث إلى الأقدم', test: 'صفحة تجريبية: الخط الزمني كقصة عمودية. أخبرنا برأيك.',
+    feed: 'الأحداث من الأحدث إلى الأقدم',
   },
 };
 
-export default function StoryMode({ lang, events, periods, categories, timelineHref }: {
-  lang: 'en' | 'ar'; events: StoryEvent[]; periods: StoryPeriod[]; categories: { id: string; name: string; color: string }[]; timelineHref: string;
+export default function StoryMode({ lang, events, periods, categories }: {
+  lang: 'en' | 'ar'; events: StoryEvent[]; periods: StoryPeriod[]; categories: { id: string; name: string; color: string }[];
 }) {
   const L = T[lang];
   const [on, setOn] = useState<Set<string>>(() => new Set(categories.map((c) => c.id)));
@@ -96,10 +96,6 @@ export default function StoryMode({ lang, events, periods, categories, timelineH
             <span className="font-serif text-[30px] font-medium leading-none tabular-nums text-oxblood">{now?.year ?? shown[0]?.year ?? periods[0]?.end ?? periods[0]?.start}</span>
             <span className="truncate text-sm text-ink-soft">{now ? periodName(now.period) : periods[0]?.name}</span>
           </div>
-          <div role="group" aria-label={L.view} className="hidden shrink-0 rounded-full border border-line p-0.5 sm:inline-flex">
-            <Link href={timelineHref} className="rounded-full px-3 py-1.5 text-sm text-ink-soft hover:text-ink">{L.timeline}</Link>
-            <span aria-current="page" className="rounded-full bg-ink px-3 py-1.5 text-sm text-paper">{L.story}</span>
-          </div>
           <div ref={sheetRef} className="relative shrink-0">
             <button type="button" aria-expanded={sheet} aria-haspopup="menu" onClick={() => setSheet((o) => !o)}
               className="min-h-[40px] whitespace-nowrap rounded-full border border-line bg-paper px-3.5 py-2 text-sm hover:bg-tint">{L.jump} ▾</button>
@@ -130,9 +126,8 @@ export default function StoryMode({ lang, events, periods, categories, timelineH
         <div aria-hidden="true" className="absolute bottom-[-1px] start-0 h-0.5 bg-oxblood" style={{ width: `${progress * 100}%` }} />
       </div>
 
-      <main className="mx-auto grid max-w-[1180px] gap-10 px-4 pb-20 pt-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_120px]">
+      <div className="mx-auto grid max-w-[1180px] gap-10 px-4 pb-20 pt-3 sm:px-6 lg:grid-cols-[minmax(0,1fr)_120px]">
         <div>
-          <p className="text-[12.5px] text-ink-mute">{L.test}</p>
           <div ref={feed} aria-label={L.feed} className="relative ps-11 before:absolute before:bottom-0 before:start-[15px] before:top-0 before:w-0.5 before:bg-line">
             {byPeriod.map(({ p, items }) => {
               let last: number | null = null;
@@ -191,7 +186,7 @@ export default function StoryMode({ lang, events, periods, categories, timelineH
               className={`block w-full px-3 py-1 text-start text-[13px] tabular-nums ${nowDecade === d ? 'font-semibold text-ink shadow-[inset_2px_0_0_var(--tw-shadow-color)] shadow-oxblood' : 'text-ink-mute hover:text-ink'}`}>{d}s</button>
           ))}
         </nav>
-      </main>
+      </div>
     </div>
   );
 }
