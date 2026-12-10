@@ -52,15 +52,19 @@ export default function OnThisDay({ events, categories }: { events: TimelineEven
     <section aria-labelledby="otd-h" className="mt-16 border-t border-line pt-8">
       <div className="grid gap-6 md:grid-cols-4">
         <div>
-          <h2 id="otd-h" className="text-[13px] text-ink-mute">{L.title}</h2>
-          <p className="font-serif text-[40px] leading-none text-ink">{dateLabel}</p>
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <h2 id="otd-h" className="text-[13px] text-ink-mute">{L.title}</h2>
+              <p className="font-serif text-[40px] leading-none text-ink">{dateLabel}</p>
+            </div>
+            {cardItems.length > 0 && (
+              <OtdShare monthNumber={today.m} card={{
+                lang, day: today.d, month: months[today.m - 1], items: cardItems,
+                labels: { eyebrow: L.title, siteName: T.siteName, referenced: T.badge.referenced, review: T.badge.review },
+              }} />
+            )}
+          </div>
           {!todays.length && <p className="mt-2 text-sm text-ink-mute">{L.none}</p>}
-          {cardItems.length > 0 && (
-            <OtdShare monthNumber={today.m} card={{
-              lang, day: today.d, month: months[today.m - 1], items: cardItems,
-              labels: { eyebrow: L.title, siteName: T.siteName, referenced: T.badge.referenced, review: T.badge.review },
-            }} />
-          )}
         </div>
         <ol className="space-y-4 md:col-span-3">
           {list.map(({ e, y, m, d, until }) => {

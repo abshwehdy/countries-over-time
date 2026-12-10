@@ -69,20 +69,21 @@ export default function OtdShare({ card, monthNumber }: { card: Omit<OtdCardInpu
 
   if (!phone) return null;
   return (
-    <div ref={box} className="relative mt-4 inline-block print:hidden">
-      <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="btn-ghost !px-3 !py-1.5 !text-[13px]">
-        <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="me-1.5">
-          <rect x="3" y="3" width="14" height="14" rx="2" /><circle cx="7.5" cy="7.5" r="1.5" /><path d="m17 13-4-4-7 8" />
+    <div ref={box} className="relative shrink-0 print:hidden">
+      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={L.shareImage} title={L.shareImage} onClick={() => setOpen((o) => !o)}
+        className={`flex h-11 w-11 items-center justify-center rounded-full border text-ink-soft transition-colors ${open ? 'border-ink bg-ink text-paper' : 'border-sand-300 hover:bg-tint hover:text-ink'}`}>
+        <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M10 12.5V3M6.5 6 10 2.5 13.5 6M4.5 9.5v6A1.5 1.5 0 0 0 6 17h8a1.5 1.5 0 0 0 1.5-1.5v-6" />
         </svg>
-        {L.shareImage}
       </button>
       {open && (
-        <div role="menu" className="absolute start-0 top-full z-20 mt-1.5 w-64 rounded-lg border border-line bg-paper p-1.5 shadow-lg">
+        <div role="menu" aria-label={L.shareImage} className="absolute end-0 top-full z-20 mt-2 w-60 rounded-xl border border-line bg-paper p-1.5 shadow-lg">
+          <p className="px-3 pb-1 pt-1.5 text-[12px] font-medium text-ink-mute">{L.shareImage}</p>
           {option('story', L.story, L.storyHint, 'h-6 w-[14px]')}
           {option('post', L.post, L.postHint, 'h-5 w-4')}
         </div>
       )}
-      {note && <p role="status" className="mt-2 text-xs text-ink-mute">{note}</p>}
+      {note && <p role="status" className="absolute end-0 top-full mt-2 w-48 text-end text-xs text-ink-mute">{note}</p>}
     </div>
   );
 }
