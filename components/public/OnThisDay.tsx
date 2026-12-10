@@ -52,7 +52,7 @@ export default function OnThisDay({ events, categories }: { events: TimelineEven
     <section aria-labelledby="otd-h" className="mt-16 border-t border-line pt-8">
       <div className="grid gap-6 md:grid-cols-4">
         <div>
-          <div className="flex items-end justify-between gap-3">
+          <div className="flex items-end justify-between gap-3 md:flex-col md:items-start md:justify-start">
             <div>
               <h2 id="otd-h" className="text-[13px] text-ink-mute">{L.title}</h2>
               <p className="font-serif text-[40px] leading-none text-ink">{dateLabel}</p>

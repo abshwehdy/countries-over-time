@@ -11,9 +11,10 @@ function isPhone() {
 }
 
 /**
- * "Share as an image" for On this day: draws a story (9:16) or post (4:5) graphic and opens the
- * phone's share sheet with it (Instagram, WhatsApp…). Shown on phones only; the team gets the
- * same images on any device in Dashboard → Social graphics.
+ * Share for On this day.
+ * Phones: a menu to share a story (9:16) or post (4:5) image through the phone's share sheet.
+ * Computers and tablets: a panel with the post image and its text, to share, copy, download,
+ * or open X, Facebook, LinkedIn, WhatsApp or Telegram with the text and link filled in.
  */
 export default function OtdShare({ card, monthNumber }: { card: Omit<OtdCardInput, 'format'>; monthNumber: number }) {
   const L = useT().otd;
@@ -67,15 +68,107 @@ export default function OtdShare({ card, monthNumber }: { card: Omit<OtdCardInpu
     </button>
   );
 
-  if (!phone) return null;
+  // ---- Computers and tablets: a panel with the post image, its text, and ways to post it.
+  const [preview, setPreview] = useState<{ url: string; blob: Blob } | null>(null);
+  const [canNative, setCanNative] = useState(false);
+  const items = card.items.slice(0, 3);
+  const main = items[0];
+  const text = `${L.postText(`${card.day} ${card.month}`, items.map((i) => `${i.year}: ${i.title}`))}`;
+  const tags = card.lang === 'ar' ? '#ليبيا #في_مثل_هذا_اليوم' : '#Libya #OnThisDay';
+  const full = `${text}\n\n${main?.href ?? ''}\n\n${tags}`;
+
+  useEffect(() => {
+    if (phone || !open || preview) return;
+    let alive = true;
+    renderOtdCard({ ...card, format: 'post' }).then((blob) => {
+      if (!alive) return;
+      setPreview({ url: URL.createObjectURL(blob), blob });
+      const file = new File([blob], otdFileName({ ...card, format: 'post' }, monthNumber), { type: 'image/png' });
+      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+      setCanNative(!!nav.canShare?.({ files: [file], text: full }));
+    }).catch(() => alive && setNote(L.failed));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, phone]);
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview.url); }, [preview]);
+
+  const flash = (msg: string) => { setNote(msg); setTimeout(() => setNote((n) => (n === msg ? null : n)), 2500); };
+  const track = (method: string) => (window as unknown as { dataLayer?: unknown[] }).dataLayer?.push({ event: 'share', method, content_type: 'on_this_day' });
+  const fileOf = (b: Blob) => new File([b], otdFileName({ ...card, format: 'post' }, monthNumber), { type: 'image/png' });
+
+  const shareNative = async () => {
+    if (!preview) return;
+    track('otd_native');
+    try { await navigator.share({ files: [fileOf(preview.blob)], text: full }); } catch { /* closed */ }
+  };
+  const copyImage = async () => {
+    if (!preview) return;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': preview.blob })]);
+      track('otd_copy_image'); flash(L.imageCopied);
+    } catch { download(); }
+  };
+  const download = () => {
+    if (!preview) return;
+    const a = document.createElement('a');
+    a.href = preview.url; a.download = fileOf(preview.blob).name; document.body.appendChild(a); a.click(); a.remove();
+    track('otd_download'); flash(L.downloaded);
+  };
+  const copyText = async () => {
+    try { await navigator.clipboard.writeText(full); track('otd_copy_text'); flash(L.textCopied); } catch { /* not allowed */ }
+  };
+  const link = main?.href ?? '';
+  const targets = [
+    { k: 'X', href: `https://x.com/intent/post?text=${encodeURIComponent(`${text}\n\n${tags}`)}&url=${encodeURIComponent(link)}` },
+    { k: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}` },
+    { k: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(link)}` },
+    { k: 'WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(full)}` },
+    { k: 'Telegram', href: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}` },
+  ];
+  const chip = 'rounded-md border border-sand-300 px-2.5 py-1.5 text-[13px] font-medium text-ink hover:bg-tint disabled:opacity-50';
+
+  const roundButton = (
+    <button type="button" aria-haspopup={phone ? 'menu' : 'dialog'} aria-expanded={open} aria-label={phone ? L.shareImage : L.shareDay} title={phone ? L.shareImage : L.shareDay} onClick={() => setOpen((o) => !o)}
+      className={`flex h-11 w-11 items-center justify-center rounded-full border text-ink-soft transition-colors ${open ? 'border-ink bg-ink text-paper' : 'border-sand-300 hover:bg-tint hover:text-ink'}`}>
+      <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M10 12.5V3M6.5 6 10 2.5 13.5 6M4.5 9.5v6A1.5 1.5 0 0 0 6 17h8a1.5 1.5 0 0 0 1.5-1.5v-6" />
+      </svg>
+    </button>
+  );
+
+  if (!phone) return (
+    <div ref={box} className="relative shrink-0 print:hidden">
+      {roundButton}
+      {open && (
+        <div role="dialog" aria-label={L.shareDay} className="absolute end-0 top-full z-20 mt-2 w-[22rem] md:end-auto md:start-0 max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-paper p-4 shadow-lg">
+          <p className="text-[13px] font-semibold text-ink">{L.shareDay}</p>
+          <div className="mt-3 flex gap-3">
+            <div className="aspect-[4/5] w-28 shrink-0 overflow-hidden rounded-md border border-line bg-tint">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {preview ? <img src={preview.url} alt={L.previewAlt} className="h-full w-full object-cover" /> : <span className="flex h-full items-center justify-center text-[11px] text-ink-mute">{L.making}</span>}
+            </div>
+            <p className="line-clamp-[9] min-w-0 whitespace-pre-line text-[13px] leading-snug text-ink-soft">{text}</p>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {canNative && <button type="button" className={`${chip} !border-ink bg-ink !text-paper hover:!bg-ink/90`} disabled={!preview} onClick={shareNative}>{L.shareNative}</button>}
+            <button type="button" className={chip} disabled={!preview} onClick={copyImage}>{L.copyImage}</button>
+            <button type="button" className={chip} disabled={!preview} onClick={download}>{L.download}</button>
+            <button type="button" className={chip} onClick={copyText}>{L.copyText}</button>
+          </div>
+          <p className="mt-3 text-[12px] text-ink-mute">{L.postTo}</p>
+          <div className="mt-1.5 flex flex-wrap gap-1.5" dir="ltr">
+            {targets.map((t) => <a key={t.k} href={t.href} target="_blank" rel="noopener" onClick={() => track(`otd_${t.k.toLowerCase()}`)} className={chip}>{t.k}</a>)}
+          </div>
+          <p className="mt-3 text-[11.5px] leading-snug text-ink-mute">{L.desktopHint}</p>
+          {note && <p role="status" className="mt-2 text-xs font-medium text-pine">{note}</p>}
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div ref={box} className="relative shrink-0 print:hidden">
-      <button type="button" aria-haspopup="menu" aria-expanded={open} aria-label={L.shareImage} title={L.shareImage} onClick={() => setOpen((o) => !o)}
-        className={`flex h-11 w-11 items-center justify-center rounded-full border text-ink-soft transition-colors ${open ? 'border-ink bg-ink text-paper' : 'border-sand-300 hover:bg-tint hover:text-ink'}`}>
-        <svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M10 12.5V3M6.5 6 10 2.5 13.5 6M4.5 9.5v6A1.5 1.5 0 0 0 6 17h8a1.5 1.5 0 0 0 1.5-1.5v-6" />
-        </svg>
-      </button>
+      {roundButton}
       {open && (
         <div role="menu" aria-label={L.shareImage} className="absolute end-0 top-full z-20 mt-2 w-60 rounded-xl border border-line bg-paper p-1.5 shadow-lg">
           <p className="px-3 pb-1 pt-1.5 text-[12px] font-medium text-ink-mute">{L.shareImage}</p>
