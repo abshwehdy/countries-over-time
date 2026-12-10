@@ -29,12 +29,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ v
       <SiteHeader active="timeline" />
       <DemoNotice show={data.events.some((e) => e.is_demo)} />
       <main id="timeline" className={view === 'scroll' ? '' : 'mx-auto max-w-[1180px] px-4 sm:px-6'}>
-        <section className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pb-7 pt-8 sm:pt-11 ${view === 'scroll' ? 'mx-auto max-w-[1180px] px-4 sm:px-6' : ''}`}>
-          <div className="min-w-0">
-            <h1 className="font-serif text-[36px] font-medium leading-[1.05] tracking-tight text-ink sm:text-5xl">{L.siteName}</h1>
-            <p className="mt-2.5 max-w-[58ch] text-[16.5px] leading-relaxed text-ink-soft">{L.siteDescription}</p>
-          </div>
-          <ViewSwitch lang={lang} view={view} />
+        <section className={`pt-8 sm:pt-11 ${view === 'scroll' ? 'mx-auto max-w-[1180px] px-4 sm:px-6' : ''}`}>
+          <h1 className="font-serif text-[36px] font-medium leading-[1.05] tracking-tight text-ink sm:text-5xl">{L.siteName}</h1>
+          <p className="mt-2.5 max-w-[58ch] text-[16.5px] leading-relaxed text-ink-soft">{L.siteDescription}</p>
+          <ViewSwitch lang={lang} view={view} className={view === 'scroll' ? 'mt-6' : 'mb-6 mt-6'} />
         </section>
         {view === 'scroll' ? (
           <StoryMode lang={lang} {...buildScrollView(data, lang)} />
