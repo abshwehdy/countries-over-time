@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import Link from 'next/link';
 import { requireStaff } from '@/lib/auth';
 import { dbError } from '@/lib/data';
@@ -111,7 +112,7 @@ export default async function Submissions({ searchParams }: { searchParams: Prom
 
                 <p className="mt-3 text-sm text-ink-soft">
                   From {r.name ? <strong className="font-medium text-ink">{r.name}</strong> : 'an unnamed visitor'} ·{' '}
-                  <a href={`mailto:${r.email}?subject=${encodeURIComponent('Re: your suggestion to Libya Over Time')}`} className="text-oxblood hover:underline">{r.email}</a>
+                  <a href={`mailto:${r.email}?subject=${encodeURIComponent(`Re: your suggestion to ${SITE.name.en}`)}`} className="text-oxblood hover:underline">{r.email}</a>
                   {r.credit_ok && <span className="ml-2 rounded-full bg-pine-soft px-2 py-0.5 text-[11px] font-medium text-pine">Happy to be credited</span>}
                   {r.credit_ok && <Link href={`/admin/contributors/new?from=${r.id}`} className="ml-2 text-[12px] font-medium text-oxblood underline underline-offset-2">Credit this person</Link>}
                 </p>

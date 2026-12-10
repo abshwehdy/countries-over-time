@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import { ImageResponse } from 'next/og';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getPublicEvent } from '@/lib/data';
@@ -65,7 +66,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
               <circle cx="31" cy="19" r="2" fill="#D99B52" />
               <circle cx="31" cy="32" r="3.5" fill="#C86D51" />
             </svg>
-            <div style={{ display: 'flex', fontFamily: 'Newsreader', fontSize: 30, color: INK, marginLeft: 10 }}>Libya Over Time</div>
+            <div style={{ display: 'flex', fontFamily: 'Newsreader', fontSize: 30, color: INK, marginLeft: 10 }}>{SITE.name.en}</div>
           </div>
           {period && <div style={{ display: 'flex', fontSize: 22, color: MUTE }}>{period.name}</div>}
         </div>
@@ -94,7 +95,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ slug
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 10, fontSize: 20, color: MUTE }}>
             <div style={{ display: 'flex' }}>{start}</div>
-            <div style={{ display: 'flex', color: INK, fontWeight: 500 }}>libyaovertime.org</div>
+            <div style={{ display: 'flex', color: INK, fontWeight: 500 }}>{SITE.domain}</div>
             <div style={{ display: 'flex' }}>{end}</div>
           </div>
         </div>

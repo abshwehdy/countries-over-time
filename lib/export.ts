@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import type { ArchiveData, TimelineEvent } from './types';
 import { periodFor, sortChronological } from './dates';
 import { eventPath } from './slug';
@@ -10,7 +11,7 @@ type Ctx = { data: ArchiveData };
 /** The dataset's columns, in order. Descriptions are shown on the /data page. */
 export const DATA_COLUMNS: { key: string; description: string; get: (e: TimelineEvent, c: Ctx) => string }[] = [
   { key: 'id', description: 'Permanent identifier of the entry.', get: (e) => e.id },
-  { key: 'url', description: 'Address of the entry on libyaovertime.org.', get: (e) => abs(eventPath(e)) },
+  { key: 'url', description: `Address of the entry on ${SITE.domain}.`, get: (e) => abs(eventPath(e)) },
   { key: 'title', description: 'Title of the event.', get: (e) => e.title },
   { key: 'date', description: 'Date as YYYY-MM-DD. For month or year precision, the day or month is a placeholder (01).', get: (e) => e.event_date },
   { key: 'date_precision', description: 'exact, month, year or approximate.', get: (e) => e.date_precision },
@@ -56,4 +57,4 @@ export function buildEventsCsv(data: ArchiveData) {
   return toCsv([header, ...exportableEvents(data).map((e) => DATA_COLUMNS.map((c) => c.get(e, ctx)))]);
 }
 
-export const exportFileName = (prefix = 'libya-over-time-events') => `${prefix}-${new Date().toISOString().slice(0, 10)}.csv`;
+export const exportFileName = (prefix = `${SITE.fileSlug}-events`) => `${prefix}-${new Date().toISOString().slice(0, 10)}.csv`;

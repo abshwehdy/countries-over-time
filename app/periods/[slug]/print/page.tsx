@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -50,7 +51,7 @@ export default async function PeriodPrint({ params }: Params) {
         <h1 className="mt-2 font-serif text-[40px] font-medium leading-[1.05] tracking-tight print:text-[28pt]">{period.name}</h1>
         {period.description && <p className="mt-3 text-[17px] leading-relaxed text-ink-soft print:text-[11pt]">{period.description}</p>}
         <p className="mt-4 text-xs text-ink-mute">
-          From {SITE_NAME}, a referenced archive of Libya&rsquo;s modern history. Printed {printed}. Text licensed under {LICENCE.name}.
+          From {SITE_NAME}, a referenced archive of {SITE.country.enPossessive} modern history. Printed {printed}. Text licensed under {LICENCE.name}.
         </p>
       </header>
 

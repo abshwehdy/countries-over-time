@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 /**
  * Languages. English lives at the usual addresses; Arabic at the same addresses under /ar
  * (the middleware rewrites /ar/... to the English route and flags the request as Arabic).
@@ -48,9 +49,9 @@ const enCount = (n: number, one: string, many: string) => `${n} ${n === 1 ? one 
 
 const en = {
   dir: 'ltr' as 'ltr' | 'rtl',
-  siteName: 'Libya Over Time',
-  siteDescription: 'Explore the modern history of Libya through an interactive timeline documenting the events, people, and turning points that have shaped the country.',
-  footerBlurb: 'An independent, referenced archive of Libya’s modern history: events, people and turning points, with sources for every entry.',
+  siteName: SITE.name.en as string,
+  siteDescription: SITE.description.en as string,
+  footerBlurb: SITE.footerBlurb.en as string,
   home: 'home',
   nav: { timeline: 'Timeline', events: 'All events', data: 'Open data', about: 'About', main: 'Main' },
   switchTo: 'العربية',
@@ -62,7 +63,7 @@ const en = {
     sources: 'Sources library', data: 'Download the data', embed: 'Embed the timeline',
     aboutUs: 'About us', principles: 'Editorial principles', methodology: 'Methodology', cite: 'How to cite', licence: 'Licence and reuse',
     contributeText: 'Spotted an error, or know an event or source we’re missing?', suggest: 'Suggest an event or correction',
-    licensedUnder: 'Text licensed under', privacy: 'Privacy and cookies', contributors: 'Contributors and supporters',
+    licensedUnder: 'Text licensed under', privacy: 'Privacy and cookies', sourceCode: 'Source code (AGPL)', contributors: 'Contributors and supporters',
   },
   demoNotice: 'Some entries are demonstration content awaiting editorial review.',
   cookie: {
@@ -105,7 +106,7 @@ const en = {
   resourceTypes: { academic: 'Academic', news: 'News', official: 'Official document', un: 'UN document', book: 'Book', archive: 'Archive', multimedia: 'Multimedia', other: 'Other' } as Record<string, string>,
   share: {
     share: 'Share', menu: 'Share this event', copy: 'Copy link', copied: 'Link copied', more: 'More options…', email: 'Email',
-    text: (title: string, date: string) => `${title} (${date}) – Libya Over Time`,
+    text: (title: string, date: string) => `${title} (${date}) – ${SITE.name.en}`,
   },
   print: 'Print', printTitle: 'Print or save as PDF',
   cite: {
@@ -130,7 +131,7 @@ const en = {
   contributors: {
     title: 'Contributors and supporters', eyebrow: 'Acknowledgements',
     intro: 'This archive is built by many hands, online and off. These are the people and organisations who research, check, translate and correct its entries, and those who keep it running.',
-    description: 'The people and organisations who research, check, translate and correct the entries of Libya Over Time, and those who support it.',
+    description: `The people and organisations who research, check, translate and correct the entries of ${SITE.name.en}, and those who support it.`,
     statContributors: 'Contributors', statContributions: 'Contributions', statTranslations: 'Translated entries',
     jump: 'Jump to',
     groups: {
@@ -147,7 +148,7 @@ const en = {
     joinSuggest: ['Suggest or correct', 'Spotted an error, or hold documents, photos or memories of an event? Published contributions are credited here, if you wish.', 'Suggest a correction'],
     joinTranslate: ['Translate', 'Fluent in Arabic and English? Join the team bringing each entry to Arabic readers.', 'Volunteer to translate'],
     joinSupport: ['Support the archive', 'Help cover hosting and research. Supporters are listed by name only with permission.', 'Become a supporter'],
-    translateSubject: 'Volunteering to translate', supportSubject: 'Supporting Libya Over Time',
+    translateSubject: 'Volunteering to translate', supportSubject: `Supporting ${SITE.name.en}`,
     permission: 'Names, photos and links appear only with permission. To be listed, change how you appear or be removed, write to',
     empty: 'Contributors will be listed here as the archive grows.',
     opens: '(opens their site)',
@@ -177,9 +178,9 @@ type Dict = typeof en;
 
 const ar: Dict = {
   dir: 'rtl',
-  siteName: 'ليبيا عبر الزمن',
-  siteDescription: 'استكشف تاريخ ليبيا الحديث عبر خط زمني تفاعلي يوثّق الأحداث والشخصيات والمنعطفات التي شكّلت البلاد.',
-  footerBlurb: 'أرشيف مستقل وموثّق لتاريخ ليبيا الحديث: أحداث وشخصيات ومنعطفات، مع مصادر لكل مادة.',
+  siteName: SITE.name.ar as string,
+  siteDescription: SITE.description.ar as string,
+  footerBlurb: SITE.footerBlurb.ar as string,
   home: 'الصفحة الرئيسية',
   nav: { timeline: 'الخط الزمني', events: 'كل الأحداث', data: 'البيانات المفتوحة', about: 'من نحن', main: 'القائمة الرئيسية' },
   switchTo: 'English',
@@ -191,7 +192,7 @@ const ar: Dict = {
     sources: 'مكتبة المصادر', data: 'تنزيل البيانات', embed: 'تضمين الخط الزمني',
     aboutUs: 'من نحن', principles: 'المبادئ التحريرية', methodology: 'المنهجية', cite: 'كيفية الاستشهاد', licence: 'الترخيص وإعادة الاستخدام',
     contributeText: 'هل لاحظت خطأً، أو تعرف حدثًا أو مصدرًا غير موجود لدينا؟', suggest: 'اقترح حدثًا أو تصحيحًا',
-    licensedUnder: 'النصوص مرخّصة بموجب', privacy: 'الخصوصية وملفات تعريف الارتباط', contributors: 'المساهمون والداعمون',
+    licensedUnder: 'النصوص مرخّصة بموجب', privacy: 'الخصوصية وملفات تعريف الارتباط', sourceCode: 'الشيفرة المصدرية (AGPL)', contributors: 'المساهمون والداعمون',
   },
   demoNotice: 'بعض المواد محتوى تجريبي بانتظار المراجعة التحريرية.',
   cookie: {
@@ -236,7 +237,7 @@ const ar: Dict = {
   resourceTypes: { academic: 'دراسات أكاديمية', news: 'أخبار', official: 'وثائق رسمية', un: 'وثائق الأمم المتحدة', book: 'كتب', archive: 'أرشيف', multimedia: 'وسائط متعددة', other: 'أخرى' },
   share: {
     share: 'مشاركة', menu: 'مشاركة هذا الحدث', copy: 'نسخ الرابط', copied: 'تم نسخ الرابط', more: 'خيارات أخرى…', email: 'البريد الإلكتروني',
-    text: (title: string, date: string) => `${title} (${date}) – ليبيا عبر الزمن`,
+    text: (title: string, date: string) => `${title} (${date}) – ${SITE.name.ar}`,
   },
   print: 'طباعة', printTitle: 'طباعة أو حفظ بصيغة PDF',
   cite: {
@@ -263,7 +264,7 @@ const ar: Dict = {
   contributors: {
     title: 'المساهمون والداعمون', eyebrow: 'شكر وتقدير',
     intro: 'هذا الأرشيف ثمرة جهود كثيرين، على الإنترنت وخارجه. هؤلاء هم الأشخاص والمؤسسات الذين يبحثون في مواده ويدققونها ويترجمونها ويصححونها، والذين يساندون استمراره.',
-    description: 'الأشخاص والمؤسسات الذين يبحثون في مواد «ليبيا عبر الزمن» ويدققونها ويترجمونها ويصححونها، والذين يدعمونه.',
+    description: `الأشخاص والمؤسسات الذين يبحثون في مواد «${SITE.name.ar}» ويدققونها ويترجمونها ويصححونها، والذين يدعمونه.`,
     statContributors: 'المساهمون', statContributions: 'المساهمات', statTranslations: 'المواد المترجمة',
     jump: 'انتقل إلى',
     groups: {
@@ -280,7 +281,7 @@ const ar: Dict = {
     joinSuggest: ['اقترح أو صحّح', 'لاحظت خطأً، أو لديك وثائق أو صور أو ذكريات عن حدث ما؟ تُذكر المساهمات المنشورة هنا إن رغبت.', 'اقترح تصحيحًا (بالإنجليزية)'],
     joinTranslate: ['ترجم', 'تجيد العربية والإنجليزية؟ انضم إلى الفريق الذي ينقل كل مادة إلى القرّاء بالعربية.', 'تطوّع للترجمة'],
     joinSupport: ['ادعم الأرشيف', 'ساعد في تغطية تكاليف الاستضافة والبحث. لا تُذكر أسماء الداعمين إلا بإذنهم.', 'كن داعمًا'],
-    translateSubject: 'التطوع للترجمة', supportSubject: 'دعم ليبيا عبر الزمن',
+    translateSubject: 'التطوع للترجمة', supportSubject: `دعم ${SITE.name.ar}`,
     permission: 'لا تظهر الأسماء والصور والروابط إلا بإذن أصحابها. لإضافة اسمك أو تعديل طريقة ظهورك أو حذفه، راسلنا على',
     empty: 'ستُذكر أسماء المساهمين هنا مع نمو الأرشيف.',
     opens: '(يفتح موقعه)',

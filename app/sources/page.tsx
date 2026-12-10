@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Breadcrumbs from '@/components/public/Breadcrumbs';
@@ -17,7 +18,7 @@ const TYPE_PLURAL: Record<string, string> = {
 
 export const metadata: Metadata = {
   title: 'Sources library',
-  description: "Every source cited in Libya Over Time: academic research, UN and official documents, news reports, books and archives on Libya's modern history, with the entries that cite them.",
+  description: `Every source cited in ${SITE.name.en}: academic research, UN and official documents, news reports, books and archives on ${SITE.country.enPossessive} modern history, with the entries that cite them.`,
   alternates: { canonical: '/sources' },
 };
 

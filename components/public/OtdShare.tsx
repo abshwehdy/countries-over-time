@@ -1,5 +1,6 @@
 'use client';
 
+import { SITE } from '@/site.config';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/components/LangProvider';
 import { otdFileName, renderOtdCard, type OtdCardInput } from '@/lib/otd-card';
@@ -74,7 +75,7 @@ export default function OtdShare({ card, monthNumber }: { card: Omit<OtdCardInpu
   const items = card.items.slice(0, 3);
   const main = items[0];
   const text = `${L.postText(`${card.day} ${card.month}`, items.map((i) => `${i.year}: ${i.title}`))}`;
-  const tags = card.lang === 'ar' ? '#ليبيا #في_مثل_هذا_اليوم' : '#Libya #OnThisDay';
+  const tags = SITE.hashtags[card.lang].slice(0, 2).join(' ');
   const full = `${text}\n\n${main?.href ?? ''}\n\n${tags}`;
 
   useEffect(() => {

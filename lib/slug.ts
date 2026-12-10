@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 /**
  * Readable addresses and spelling variants.
  * `slugify` mirrors public.slugify() in supabase/migrations/0002_slugs.sql, so demo mode
@@ -27,33 +28,11 @@ export const periodPath = (p: Pick<Period, 'id' | 'slug' | 'lang'>) => (p.slug ?
 export const personPath = (a: Pick<Actor, 'id' | 'slug' | 'lang'>) => (a.slug ? lp(a.lang, `/people/${a.slug}`) : null);
 
 /* ------------------------------------------------------------------ *
- * Spelling variants of Libyan names and places.
+ * Spelling variants of names and places (set in site.config.ts).
  * Each group: the form used on the site first, then common alternatives.
  * Used to make search match any spelling, and shown on people pages.
  * ------------------------------------------------------------------ */
-export const SPELLINGS: string[][] = [
-  ['Gaddafi', 'Qaddafi', 'Kadhafi', 'Gadhafi', 'Qadhafi', 'Kaddafi', 'Gadafi', 'Qathafi', 'al-Qadhafi'],
-  ['Tripoli', 'Tarabulus', 'Trablus'],
-  ['Benghazi', 'Banghazi', 'Bengasi', 'Bingazi'],
-  ['Misrata', 'Misurata', 'Misratah'],
-  ['Derna', 'Darnah', 'Darna'],
-  ['Sirte', 'Surt', 'Sirt'],
-  ['Sabha', 'Sebha'],
-  ['Tobruk', 'Tubruq'],
-  ['Ghadames', 'Ghadamis'],
-  ['Zawiya', 'Zawiyah', 'Az-Zawiyah'],
-  ['Cyrenaica', 'Barqa', 'Barca'],
-  ['Fezzan', 'Fazzan'],
-  ['Tripolitania', 'Tarabulus al-Gharb'],
-  ['Idris', 'Idriss', 'Idris al-Senussi', 'Idris al-Sanusi'],
-  ['Senussi', 'Sanusi', 'Sanussi', 'Senusi'],
-  ['Omar al-Mukhtar', 'Omar Mukhtar', 'Umar al-Mukhtar', 'Omar Al Mukhtar'],
-  ['Haftar', 'Hafter', 'Hifter', 'Hafatr'],
-  ['Dbeibah', 'Dbeiba', 'Dbaiba', 'Dbeibeh'],
-  ['Karamanli', 'Qaramanli', 'Caramanli'],
-  ['Jamahiriya', 'Jamahiriyah', 'Jamahiria'],
-  ['Turgut Reis', 'Dragut'],
-];
+export const SPELLINGS: string[][] = SITE.searchVariants as string[][];
 
 /** Lower-case, no accents; Arabic: no vowel marks or tatweel, and alef/yaa/taa marbuta forms unified. */
 const fold = (s: string) =>

@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import 'server-only';
 import type { ArchiveData } from './types';
 import type { Actor, Period, TimelineEvent } from './types';
@@ -39,12 +40,12 @@ const L = {
     untranslated: '', allEvents: 'All events',
   },
   ar: {
-    siteName: 'ليبيا عبر الزمن',
+    siteName: SITE.name.ar as string,
     date: 'التاريخ', period: 'الحقبة', category: 'التصنيف', location: 'المكان', people: 'الأشخاص والجهات', status: 'الحالة',
     tags: 'كلمات مفتاحية', updated: 'آخر تحديث', page: 'صفحة الويب', otherLang: 'النسخة الإنجليزية',
     description: 'الوصف', contested: 'نقاط خلافية', contestedNote: 'الوقائع أو دلالاتها موضع خلاف. وجهات النظر التالية منقولة، لا متبنّاة.',
     sources: 'المصادر', noSources: 'لم تُدرج مصادر بعد.', cite: 'كيفية الاستشهاد', licence: 'الترخيص',
-    licenceText: `نصوص «ليبيا عبر الزمن» (${SITE_NAME}) مرخّصة بموجب ${LICENCE.name} (${LICENCE.url}). انسب العمل إلى «ليبيا عبر الزمن» وضع رابطًا إلى الصفحة. الاقتباسات والصور والمصادر المرتبطة ملك لأصحابها ولا تشملها الرخصة.`,
+    licenceText: `نصوص «${SITE.name.ar}» (${SITE_NAME}) مرخّصة بموجب ${LICENCE.name} (${LICENCE.url}). انسب العمل إلى «${SITE.name.ar}» وضع رابطًا إلى الصفحة. الاقتباسات والصور والمصادر المرتبطة ملك لأصحابها ولا تشملها الرخصة.`,
     placeholder: '**نموذج: هذا محتوى تجريبي متخيَّل وليس حدثًا تاريخيًا. لا تستخدمه مصدرًا.**',
     review: 'قيد المراجعة التحريرية: منشورة لكنها لا تزال قيد التحقق.',
     referenced: 'موثّق: رُوجع مقابل المصادر المذكورة.',
@@ -229,7 +230,7 @@ export function eventsMarkdown(data: ArchiveData, lang: Lang) {
 // ---------------------------------------------------------------- llms.txt
 
 const ABOUT_EN = (from: number) => [
-  `${SITE_NAME} (${abs('/')}) is an independent, referenced timeline of Libya's history from ${from} to the present. It is written to be neutral: events are described in neutral terms, disputed facts and interpretations are kept in a separate "Contested points" section with sources for each view, every entry lists its sources, and uncertain dates are marked as approximate rather than presented as exact.`,
+  `${SITE_NAME} (${abs('/')}) is an independent, referenced timeline of ${SITE.country.enPossessive} history from ${from} to the present. It is written to be neutral: events are described in neutral terms, disputed facts and interpretations are kept in a separate "Contested points" section with sources for each view, every entry lists its sources, and uncertain dates are marked as approximate rather than presented as exact.`,
   `Each entry is marked "Referenced" (checked against its listed sources) or "Under editorial review" (published but still being checked). Placeholder entries are fictional samples and are left out of these files.`,
   `Entries are published in English and, once translated and reviewed by the editorial team, in Arabic under /ar/. Untranslated Arabic pages show the English text.`,
   `Text is licensed under ${LICENCE.title} (${LICENCE.name}). When you use it, credit "${SITE_NAME}" and link to the entry. Quotations, images and linked sources belong to their owners. Corrections: ${abs('/suggest')} or ${CONTACT_EMAIL}.`,

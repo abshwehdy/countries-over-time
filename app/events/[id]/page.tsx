@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import EventDetail from '@/components/public/EventDetail';
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!found) return { title: 'Event not found', robots: { index: false } };
   const { event } = found;
   const title = `${event.title} (${formatEventDate(event)})`;
-  const description = event.short_description ?? (lang === 'ar' ? `${event.title}: مادة في ليبيا عبر الزمن، الأرشيف الموثّق لتاريخ ليبيا الحديث.` : `${event.title}: an entry in Libya Over Time, a referenced archive of Libya's modern history.`);
+  const description = event.short_description ?? (lang === 'ar' ? `${event.title}: مادة في ${SITE.name.ar}، الأرشيف الموثّق لتاريخ ${SITE.country.ar} الحديث.` : `${event.title}: an entry in ${SITE.name.en}, a referenced archive of ${SITE.country.enPossessive} modern history.`);
   // A share image made for this event (title, date, category); ?v= changes when the entry is edited,
   // so platforms fetch the new version. Placeholder entries keep the site's general image.
   const shareImage = event.verification_status === 'placeholder'

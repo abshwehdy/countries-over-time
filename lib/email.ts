@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import 'server-only';
 
 /**
@@ -40,7 +41,7 @@ async function describeSetting(name: string) {
 export async function sendEmail(msg: { to: string; subject: string; text: string; html: string; replyTo?: string }) {
   const key = await setting('RESEND_API_KEY');
   if (!key) return { sent: false as const, reason: `RESEND_API_KEY is not set (${await describeSetting('RESEND_API_KEY')})` };
-  const from = (await setting('EMAIL_FROM')) || 'Libya Over Time <noreply@libyaovertime.org>';
+  const from = (await setting('EMAIL_FROM')) || SITE.emailFrom;
   try {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',

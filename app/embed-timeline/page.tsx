@@ -1,3 +1,4 @@
+import { SITE } from '@/site.config';
 import type { Metadata } from 'next';
 import Breadcrumbs from '@/components/public/Breadcrumbs';
 import EmbedBuilder from '@/components/public/EmbedBuilder';
@@ -9,7 +10,7 @@ export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Embed the timeline',
-  description: 'Add the interactive Libya Over Time timeline to your own website, article or course page: choose a period or topic and copy the code. Free under CC BY 4.0.',
+  description: `Add the interactive ${SITE.name.en} timeline to your own website, article or course page: choose a period or topic and copy the code. Free under CC BY 4.0.`,
   alternates: { canonical: '/embed-timeline' },
 };
 

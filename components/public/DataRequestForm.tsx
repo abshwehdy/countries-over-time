@@ -1,5 +1,6 @@
 'use client';
 
+import { SITE } from '@/site.config';
 import Link from 'next/link';
 import { useActionState } from 'react';
 import { requestData, type DataRequestState } from '@/app/data/actions';
@@ -32,7 +33,7 @@ export default function DataRequestForm({ count, fileName }: { count: number; fi
           <span className="text-sm text-ink-mute">{fileName}</span>
         </div>
         <p className="mt-5 text-sm text-ink-soft">
-          Please credit <strong className="font-medium text-ink">Libya Over Time</strong> and link to the{' '}
+          Please credit <strong className="font-medium text-ink">{SITE.name.en}</strong> and link to the{' '}
           <Link href="/about#licence" className="underline underline-offset-2 hover:text-ink">licence</Link> when you reuse the data.
         </p>
       </div>
@@ -83,7 +84,7 @@ export default function DataRequestForm({ count, fileName }: { count: number; fi
         <label className="flex items-start gap-2.5">
           <input type="checkbox" name="agree" required className="mt-0.5 h-4 w-4 accent-ink" {...aria('agree')} />
           <span>
-            I will credit Libya Over Time under the{' '}
+            I will credit {SITE.name.en} under the{' '}
             <Link href="/about#licence" className="underline underline-offset-2 hover:text-ink" target="_blank">CC BY 4.0 licence</Link>, and I agree that my
             details are stored as described in the{' '}
             <Link href="/about#privacy" className="underline underline-offset-2 hover:text-ink" target="_blank">privacy notice</Link>.
