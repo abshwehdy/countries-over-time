@@ -1,0 +1,21 @@
+name: Feature request
+description: Suggest an improvement to the site, the dashboard or the code.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would this help with?
+      description: Describe the problem or need first, then your idea.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+  - type: checkboxes
+    id: neutral
+    attributes:
+      label: Principles
+      options:
+        - label: This idea keeps the archive neutral and its sources visible.

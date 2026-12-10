@@ -1,0 +1,33 @@
+name: Bug report
+description: Something on the site or in the dashboard doesn't work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For mistakes in historical content, please use https://libyaovertime.org/suggest instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Page address
+      placeholder: https://libyaovertime.org/events/...
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone 15, Safari / Windows 11, Chrome
+  - type: dropdown
+    id: lang
+    attributes:
+      label: Language
+      options: [English, Arabic, Both]
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or error messages

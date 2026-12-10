@@ -187,3 +187,12 @@ supabase/migrations/        schema + RLS
 supabase/seed.sql           generated demo data
 data/demo.json              demo data source
 ```
+
+## Licence
+
+- **Code:** [GNU AGPL-3.0](LICENSE). You may run, change and share it, including as your own public website; if you
+  run a modified version for others over a network, you must offer them your version's source code under the same licence.
+- **Libya content** (`data/demo.json`, `supabase/seed.sql` and the site's entries): CC BY 4.0, with credit to Libya Over Time.
+- **The names "Libya Over Time" / "ليبيا عبر الزمن" and the logo** are not licensed: give your own copy its own name and logo.
+
+Details in [NOTICE.md](NOTICE.md). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md); to report a security problem, see [SECURITY.md](SECURITY.md).

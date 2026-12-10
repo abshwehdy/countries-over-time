@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Correct or suggest historical content
+    url: https://libyaovertime.org/suggest
+    about: Corrections and new events go through the editorial team, not GitHub.
+  - name: Report a security problem
+    url: https://github.com/abshwehdy/countries-over-time/blob/main/SECURITY.md
+    about: Please report security problems privately by email.
