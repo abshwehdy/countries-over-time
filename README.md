@@ -2,7 +2,7 @@
 
 Explore the modern history of Libya through an interactive timeline documenting the events, people, and turning points that have shaped the country. Includes a password-protected editorial dashboard.
 
-Contact: LOT@shwehdy.ly
+Contact: contact@libyaovertime.org
 
 - **Public site** (`/`): a horizontal timeline that starts at the current year and moves back to 1551. The time axis runs through the middle, with events alternating above and below it. Below the timeline are the period list, then the search panel (keyword search, "More filters", category buttons, and a Reset filters bar), then a featured event.
 - **All events** (`/events`): every published event, grouped by period, with a filter box and newest/oldest toggle.
