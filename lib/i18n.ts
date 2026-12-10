@@ -121,6 +121,10 @@ const en = {
     ago: (n: number) => `${n} years ago`, tomorrow: 'tomorrow', inDays: (n: number) => `in ${n} days`,
     shareImage: 'Share as an image', story: 'Story', storyHint: 'Instagram, WhatsApp, Facebook', post: 'Post', postHint: 'Instagram, Facebook, X',
     making: 'Preparing image…', downloaded: 'Image downloaded', failed: 'Could not create the image. Please try again.',
+    shareDay: 'Share this day', shareNative: 'Share…', copyImage: 'Copy image', imageCopied: 'Image copied', download: 'Download image',
+    copyText: 'Copy text', textCopied: 'Text copied', postTo: 'Post to', previewAlt: 'Preview of the image',
+    desktopHint: 'Copy the image, then paste it into your post. The links below fill in the text and the link.',
+    postText: (date: string, titles: string[]) => `On this day, ${date}:\n${titles.join('\n')}`,
   },
   breadcrumb: 'Breadcrumb', crumbTimeline: 'Timeline', crumbEvents: 'All events',
   contributors: {
@@ -250,6 +254,10 @@ const ar: Dict = {
     tomorrow: 'غدًا', inDays: (n: number) => (n === 2 ? 'بعد يومين' : n % 100 >= 3 && n % 100 <= 10 ? `بعد ${n} أيام` : `بعد ${n} يومًا`),
     shareImage: 'شارك كصورة', story: 'قصة', storyHint: 'إنستغرام، واتساب، فيسبوك', post: 'منشور', postHint: 'إنستغرام، فيسبوك، إكس',
     making: 'جارٍ تجهيز الصورة…', downloaded: 'تم تنزيل الصورة', failed: 'تعذّر إنشاء الصورة. يُرجى المحاولة مرة أخرى.',
+    shareDay: 'شارك هذا اليوم', shareNative: 'مشاركة…', copyImage: 'نسخ الصورة', imageCopied: 'تم نسخ الصورة', download: 'تنزيل الصورة',
+    copyText: 'نسخ النص', textCopied: 'تم نسخ النص', postTo: 'انشر على', previewAlt: 'معاينة الصورة',
+    desktopHint: 'انسخ الصورة ثم الصقها في منشورك. الروابط أدناه تملأ النص والرابط.',
+    postText: (date: string, titles: string[]) => `في مثل هذا اليوم، ${date}:\n${titles.join('\n')}`,
   },
   breadcrumb: 'مسار التنقل', crumbTimeline: 'الخط الزمني', crumbEvents: 'كل الأحداث',
   contributors: {
