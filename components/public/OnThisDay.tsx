@@ -2,6 +2,9 @@ import type { Category, TimelineEvent } from '@/lib/types';
 import { eventPath } from '@/lib/slug';
 import { C, dc } from '@/lib/data-colour';
 import { AR_MONTHS, t } from '@/lib/i18n';
+import { abs } from '@/lib/seo';
+import OtdShare from './OtdShare';
+import type { OtdItem } from '@/lib/otd-card';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const TZ = 'Africa/Tripoli';
@@ -36,6 +39,14 @@ export default function OnThisDay({ events, categories }: { events: TimelineEven
   const upcoming = withMD.filter((x) => x.until > 0).sort((a, b) => a.until - b.until || b.y - a.y).slice(0, 3);
   const list = todays.length ? todays : upcoming;
   const dateLabel = `${today.d} ${months[today.m - 1]}`;
+  // For the share image: entries featured on the homepage first, then the most recent.
+  const cardItems: OtdItem[] = [...todays]
+    .sort((a, b) => Number(b.e.is_featured) - Number(a.e.is_featured) || b.y - a.y)
+    .map(({ e, y }) => ({
+      year: y, ago: L.ago(today.y - y), title: e.title, summary: e.short_description ?? null,
+      status: e.verification_status === 'verified' ? 'verified' : 'needs_review', href: abs(eventPath(e)),
+    }));
+  const T = t(lang);
 
   return (
     <section aria-labelledby="otd-h" className="mt-16 border-t border-line pt-8">
@@ -44,6 +55,12 @@ export default function OnThisDay({ events, categories }: { events: TimelineEven
           <h2 id="otd-h" className="text-[13px] text-ink-mute">{L.title}</h2>
           <p className="font-serif text-[40px] leading-none text-ink">{dateLabel}</p>
           {!todays.length && <p className="mt-2 text-sm text-ink-mute">{L.none}</p>}
+          {cardItems.length > 0 && (
+            <OtdShare monthNumber={today.m} card={{
+              lang, day: today.d, month: months[today.m - 1], items: cardItems,
+              labels: { eyebrow: L.title, siteName: T.siteName, referenced: T.badge.referenced, review: T.badge.review },
+            }} />
+          )}
         </div>
         <ol className="space-y-4 md:col-span-3">
           {list.map(({ e, y, m, d, until }) => {

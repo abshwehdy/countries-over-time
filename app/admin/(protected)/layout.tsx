@@ -24,6 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     { href: '/admin/submissions', label: 'Suggestions' },
     { href: '/admin/data-requests', label: 'Data requests' },
     { href: '/admin/contributors', label: 'Contributors' },
+    { href: '/admin/graphics', label: 'Social graphics' },
     { href: '/admin/translations', label: 'Arabic' },
   ];
   return (
