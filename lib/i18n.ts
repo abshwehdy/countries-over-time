@@ -114,7 +114,7 @@ const en = {
     title: 'How to cite this entry', copy: 'Copy', copied: 'Copied', download: (ext: string) => `Download .${ext}`, style: 'Citation style',
     risNote: 'RIS files open in Zotero, Mendeley, EndNote and most reference managers.',
     button: 'Cite', open: 'Cite this entry', hide: 'Hide',
-    textOnly: 'The text of this entry is licensed under CC BY 4.0. Images, maps and quotations are not covered: they belong to the owners named in their credits.',
+    textOnly: 'The text of this entry is licensed under CC BY 4.0. Images, maps and quotations are not; see their credits.',
   },
   index: {
     filter: 'Filter this list', filterLabel: 'Filter the list of events', count: (n: number) => enCount(n, 'event', 'events'),
@@ -248,7 +248,7 @@ const ar: Dict = {
     title: 'كيفية الاستشهاد بهذه المادة', copy: 'نسخ', copied: 'تم النسخ', download: (ext: string) => `تنزيل ملف .${ext}`, style: 'أسلوب الاستشهاد',
     risNote: 'تُفتح ملفات RIS في Zotero وMendeley وEndNote ومعظم برامج إدارة المراجع.',
     button: 'استشهد', open: 'استشهد بهذه المادة', hide: 'إخفاء',
-    textOnly: 'نص هذه المادة مرخّص بموجب CC BY 4.0. ولا تشمل الرخصة الصور والخرائط والاقتباسات: فهي ملك لأصحابها المذكورين في بيانات نسبتها.',
+    textOnly: 'نص هذه المادة مرخّص بموجب CC BY 4.0، بخلاف الصور والخرائط والاقتباسات؛ راجع بيانات نسبتها.',
   },
   index: {
     filter: 'تصفية هذه القائمة', filterLabel: 'تصفية قائمة الأحداث',
