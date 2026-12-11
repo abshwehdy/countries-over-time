@@ -64,7 +64,7 @@ const en = {
     aboutUs: 'About us', principles: 'Editorial principles', methodology: 'Methodology', cite: 'How to cite', licence: 'Licence and reuse',
     contributeText: 'Spotted an error, or know an event or source we’re missing?', suggest: 'Suggest an event or correction',
     ownCountry: 'Want a timeline like this for your country?', ownCountryLink: 'The code is free on GitHub',
-    licensedUnder: 'Text licensed under', privacy: 'Privacy and cookies', sourceCode: 'Source code (AGPL)', contributors: 'Contributors and supporters',
+    licensedUnder: 'Text licensed under', notCovered: 'Images and quotations belong to their owners; see their credits.', privacy: 'Privacy and cookies', sourceCode: 'Source code (AGPL)', contributors: 'Contributors and supporters',
   },
   demoNotice: 'Some entries are demonstration content awaiting editorial review.',
   cookie: {
@@ -93,7 +93,7 @@ const en = {
     references: 'References & resources', allSources: 'All sources →', noRefs: 'No references have been attached to this entry yet.',
     source: 'Source:', keywords: 'Keywords:', updated: 'Last updated', opensNewTab: '(opens in a new tab)',
     errorPrompt: 'Spotted an error or have a source?', suggest: 'Suggest a correction',
-    citeAs: 'Cite as:', licenceLine: 'Text licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0).',
+    citeAs: 'Cite as:', licenceLine: 'Text licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Images and quotations are not covered; see their credits.', imageRights: 'Not covered by the site’s CC BY 4.0 licence.',
     earlier: '← Earlier', later: 'Later →', neighbours: 'Earlier and later events',
     viewOnTimeline: 'View on the timeline', allEvents: 'All events', moreFrom: (p: string) => `More from ${p}`,
     notTranslated: '', notTranslatedNote: '',
@@ -113,6 +113,8 @@ const en = {
   cite: {
     title: 'How to cite this entry', copy: 'Copy', copied: 'Copied', download: (ext: string) => `Download .${ext}`, style: 'Citation style',
     risNote: 'RIS files open in Zotero, Mendeley, EndNote and most reference managers.',
+    button: 'Cite', open: 'Cite this entry', hide: 'Hide',
+    textOnly: 'The text of this entry is licensed under CC BY 4.0. Images, maps and quotations are not covered: they belong to the owners named in their credits.',
   },
   index: {
     filter: 'Filter this list', filterLabel: 'Filter the list of events', count: (n: number) => enCount(n, 'event', 'events'),
@@ -194,7 +196,7 @@ const ar: Dict = {
     aboutUs: 'من نحن', principles: 'المبادئ التحريرية', methodology: 'المنهجية', cite: 'كيفية الاستشهاد', licence: 'الترخيص وإعادة الاستخدام',
     contributeText: 'هل لاحظت خطأً، أو تعرف حدثًا أو مصدرًا غير موجود لدينا؟', suggest: 'اقترح حدثًا أو تصحيحًا',
     ownCountry: 'تريد خطًا زمنيًا كهذا لبلدك؟', ownCountryLink: 'الشيفرة متاحة مجانًا على GitHub',
-    licensedUnder: 'النصوص مرخّصة بموجب', privacy: 'الخصوصية وملفات تعريف الارتباط', sourceCode: 'الشيفرة المصدرية (AGPL)', contributors: 'المساهمون والداعمون',
+    licensedUnder: 'النصوص مرخّصة بموجب', notCovered: 'الصور والاقتباسات ملك لأصحابها؛ راجع بيانات نسبتها.', privacy: 'الخصوصية وملفات تعريف الارتباط', sourceCode: 'الشيفرة المصدرية (AGPL)', contributors: 'المساهمون والداعمون',
   },
   demoNotice: 'بعض المواد محتوى تجريبي بانتظار المراجعة التحريرية.',
   cookie: {
@@ -224,7 +226,7 @@ const ar: Dict = {
     references: 'المراجع والمصادر', allSources: 'كل المصادر ←', noRefs: 'لم تُرفق مراجع بهذه المادة بعد.',
     source: 'المصدر:', keywords: 'كلمات مفتاحية:', updated: 'آخر تحديث', opensNewTab: '(يُفتح في علامة تبويب جديدة)',
     errorPrompt: 'هل لاحظت خطأً أو لديك مصدر؟', suggest: 'اقترح تصحيحًا',
-    citeAs: 'للاستشهاد:', licenceLine: 'النصوص مرخّصة بموجب CC BY 4.0 (creativecommons.org/licenses/by/4.0).',
+    citeAs: 'للاستشهاد:', licenceLine: 'النصوص مرخّصة بموجب CC BY 4.0 (creativecommons.org/licenses/by/4.0). ولا تشمل الرخصة الصور والاقتباسات؛ راجع بيانات نسبتها.', imageRights: 'لا تشملها رخصة CC BY 4.0 الخاصة بالموقع.',
     earlier: 'الأقدم ←', later: '→ الأحدث', neighbours: 'الأحداث السابقة واللاحقة',
     viewOnTimeline: 'عرض على الخط الزمني', allEvents: 'كل الأحداث', moreFrom: (p: string) => `المزيد من ${p}`,
     notTranslated: 'لم تُترجم بعد',
@@ -245,6 +247,8 @@ const ar: Dict = {
   cite: {
     title: 'كيفية الاستشهاد بهذه المادة', copy: 'نسخ', copied: 'تم النسخ', download: (ext: string) => `تنزيل ملف .${ext}`, style: 'أسلوب الاستشهاد',
     risNote: 'تُفتح ملفات RIS في Zotero وMendeley وEndNote ومعظم برامج إدارة المراجع.',
+    button: 'استشهد', open: 'استشهد بهذه المادة', hide: 'إخفاء',
+    textOnly: 'نص هذه المادة مرخّص بموجب CC BY 4.0. ولا تشمل الرخصة الصور والخرائط والاقتباسات: فهي ملك لأصحابها المذكورين في بيانات نسبتها.',
   },
   index: {
     filter: 'تصفية هذه القائمة', filterLabel: 'تصفية قائمة الأحداث',

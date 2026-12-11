@@ -116,6 +116,7 @@ export async function SiteFooter() {
           <span>
             &copy; {new Date().getFullYear()} {L.siteName} · {F.licensedUnder}{' '}
             <a href={LICENCE.url} rel="license noopener" target="_blank" className="underline underline-offset-2 hover:text-ink">{LICENCE.name}</a>
+            . <Link href={`${lp(lang, '/about')}#licence`} className="hover:text-ink hover:underline hover:underline-offset-2">{F.notCovered}</Link>
           </span>
           <nav aria-label={F.legal} className="flex flex-wrap gap-x-4 gap-y-1">
             <Link href={lp(lang, '/about#privacy')} className="hover:text-ink hover:underline hover:underline-offset-2">{F.privacy}</Link>
