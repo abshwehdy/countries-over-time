@@ -3,7 +3,7 @@ import { RESOURCE_TYPES } from '@/lib/types';
 import { formatEventDate, formatTimestamp, periodFor } from '@/lib/dates';
 import { hostname, safeUrl } from '@/lib/url';
 import { eventPath, periodPath, personPath } from '@/lib/slug';
-import CiteBox from './CiteBox';
+import CiteBox, { CiteButton } from './CiteBox';
 import ShareButton from './ShareButton';
 import PrintButton from './PrintButton';
 import { cite } from '@/lib/cite';
@@ -51,6 +51,7 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
         <VerificationBadge e={e} />
         {showSuggest && e.verification_status !== 'placeholder' && (
           <div className="ms-auto flex items-center gap-2 print:hidden">
+            {showCitation && <CiteButton />}
             {showCitation && <PrintButton />}
             <ShareButton path={eventPath(e)} title={e.title} dateLabel={formatEventDate(e)} itemId={e.slug || e.id} />
           </div>
@@ -75,12 +76,11 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
         <figure className="mt-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={img} alt={e.image_caption ?? e.title} className="w-full rounded-md border border-sand-300 object-cover" loading="lazy" referrerPolicy="no-referrer" />
-          {(e.image_caption || e.image_attribution) && (
-            <figcaption className="mt-2 text-xs text-ink-mute">
+          <figcaption className="mt-2 text-xs text-ink-mute">
               <span {...textLang}>{e.image_caption}</span>
               {e.image_attribution && <span className="block">{L.event.source} <span dir="auto">{e.image_attribution}</span></span>}
-            </figcaption>
-          )}
+              <span className="block italic">{L.event.imageRights}</span>
+          </figcaption>
         </figure>
       )}
 
