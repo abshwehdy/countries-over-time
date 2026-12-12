@@ -68,7 +68,7 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
       )}
       {partly && (
         <p className="mt-4 rounded-md border border-line bg-tint px-3 py-2 text-[13.5px] text-ink-soft" role="note">
-          <strong className="font-semibold text-ink">{L.event.partlyTranslated}.</strong> {L.event.partlyTranslatedNote}
+          <strong className="font-semibold text-ink">{L.event.partlyTranslated}</strong>
         </p>
       )}
       <p className="mt-4 text-sm font-medium tabular-nums text-ink-mute">
