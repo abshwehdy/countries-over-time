@@ -149,8 +149,8 @@ export default function EventsTable({ events, periods, categories, isAdmin }: {
                 <td className="whitespace-nowrap px-3 py-2.5 text-xs text-ink-mute">{formatTimestamp(e.updated_at)}</td>
                 <td className="px-3 py-2.5">
                   <div className="flex flex-wrap justify-end gap-1">
-                    <Link className="btn-ghost !px-2 !py-1 !text-xs" href={`/admin/events/${e.id}`}>View</Link>
-                    <Link className="btn-ghost !px-2 !py-1 !text-xs" href={`/admin/events/${e.id}/edit`}>Edit</Link>
+                    <Link className="btn-ghost !px-2 !py-1 !text-xs" href={`/admin/events/${e.id}`} target="_blank" rel="noopener" title="Opens in a new tab">View<span className="sr-only"> (opens in a new tab)</span></Link>
+                    <Link className="btn-ghost !px-2 !py-1 !text-xs" href={`/admin/events/${e.id}/edit`} target="_blank" rel="noopener" title="Opens in a new tab">Edit<span className="sr-only"> (opens in a new tab)</span></Link>
                     <button className="btn-ghost !px-2 !py-1 !text-xs" disabled={pending}
                       onClick={() => start(() => setEventStatus(e.id, e.status === 'published' ? 'draft' : 'published'))}>
                       {e.status === 'published' ? 'Unpublish' : 'Publish'}
