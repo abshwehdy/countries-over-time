@@ -1,6 +1,7 @@
 import { getArchiveData, getPublicEvent, getPublicPeriod, getPublicPerson, localizeData } from '@/lib/data';
 import { eventMarkdown, eventsMarkdown, llmsTxt, periodMarkdown, personMarkdown } from '@/lib/markdown';
 import { markdownResponse } from '@/lib/md-response';
+import { permanentRedirect } from 'next/navigation';
 import { eventPath, periodPath, personPath } from '@/lib/slug';
 import { t, type Lang } from '@/lib/i18n';
 
@@ -31,6 +32,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ path: s
   if (section === 'events' && slug) {
     const found = await getPublicEvent(slug, lang);
     if (!found) return markdownResponse(key, async () => null);
+    if (found.redirectTo) permanentRedirect(`${found.redirectTo}.md`);
     const { event, data } = found;
     const canonical = lang === 'ar' && event.translated === false ? eventPath({ ...event, lang: undefined }) : eventPath(event);
     return markdownResponse(`/${lang}/events/${event.slug || event.id}`, async () => eventMarkdown(event, data, lang), { canonical });
@@ -38,11 +40,13 @@ export async function GET(_req: Request, { params }: { params: Promise<{ path: s
   if (section === 'periods' && slug) {
     const found = await getPublicPeriod(slug, lang);
     if (!found) return markdownResponse(key, async () => null);
+    if (found.redirectTo) permanentRedirect(`${found.redirectTo}.md`);
     return markdownResponse(key, async () => periodMarkdown(found.period, found.events, lang), { canonical: periodPath(found.period)! });
   }
   if (section === 'actors' && slug) {
     const found = await getPublicPerson(slug, lang);
     if (!found) return markdownResponse(key, async () => null);
+    if (found.redirectTo) permanentRedirect(`${found.redirectTo}.md`);
     return markdownResponse(key, async () => personMarkdown(found.person, found.events, lang), { canonical: personPath(found.person)! });
   }
   return markdownResponse(key, async () => null);

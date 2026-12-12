@@ -5,7 +5,7 @@ import { isSupabaseConfigured } from './supabase/config';
 import { createSupabasePublic } from './supabase/server';
 import { getDemoData } from './demo';
 import { periodFor, sortChronological } from './dates';
-import { UUID_RE, eventPath } from './slug';
+import { UUID_RE, eventPath, periodPath, personPath } from './slug';
 import type { ArchiveData, Category, EventTranslation, Period, TimelineEvent } from './types';
 import type { Lang } from './i18n';
 
@@ -112,6 +112,17 @@ export async function getLocalizedData(lang: Lang) {
 }
 
 /**
+ * Where an old address now points (0008_slug_redirects.sql): the id of the event, period
+ * or actor whose address was changed, or null. Only asked when an address isn't found.
+ */
+async function redirectTarget(kind: 'events' | 'historical_periods' | 'actors', slug: string) {
+  if (!isSupabaseConfigured()) return null;
+  const { data, error } = await createSupabasePublic().from('slug_redirects')
+    .select('target_id').eq('kind', kind).eq('old_slug', slug).maybeSingle();
+  return error ? null : (data?.target_id as string | undefined) ?? null;
+}
+
+/**
  * Event by readable address. An old id address returns `redirectTo` so the page can
  * send a permanent redirect to the readable one.
  */
@@ -119,7 +130,11 @@ export async function getPublicEvent(slugOrId: string, lang: Lang = 'en') {
   const data = await getLocalizedData(lang);
   let key = slugOrId.toLowerCase();
   try { key = decodeURIComponent(slugOrId).toLowerCase(); } catch { /* malformed address */ }
-  const event = data.events.find((e) => e.slug === key) ?? (UUID_RE.test(key) ? data.events.find((e) => e.id === key) : undefined);
+  let event = data.events.find((e) => e.slug === key) ?? (UUID_RE.test(key) ? data.events.find((e) => e.id === key) : undefined);
+  if (!event) {
+    const id = await redirectTarget('events', key); // renamed: the old address forwards
+    event = id ? data.events.find((e) => e.id === id) : undefined;
+  }
   if (!event) return null;
   const redirectTo = event.slug && event.slug !== key ? eventPath(event) : null;
   return { event, data, redirectTo };
@@ -127,20 +142,37 @@ export async function getPublicEvent(slugOrId: string, lang: Lang = 'en') {
 
 export async function getPublicPeriod(slug: string, lang: Lang = 'en') {
   const data = await getLocalizedData(lang);
-  const period = data.periods.find((p) => p.slug === slug.toLowerCase());
+  const key = slug.toLowerCase();
+  let period = data.periods.find((p) => p.slug === key);
+  let redirectTo: string | null = null;
+  if (!period) {
+    const id = await redirectTarget('historical_periods', key);
+    period = id ? data.periods.find((p) => p.id === id) : undefined;
+    if (period) redirectTo = periodPath(period);
+  }
   if (!period) return null;
   const events = data.events.filter((e) => periodFor(e, data.periods)?.id === period.id);
-  return { period, events: sortChronological(events, 'asc'), data };
+  return { period, events: sortChronological(events, 'asc'), data, redirectTo };
 }
 
 /** A person, institution or group, built from the published events they appear in. */
 export async function getPublicPerson(slug: string, lang: Lang = 'en') {
   const data = await getLocalizedData(lang);
   const key = slug.toLowerCase();
-  const events = data.events.filter((e) => e.actors.some((a) => a.slug === key));
+  let events = data.events.filter((e) => e.actors.some((a) => a.slug === key));
+  let match = (a: { slug?: string | null; id: string }) => a.slug === key;
+  let redirectTo: string | null = null;
+  if (!events.length) {
+    const id = await redirectTarget('actors', key); // renamed: the old address forwards
+    if (id) {
+      match = (a) => a.id === id;
+      events = data.events.filter((e) => e.actors.some(match));
+    }
+  }
   if (!events.length) return null; // no published events → no page
-  const person = events[0].actors.find((a) => a.slug === key)!;
-  return { person, events: sortChronological(events, 'asc'), data };
+  const person = events[0].actors.find(match)!;
+  if (person.slug !== key) redirectTo = personPath(person);
+  return { person, events: sortChronological(events, 'asc'), data, redirectTo };
 }
 
 /** People with at least one published event, for the sitemap and links. */
