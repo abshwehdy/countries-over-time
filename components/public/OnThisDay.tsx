@@ -83,7 +83,7 @@ export default function OnThisDay({ events, categories }: { events: TimelineEven
                       {c && <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: dc(c.color ?? '#46494e') }} />}
                       <span {...(e.lang === 'ar' && !e.translated ? { lang: 'en', dir: 'ltr' } : {})}>{e.title}</span>
                     </span>
-                    {e.short_description && <span className="mt-0.5 block text-sm text-ink-soft">{e.short_description}</span>}
+                    {e.short_description && <span className="mt-0.5 block text-sm text-ink-soft" {...(e.lang === 'ar' && (!e.translated || e.en_fields?.includes('short_description')) ? { lang: 'en', dir: 'ltr' } : {})}>{e.short_description}</span>}
                   </span>
                 </a>
               </li>

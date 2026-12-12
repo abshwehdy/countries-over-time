@@ -32,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...events.map((e) => ({ url: abs(eventPath(e)), lastModified: e.updated_at, priority: 0.6 })),
     ...people.map((p) => ({ url: abs(`/actors/${p.slug}`), lastModified: p.updated, priority: 0.5 })),
     ...ar.periods.filter((p) => periodPath(p)).map((p) => ({ url: abs(periodPath(p)!), changeFrequency: 'monthly' as const, priority: 0.6 })),
-    ...ar.events.filter((e) => e.translated !== false).map((e) => ({
+    ...ar.events.filter((e) => e.translated !== false && !e.en_fields?.length).map((e) => ({
       url: abs(eventPath(e)), lastModified: e.ar?.updated_at ?? e.updated_at, priority: 0.5,
       ...both(eventPath({ ...e, lang: undefined }), eventPath(e)),
     })),

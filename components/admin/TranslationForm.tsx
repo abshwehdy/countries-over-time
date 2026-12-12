@@ -76,7 +76,7 @@ export default function TranslationForm({ event, initial, hasDraft, isLive, canP
       </div>
       <p className="mt-8 text-xs text-ink-mute">
         Use Western digits (1, 2, 3) and the month names يناير، فبراير، مارس، أبريل، مايو، يونيو، يوليو، أغسطس، سبتمبر، أكتوبر، نوفمبر، ديسمبر.
-        Source titles and links are not translated. Publishing needs Arabic for every field that has English text.
+        Source titles and links are not translated. Publishing needs at least the Arabic title; a field left empty is shown in English on the Arabic site, with a note.
       </p>
     </form>
   );
