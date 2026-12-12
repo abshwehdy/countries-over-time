@@ -40,7 +40,6 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           <h1 className="font-serif text-3xl font-medium">Overview</h1>
           <p className="text-sm text-ink-mute">Changes to published events appear on the public timeline immediately.</p>
         </div>
-        <Link href="/admin/events/new" className="btn-primary">+ New event</Link>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
