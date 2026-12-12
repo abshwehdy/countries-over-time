@@ -96,7 +96,7 @@ const en = {
     citeAs: 'Cite as:', licenceLine: 'Text licensed under CC BY 4.0 (creativecommons.org/licenses/by/4.0). Images and quotations are not covered; see their credits.', imageRights: 'Not covered by the site’s CC BY 4.0 licence.',
     earlier: '← Earlier', later: 'Later →', neighbours: 'Earlier and later events',
     viewOnTimeline: 'View on the timeline', allEvents: 'All events', moreFrom: (p: string) => `More from ${p}`,
-    notTranslated: '', notTranslatedNote: '', partlyTranslated: '', partlyTranslatedNote: '',
+    notTranslated: '', notTranslatedNote: '', partlyTranslated: '',
   },
   badge: {
     placeholder: 'Placeholder – not historical', placeholderTitle: 'Fictional sample content – not a historical event',
@@ -231,8 +231,7 @@ const ar: Dict = {
     viewOnTimeline: 'عرض على الخط الزمني', allEvents: 'كل الأحداث', moreFrom: (p: string) => `المزيد من ${p}`,
     notTranslated: 'لم تُترجم بعد',
     notTranslatedNote: 'لم تُترجم هذه المادة إلى العربية بعد، لذا يُعرض نصها الأصلي بالإنجليزية.',
-    partlyTranslated: 'لم يُترجم النص بعد',
-    partlyTranslatedNote: 'تُرجم عنوان هذه المادة، أما نصها فما زال يُعرض بالإنجليزية إلى حين ترجمته.',
+    partlyTranslated: 'لم يُترجم النص بالكامل بعد',
   },
   badge: {
     placeholder: 'نموذج – ليس حدثًا تاريخيًا', placeholderTitle: 'محتوى تجريبي متخيَّل – ليس حدثًا تاريخيًا',
