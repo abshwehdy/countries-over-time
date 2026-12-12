@@ -32,6 +32,9 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
   // Arabic site, entry not yet translated: the English text is shown, marked as English.
   const fallback = e.lang === 'ar' && !e.translated;
   const textLang = fallback ? { lang: 'en', dir: 'ltr' as const } : {};
+  // Translated title, but some text still in English (published with only its title).
+  const partly = e.lang === 'ar' && !!e.translated && !!e.en_fields?.length;
+  const fieldLang = (f: string) => (fallback || (partly && e.en_fields!.includes(f)) ? { lang: 'en', dir: 'ltr' as const } : {});
   const H = headingLevel;
   const img = safeUrl(e.image_url);
   const grouped = RESOURCE_TYPES.map((rt) => ({ ...rt, label: L.resourceTypes[rt.value] ?? rt.label, items: e.resources.filter((r) => r.resource_type === rt.value && safeUrl(r.url)) })).filter((g) => g.items.length);
@@ -63,21 +66,26 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
           <strong className="font-semibold text-ink">{L.event.notTranslated}.</strong> {L.event.notTranslatedNote}
         </p>
       )}
+      {partly && (
+        <p className="mt-4 rounded-md border border-line bg-tint px-3 py-2 text-[13.5px] text-ink-soft" role="note">
+          <strong className="font-semibold text-ink">{L.event.partlyTranslated}.</strong> {L.event.partlyTranslatedNote}
+        </p>
+      )}
       <p className="mt-4 text-sm font-medium tabular-nums text-ink-mute">
         {formatEventDate(e)}
         {e.date_precision === 'approximate' && !e.date_label?.startsWith('c.') && e.lang !== 'ar' && <span className="ms-1 text-xs">{L.event.approximate}</span>}
-        {e.location && <> · <span {...textLang}>{e.location}</span></>}
+        {e.location && <> · <span {...fieldLang('location')}>{e.location}</span></>}
       </p>
       <H {...textLang} className="mt-1 font-serif text-[28px] font-medium leading-tight text-ink sm:text-[32px]">{e.title}</H>
 
-      {e.short_description && <p {...textLang} className="mt-4 text-[17px] leading-relaxed text-ink-soft">{e.short_description}</p>}
+      {e.short_description && <p {...fieldLang('short_description')} className="mt-4 text-[17px] leading-relaxed text-ink-soft">{e.short_description}</p>}
 
       {img && (
         <figure className="mt-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={img} alt={e.image_caption ?? e.title} className="w-full rounded-md border border-sand-300 object-cover" loading="lazy" referrerPolicy="no-referrer" />
           <figcaption className="mt-2 text-xs text-ink-mute">
-              <span {...textLang}>{e.image_caption}</span>
+              <span {...fieldLang('image_caption')}>{e.image_caption}</span>
               {e.image_attribution && <span className="block">{L.event.source} <span dir="auto">{e.image_attribution}</span></span>}
               <span className="block italic">{L.event.imageRights}</span>
           </figcaption>
@@ -85,7 +93,7 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
       )}
 
       {e.full_description && (
-        <div {...textLang} className="prose-archive mt-6 text-[15px] text-ink">
+        <div {...fieldLang('full_description')} className="prose-archive mt-6 text-[15px] text-ink">
           {e.full_description.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
         </div>
       )}
@@ -93,7 +101,7 @@ export default function EventDetail({ event: e, periods, categories, headingLeve
       {e.contested_notes && (
         <section className="mt-6 rounded-md border-s-4 border-olive bg-olive-soft/60 px-4 py-3">
           <h3 className="eyebrow !text-olive">{L.event.disputed}</h3>
-          <div {...textLang} className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+          <div {...fieldLang('contested_notes')} className="mt-1.5 text-sm leading-relaxed text-ink-soft">
             {e.contested_notes.split(/\n{2,}/).map((para, i) => <p key={i} className="mb-2 last:mb-0">{para}</p>)}
           </div>
         </section>

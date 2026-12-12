@@ -91,15 +91,19 @@ export function localizeData(data: ArchiveData, lang: Lang): ArchiveData {
     const english = [e.title, e.short_description, e.location, ...e.actors.map((x) => x.name), ...e.tags].filter(Boolean).join(' ');
     const actors = e.actors.map((x) => ({ ...x, lang: 'ar' as const, name: x.name_ar || x.name, description: x.description_ar || x.description }));
     if (!a?.title) return { ...e, lang: 'ar', translated: false, actors, search_extra: english };
+    // A field with English text but no Arabic yet keeps its English, and is listed in
+    // en_fields so pages mark it as English (an entry may be published with only its title).
+    const en_fields = (['short_description', 'full_description', 'contested_notes', 'location', 'image_caption'] as const)
+      .filter((f) => e[f] && !a[f]);
     return {
-      ...e, lang: 'ar', translated: true, actors, search_extra: english,
+      ...e, lang: 'ar', translated: true, actors, search_extra: english, en_fields,
       title: a.title,
       date_label: a.date_label,
-      short_description: a.short_description,
-      full_description: a.full_description,
-      contested_notes: a.contested_notes,
-      location: a.location,
-      image_caption: a.image_caption,
+      short_description: a.short_description || e.short_description,
+      full_description: a.full_description || e.full_description,
+      contested_notes: a.contested_notes || e.contested_notes,
+      location: a.location || e.location,
+      image_caption: a.image_caption || e.image_caption,
       updated_at: a.updated_at > e.updated_at ? a.updated_at : e.updated_at,
     };
   });

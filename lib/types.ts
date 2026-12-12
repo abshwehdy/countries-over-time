@@ -100,6 +100,8 @@ export interface TimelineEvent {
   lang?: 'ar';
   /** Arabic site: true when the Arabic text is shown, false when the English is shown as a fallback. */
   translated?: boolean;
+  /** Arabic site, translated entry: fields still shown in English because they have no Arabic yet. */
+  en_fields?: string[];
   /** Arabic site: the English text, so search finds entries in either language. */
   search_extra?: string;
 }

@@ -34,7 +34,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ path: s
     if (!found) return markdownResponse(key, async () => null);
     if (found.redirectTo) permanentRedirect(`${found.redirectTo}.md`);
     const { event, data } = found;
-    const canonical = lang === 'ar' && event.translated === false ? eventPath({ ...event, lang: undefined }) : eventPath(event);
+    const canonical = lang === 'ar' && (event.translated === false || !!event.en_fields?.length) ? eventPath({ ...event, lang: undefined }) : eventPath(event);
     return markdownResponse(`/${lang}/events/${event.slug || event.id}`, async () => eventMarkdown(event, data, lang), { canonical });
   }
   if (section === 'periods' && slug) {

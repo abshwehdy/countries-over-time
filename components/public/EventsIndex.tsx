@@ -70,7 +70,7 @@ export default function EventsIndex({ data, initialQuery = '' }: { data: Archive
                     <span>
                       <span className="block font-medium text-ink" {...(e.lang === 'ar' && !e.translated ? { lang: 'en', dir: 'ltr' } : {})}>{e.title}</span>
                       {e.lang === 'ar' && !e.translated && <span className="mt-0.5 inline-block rounded-sm bg-tint px-1.5 text-[11.5px] text-ink-mute">{t(lang).untranslated}</span>}
-                      {e.short_description && <span className="mt-0.5 block text-sm text-ink-soft" {...(e.lang === 'ar' && !e.translated ? { lang: 'en', dir: 'ltr' } : {})}>{e.short_description}</span>}
+                      {e.short_description && <span className="mt-0.5 block text-sm text-ink-soft" {...(e.lang === 'ar' && (!e.translated || e.en_fields?.includes('short_description')) ? { lang: 'en', dir: 'ltr' } : {})}>{e.short_description}</span>}
                     </span>
                     {c && (
                       <span className="flex items-start gap-1.5 text-[13px] text-ink-mute sm:justify-end">

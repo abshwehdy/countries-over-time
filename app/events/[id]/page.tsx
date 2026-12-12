@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return {
     title,
     description,
-    // An untranslated entry on the Arabic site repeats the English text, so search engines are sent to the English page.
-    alternates: langAlternates(`/events/${event.slug || event.id}`, lang, lang !== 'ar' || !!event.translated),
+    // An entry on the Arabic site whose text is (still partly) English repeats the English page, so search engines are sent there.
+    alternates: langAlternates(`/events/${event.slug || event.id}`, lang, lang !== 'ar' || (!!event.translated && !event.en_fields?.length)),
     openGraph: { type: 'article', title, description, url: eventPath(event), modifiedTime: event.updated_at, images: shareImage },
     twitter: { card: 'summary_large_image', title, description, images: shareImage.map((i) => i.url) },
   };

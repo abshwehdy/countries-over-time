@@ -191,7 +191,7 @@ export default function Archive({ data }: { data: ArchiveData }) {
               <p className="text-[13px] text-ink-mute">{formatEventDate(featured)}{featured.location && ` · ${featured.location}`}</p>
               <h3 className="mt-1 font-serif text-[30px] font-medium leading-tight" dir={featured.lang === 'ar' && !featured.translated ? 'ltr' : undefined}><a href={eventPath(featured)} className="hover:underline"
                 onClick={(ev) => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); select(featured.id); }}>{featured.title}</a></h3>
-              <p className="mt-2.5 max-w-[68ch] text-[17px] leading-relaxed text-ink-soft">{featured.short_description}</p>
+              <p className="mt-2.5 max-w-[68ch] text-[17px] leading-relaxed text-ink-soft" {...(featured.lang === 'ar' && (!featured.translated || featured.en_fields?.includes('short_description')) ? { lang: 'en', dir: 'ltr' } : {})}>{featured.short_description}</p>
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <a className="btn-primary" href={eventPath(featured)}
                   onClick={(ev) => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); select(featured.id); }}>
