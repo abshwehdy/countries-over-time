@@ -25,7 +25,7 @@ export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
 /* Items prepared for the Arabic site carry lang: 'ar', so their links point to /ar/... */
 export const eventPath = (e: Pick<TimelineEvent, 'id' | 'slug' | 'lang'>) => lp(e.lang, `/events/${e.slug || e.id}`);
 export const periodPath = (p: Pick<Period, 'id' | 'slug' | 'lang'>) => (p.slug ? lp(p.lang, `/periods/${p.slug}`) : null);
-export const personPath = (a: Pick<Actor, 'id' | 'slug' | 'lang'>) => (a.slug ? lp(a.lang, `/people/${a.slug}`) : null);
+export const personPath = (a: Pick<Actor, 'id' | 'slug' | 'lang'>) => (a.slug ? lp(a.lang, `/actors/${a.slug}`) : null);
 
 /* ------------------------------------------------------------------ *
  * Spelling variants of names and places (set in site.config.ts).

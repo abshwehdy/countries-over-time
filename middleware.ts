@@ -4,7 +4,7 @@ import { LANG_HEADER, PATH_HEADER, hasArabic } from './lib/i18n';
 
 const LOCAL = /^(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/;
 /** Pages that have a Markdown version. */
-const MD_PAGES = /^(\/ar)?(\/|\/events|\/(events|periods|people)\/[^/]+)?\/?$/;
+const MD_PAGES = /^(\/ar)?(\/|\/events|\/(events|periods|actors)\/[^/]+)?\/?$/;
 /** True when the client asks for Markdown ahead of HTML (browsers never do). */
 function prefersMarkdown(accept: string | null) {
   if (!accept || !/text\/markdown/i.test(accept)) return false;
@@ -32,6 +32,15 @@ export async function middleware(request: NextRequest) {
     } catch {
       /* invalid NEXT_PUBLIC_SITE_URL: skip */
     }
+  }
+
+  // 1b. Pages for people and organisations moved from /people/x to /actors/x
+  //     (not every actor is a person). Old links, including /ar/ and .md, forward permanently.
+  const moved = /^(\/ar)?\/people(\/[^/]+)$/.exec(request.nextUrl.pathname);
+  if (moved) {
+    const url = request.nextUrl.clone();
+    url.pathname = `${moved[1] ?? ''}/actors${moved[2]}`;
+    return NextResponse.redirect(url, 301);
   }
 
   // 2. Markdown versions for AI tools and other text readers: /events/x.md, or any content

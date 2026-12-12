@@ -185,7 +185,7 @@ Constraints enforce the following: required fields, allowed enum values, http(s)
 ## Search engines and readable addresses
 
 - Event pages live at `/events/<year>-<title>` (e.g. `/events/1951-independence-of-the-united-kingdom-of-libya`); old `/events/<id>` links redirect permanently. Addresses are created automatically and never change when a title is edited, so shared links keep working.
-- Period pages: `/periods/<name>`; people pages: `/people/<name>` (only for people with at least one published event).
+- Period pages: `/periods/<name>`; people and organisations: `/actors/<name>` (only for those with at least one published event; old `/people/<name>` links forward there).
 - Every page has a canonical address, structured data (Article / Event with sources as citations, breadcrumbs, collection pages), a preview image (`public/og.png`) and a sitemap entry.
 - Any other host name (the `*.workers.dev` address, `www.`) is forwarded to `NEXT_PUBLIC_SITE_URL`.
 - Search understands common spelling variants (Gaddafi / Qaddafi / Kadhafi, Tripoli / Tarabulus, …); edit the list in `lib/slug.ts`.

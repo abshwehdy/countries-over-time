@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const description = person.description || (lang === 'ar'
     ? `أحداث من تاريخ ${SITE.country.ar} الحديث ارتبطت بـ${person.name}، مع التواريخ والمصادر.`
     : `Events in ${SITE.country.enPossessive} modern history involving ${person.name}, with dates and sources.`);
-  return { title, description, alternates: langAlternates(`/people/${person.slug}`, lang), openGraph: { title, description, url: personPath(person)!, images: ogImages() }, twitter: { card: 'summary_large_image', images: ['/og.png'] } };
+  return { title, description, alternates: langAlternates(`/actors/${person.slug}`, lang), openGraph: { title, description, url: personPath(person)!, images: ogImages() }, twitter: { card: 'summary_large_image', images: ['/og.png'] } };
 }
 
 export default async function PersonPage({ params }: Params) {
@@ -63,7 +63,7 @@ export default async function PersonPage({ params }: Params) {
             <h2 className="text-sm font-semibold text-ink-soft">{L.pages.alongside}</h2>
             <ul className="mt-3 flex flex-wrap gap-1.5">
               {relatedList.map((r) => (
-                <li key={r.slug}><a href={lp(lang, `/people/${r.slug}`)} className="block rounded-md bg-sand-200 px-2.5 py-1 text-sm text-ink hover:bg-sand-300">{r.name}</a></li>
+                <li key={r.slug}><a href={lp(lang, `/actors/${r.slug}`)} className="block rounded-md bg-sand-200 px-2.5 py-1 text-sm text-ink hover:bg-sand-300">{r.name}</a></li>
               ))}
             </ul>
           </nav>

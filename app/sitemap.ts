@@ -30,12 +30,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: abs('/ar/contributors'), changeFrequency: 'monthly', priority: 0.3, ...both('/contributors', '/ar/contributors') },
     ...periods.filter((p) => periodPath(p)).map((p) => ({ url: abs(periodPath(p)!), changeFrequency: 'monthly' as const, priority: 0.7 })),
     ...events.map((e) => ({ url: abs(eventPath(e)), lastModified: e.updated_at, priority: 0.6 })),
-    ...people.map((p) => ({ url: abs(`/people/${p.slug}`), lastModified: p.updated, priority: 0.5 })),
+    ...people.map((p) => ({ url: abs(`/actors/${p.slug}`), lastModified: p.updated, priority: 0.5 })),
     ...ar.periods.filter((p) => periodPath(p)).map((p) => ({ url: abs(periodPath(p)!), changeFrequency: 'monthly' as const, priority: 0.6 })),
     ...ar.events.filter((e) => e.translated !== false).map((e) => ({
       url: abs(eventPath(e)), lastModified: e.ar?.updated_at ?? e.updated_at, priority: 0.5,
       ...both(eventPath({ ...e, lang: undefined }), eventPath(e)),
     })),
-    ...people.map((p) => ({ url: abs(`/ar/people/${p.slug}`), lastModified: p.updated, priority: 0.4 })),
+    ...people.map((p) => ({ url: abs(`/ar/actors/${p.slug}`), lastModified: p.updated, priority: 0.4 })),
   ];
 }
