@@ -131,22 +131,12 @@ export default async function ContributorsPage() {
       <main className="mx-auto max-w-[1180px] px-4 pb-8 sm:px-6">
         <div className="pt-8"><Breadcrumbs items={[{ name: L.crumbTimeline, href: lp(lang, '/') }, { name: L.footer.aboutUs, href: lp(lang, '/about') }, { name: C.title }]} /></div>
 
-        <section className="flex flex-wrap items-end gap-x-12 gap-y-8 border-b border-line pb-10 pt-5">
-          <div className="min-w-0 flex-[999_1_520px]">
+        <section className="border-b border-line pb-10 pt-5">
+          <div className="min-w-0">
             <p className="eyebrow">{C.eyebrow}</p>
             <h1 className="mt-2 font-serif text-[38px] font-medium leading-[1.08] tracking-tight sm:text-[52px]">{C.title}</h1>
             <p className="mt-4 max-w-[640px] text-[18px] leading-relaxed text-ink-soft">{C.intro}</p>
           </div>
-          {stats.contributors > 0 && (
-            <dl className="grid flex-[1_1_320px] grid-cols-3 rounded-[10px] border border-line">
-              {[[C.statContributors, stats.contributors], [C.statContributions, stats.contributions], [C.statTranslations, stats.translations]].map(([k, v], i) => (
-                <div key={i} className={`px-4 py-4 sm:px-5 ${i < 2 ? 'border-e border-line' : ''}`}>
-                  <dt className="text-[12.5px] text-ink-mute">{k}</dt>
-                  <dd className="mt-1 font-serif text-[30px] font-medium tabular-nums">{v}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
         </section>
 
         {present.length > 1 && (
