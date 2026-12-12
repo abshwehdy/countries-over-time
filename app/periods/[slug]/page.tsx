@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Breadcrumbs from '@/components/public/Breadcrumbs';
 import EventLinkList from '@/components/public/EventLinkList';
 import { SiteFooter, SiteHeader } from '@/components/public/SiteChrome';
@@ -34,6 +34,7 @@ export default async function PeriodPage({ params }: Params) {
   const L = t(lang);
   const found = await getPublicPeriod((await params).slug, lang);
   if (!found) notFound();
+  if (found.redirectTo) permanentRedirect(found.redirectTo);
   const { period, events, data } = found;
   const others = [...data.periods].sort((a, b) => b.start_year - a.start_year);
 

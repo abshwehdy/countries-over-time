@@ -1,6 +1,6 @@
 import { SITE } from '@/site.config';
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import Breadcrumbs from '@/components/public/Breadcrumbs';
 import EventLinkList from '@/components/public/EventLinkList';
 import { SiteFooter, SiteHeader } from '@/components/public/SiteChrome';
@@ -34,6 +34,7 @@ export default async function PersonPage({ params }: Params) {
   const L = t(lang);
   const found = await getPublicPerson((await params).slug, lang);
   if (!found) notFound();
+  if (found.redirectTo) permanentRedirect(found.redirectTo);
   const { person, events, data } = found;
   const spellings = lang === 'ar' ? [] : alternativeSpellings(person.name);
   // others who appear in the same events

@@ -1,7 +1,7 @@
 import { SITE } from '@/site.config';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import EventDetail, { citationFor } from '@/components/public/EventDetail';
 import PrintButton from '@/components/public/PrintButton';
 import PrintMasthead from '@/components/public/PrintMasthead';
@@ -27,6 +27,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function PeriodPrint({ params }: Params) {
   const found = await getPublicPeriod((await params).slug);
   if (!found) notFound();
+  if (found.redirectTo) permanentRedirect(`${found.redirectTo}/print`);
   const { period, data } = found;
   const events = found.events.filter((e) => e.verification_status !== 'placeholder');
   const printed = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
