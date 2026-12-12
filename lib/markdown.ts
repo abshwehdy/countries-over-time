@@ -14,7 +14,7 @@ import { lp, t, type Lang } from './i18n';
  * anything else that reads text rather than a web page. Built from the same data as the
  * pages, so they are always in step with them.
  *
- *   /events/<slug>.md, /periods/<slug>.md, /people/<slug>.md, /events.md, /index.md
+ *   /events/<slug>.md, /periods/<slug>.md, /actors/<slug>.md, /events.md, /index.md
  *   the same under /ar/…  ·  /llms.txt  ·  /llms-full.txt
  */
 

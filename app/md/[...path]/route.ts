@@ -40,7 +40,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ path: s
     if (!found) return markdownResponse(key, async () => null);
     return markdownResponse(key, async () => periodMarkdown(found.period, found.events, lang), { canonical: periodPath(found.period)! });
   }
-  if (section === 'people' && slug) {
+  if (section === 'actors' && slug) {
     const found = await getPublicPerson(slug, lang);
     if (!found) return markdownResponse(key, async () => null);
     return markdownResponse(key, async () => personMarkdown(found.person, found.events, lang), { canonical: personPath(found.person)! });

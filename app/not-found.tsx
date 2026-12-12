@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t(lang).errors.notFoundTitle, robots: { index: false, follow: true } };
 }
 
-const STOP = new Set(['the', 'of', 'and', 'in', 'on', 'to', 'a', 'events', 'event', 'periods', 'people', 'ar', 'md', 'www']);
+const STOP = new Set(['the', 'of', 'and', 'in', 'on', 'to', 'a', 'events', 'event', 'periods', 'people', 'actors', 'ar', 'md', 'www']);
 const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 1 && !STOP.has(w));
 
 /** Up to three published entries whose address shares the most words with the one asked for. */
