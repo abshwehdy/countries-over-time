@@ -5,6 +5,7 @@ import type { ActionState } from '@/app/admin/actions';
 import { bulkDeleteActors, bulkSaveActors } from '@/app/admin/actions';
 import ReferenceEditor from './ReferenceEditor';
 import { personPath } from '@/lib/slug';
+import { useRefreshOnReturn } from './useRefreshOnReturn';
 
 type Actor = { id: string; name: string; description: string | null; name_ar?: string | null; slug?: string | null };
 export type LinkedEvent = { id: string; slug: string | null; title: string; event_date: string; status: string; verification_status: string };
@@ -23,6 +24,7 @@ export default function ActorsManager({ actors, linked, save }: {
 }) {
   const usage = useMemo(() => Object.fromEntries(Object.entries(linked).map(([id, l]) => [id, l.length])) as Record<string, number>, [linked]);
   const [sort, setSort] = useState<Sort>('az');
+  useRefreshOnReturn(); // linked events stay current after editing an event in another tab
   const [open, setOpen] = useState<Set<string>>(new Set());
   const [full, setFull] = useState<Set<string>>(new Set());
   const flip = (set: (f: (s: Set<string>) => Set<string>) => void, id: string) => set((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });

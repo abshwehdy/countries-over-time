@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
+import { useRefreshOnReturn } from './useRefreshOnReturn';
 import type { Category, Period, TimelineEvent } from '@/lib/types';
 import { VERIFICATION } from '@/lib/types';
 import { formatShortDate, formatTimestamp, periodFor } from '@/lib/dates';
@@ -21,6 +22,7 @@ export default function EventsTable({ events, periods, categories, isAdmin }: {
 }) {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
+  const refresh = useRefreshOnReturn(); // fresh data when coming back from an edit tab or changing a filter
   const [verif, setVerif] = useState('');
   const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: 'event_date', dir: -1 });
   const [pending, start] = useTransition();
@@ -79,13 +81,13 @@ export default function EventsTable({ events, periods, categories, isAdmin }: {
     <div className="card overflow-hidden">
       <div className="flex flex-wrap gap-2 border-b border-sand-300 p-3">
         <input className="input max-w-xs" type="search" placeholder="Search title, actor, place, date…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input w-40" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select className="input w-40" value={status} onChange={(e) => { setStatus(e.target.value); refresh(); }}>
           <option value="">All statuses</option>
           <option value="published">Published</option>
           <option value="draft">Draft</option>
           <option value="archived">Archived</option>
         </select>
-        <select className="input w-48" aria-label="Verification" value={verif} onChange={(e) => setVerif(e.target.value)}>
+        <select className="input w-48" aria-label="Verification" value={verif} onChange={(e) => { setVerif(e.target.value); refresh(); }}>
           <option value="">Any verification</option>
           <option value="needs_review">Needs review ({events.filter((e) => e.verification_status === 'needs_review').length})</option>
           <option value="verified">Verified ({events.filter((e) => e.verification_status === 'verified').length})</option>
