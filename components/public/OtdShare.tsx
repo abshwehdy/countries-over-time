@@ -36,10 +36,12 @@ export default function OtdShare({ card, monthNumber }: { card: Omit<OtdCardInpu
     return () => { document.removeEventListener('mousedown', close); document.removeEventListener('keydown', close); };
   }, [open]);
 
-  const make = async (format: 'story' | 'post') => {
-    setBusy(format); setNote(null);
+  // `pick`: for a story, which event it shows (a story has room for one).
+  const make = async (format: 'story' | 'post', pick = 0) => {
+    const key = format === 'story' ? `story-${pick}` : format;
+    setBusy(key); setNote(null);
     try {
-      const input = { ...card, format };
+      const input = { ...card, format, items: format === 'story' ? [card.items[pick]] : card.items };
       const blob = await renderOtdCard(input);
       const file = new File([blob], otdFileName(input, monthNumber), { type: 'image/png' });
       const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
@@ -67,6 +69,22 @@ export default function OtdShare({ card, monthNumber }: { card: Omit<OtdCardInpu
         <span className="block text-xs text-ink-mute">{hint}</span>
       </span>
     </button>
+  );
+  // Several events on this day: one story per event, each listed by year and title.
+  const storyChoices = card.items.length > 1 && (
+    <div role="group" aria-label={L.storyEach} className="pb-1">
+      <p className="flex items-center gap-3 px-3 pb-1 pt-2 text-xs text-ink-mute">
+        <span aria-hidden="true" className="h-6 w-[14px] shrink-0 rounded-[3px] border-2 border-ink-soft" />
+        <span><span className="block text-sm font-medium text-ink">{L.storyEach}</span>{L.storyHint}</span>
+      </p>
+      {card.items.map((it, i) => (
+        <button key={`${it.year}-${i}`} type="button" role="menuitem" onClick={() => make('story', i)} disabled={!!busy}
+          className="flex w-full items-baseline gap-2 rounded-md py-2 pe-3 ps-[2.6rem] text-start hover:bg-tint disabled:opacity-60">
+          <span className="shrink-0 text-sm font-medium tabular-nums text-oxblood"><bdi dir="ltr">{it.year}</bdi></span>
+          <span className="line-clamp-2 min-w-0 text-[13px] leading-snug text-ink">{busy === `story-${i}` ? L.making : it.title}</span>
+        </button>
+      ))}
+    </div>
   );
 
   // ---- Computers and tablets: a panel with the post image, its text, and ways to post it.
@@ -171,9 +189,9 @@ export default function OtdShare({ card, monthNumber }: { card: Omit<OtdCardInpu
     <div ref={box} className="relative shrink-0 print:hidden">
       {roundButton}
       {open && (
-        <div role="menu" aria-label={L.shareImage} className="absolute end-0 top-full z-20 mt-2 w-60 rounded-xl border border-line bg-paper p-1.5 shadow-lg">
+        <div role="menu" aria-label={L.shareImage} className={`absolute end-0 top-full z-20 mt-2 ${card.items.length > 1 ? 'w-72' : 'w-60'} max-w-[calc(100vw-2rem)] rounded-xl border border-line bg-paper p-1.5 shadow-lg`}>
           <p className="px-3 pb-1 pt-1.5 text-[12px] font-medium text-ink-mute">{L.shareImage}</p>
-          {option('story', L.story, L.storyHint, 'h-6 w-[14px]')}
+          {storyChoices || option('story', L.story, L.storyHint, 'h-6 w-[14px]')}
           {option('post', L.post, L.postHint, 'h-5 w-4')}
         </div>
       )}
