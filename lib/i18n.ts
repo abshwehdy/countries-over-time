@@ -123,7 +123,7 @@ const en = {
   otd: {
     title: 'On this day', none: 'No recorded events on this date. Coming up:',
     ago: (n: number) => `${n} years ago`, tomorrow: 'tomorrow', inDays: (n: number) => `in ${n} days`,
-    shareImage: 'Share as an image', story: 'Story', storyHint: 'Instagram, WhatsApp, Facebook', post: 'Post', postHint: 'Instagram, Facebook, X',
+    shareImage: 'Share as an image', story: 'Story', storyHint: 'Instagram, WhatsApp, Facebook', storyEach: 'Story, one event each', post: 'Post', postHint: 'Instagram, Facebook, X',
     making: 'Preparing image…', downloaded: 'Image downloaded', failed: 'Could not create the image. Please try again.',
     shareDay: 'Share this day', shareNative: 'Share…', copyImage: 'Copy image', imageCopied: 'Image copied', download: 'Download image',
     copyText: 'Copy text', textCopied: 'Text copied', postTo: 'Post to', previewAlt: 'Preview of the image',
@@ -260,7 +260,7 @@ const ar: Dict = {
     title: 'في مثل هذا اليوم', none: 'لا أحداث مسجّلة في هذا التاريخ. قريبًا:',
     ago: (n: number) => (n === 1 ? 'قبل سنة' : n === 2 ? 'قبل سنتين' : n % 100 >= 3 && n % 100 <= 10 ? `قبل ${n} سنوات` : `قبل ${n} سنة`),
     tomorrow: 'غدًا', inDays: (n: number) => (n === 2 ? 'بعد يومين' : n % 100 >= 3 && n % 100 <= 10 ? `بعد ${n} أيام` : `بعد ${n} يومًا`),
-    shareImage: 'شارك كصورة', story: 'قصة', storyHint: 'إنستغرام، واتساب، فيسبوك', post: 'منشور', postHint: 'إنستغرام، فيسبوك، إكس',
+    shareImage: 'شارك كصورة', story: 'قصة', storyHint: 'إنستغرام، واتساب، فيسبوك', storyEach: 'قصة، لكل حدث على حدة', post: 'منشور', postHint: 'إنستغرام، فيسبوك، إكس',
     making: 'جارٍ تجهيز الصورة…', downloaded: 'تم تنزيل الصورة', failed: 'تعذّر إنشاء الصورة. يُرجى المحاولة مرة أخرى.',
     shareDay: 'شارك هذا اليوم', shareNative: 'مشاركة…', copyImage: 'نسخ الصورة', imageCopied: 'تم نسخ الصورة', download: 'تنزيل الصورة',
     copyText: 'نسخ النص', textCopied: 'تم نسخ النص', postTo: 'انشر على', previewAlt: 'معاينة الصورة',

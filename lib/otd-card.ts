@@ -20,7 +20,7 @@ export type OtdCardInput = {
   format: 'story' | 'post';
   day: number;
   month: string;        // "December" / "ديسمبر"
-  items: OtdItem[];     // story uses the first; post up to three
+  items: OtdItem[];     // story shows the first (pass the one to share); post up to three
   labels: { eyebrow: string; siteName: string; referenced: string; review: string };
 };
 
@@ -209,7 +209,9 @@ export async function renderOtdCard(input: OtdCardInput): Promise<Blob> {
 }
 
 export function otdFileName(input: Pick<OtdCardInput, 'format' | 'lang' | 'day' | 'items'>, monthNumber: number) {
-  return `${SITE.fileSlug}-${String(monthNumber).padStart(2, '0')}-${String(input.day).padStart(2, '0')}-${input.format}${input.lang === 'ar' ? '-ar' : ''}.png`;
+  // A story shows one event, so its year goes in the name (a day can have several stories).
+  const year = input.format === 'story' && input.items[0] ? `-${input.items[0].year}` : '';
+  return `${SITE.fileSlug}-${String(monthNumber).padStart(2, '0')}-${String(input.day).padStart(2, '0')}-${input.format}${year}${input.lang === 'ar' ? '-ar' : ''}.png`;
 }
 
 /** Caption for the post, in the card's language. */
