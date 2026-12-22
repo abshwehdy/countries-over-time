@@ -119,6 +119,8 @@ The project includes the OpenNext adapter for Cloudflare (`wrangler.jsonc` and `
 
 Every push to the main branch deploys automatically. To test the Cloudflare build on your own computer, run `npm run preview`.
 
+**Page cache.** `worker.ts` sits in front of the Next.js worker and keeps each public page in Cloudflare's cache after it is built, so most visits don't rebuild the page (the Workers Free plan allows only 10 ms of CPU per request). Saved pages are tied to `public.content_version` (migration 0010), which goes up whenever published content changes, so edits appear within about 20 seconds. The admin, signed-in visitors, forms and data downloads are never cached. It needs `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` under the Worker's **Settings → Variables and secrets** (step 4); without them every request is simply built as before. Responses carry an `x-lot-cache: HIT` or `MISS` header.
+
 Public pages are rendered on each request (`dynamic = 'force-dynamic'`), so published changes appear immediately without configuring a Cloudflare cache.
 
 ### Vercel (alternative)
