@@ -16,8 +16,11 @@
  * Never cached: the admin, signed-in visitors (Supabase cookie), anything but GET,
  * responses that set cookies or aren't 200, forms and data downloads.
  *
- * If the Supabase address or key is missing, or the version lookup fails, requests
- * pass straight through to Next.js, as before.
+ * The version comes straight from Supabase when the Worker has NEXT_PUBLIC_SUPABASE_URL
+ * and NEXT_PUBLIC_SUPABASE_ANON_KEY as runtime variables, otherwise from the app's own
+ * /api/content-version. If that fails too, requests pass straight through to Next.js,
+ * as before. The x-lot-cache header says what happened: HIT, MISS, BYPASS (not a
+ * cacheable request, e.g. signed in) or OFF (no content version).
  */
 // @ts-ignore: built by `opennextjs-cloudflare build`
 import handler from './.open-next/worker.js';
@@ -38,22 +41,27 @@ const VERSION_TTL_MS = 20_000;
 let version: { value: string; at: number } | null = null;
 let pending: Promise<string | null> | null = null;
 
-async function contentVersion(env: Env): Promise<string | null> {
+async function contentVersion(req: Request, env: Env, ctx: Ctx): Promise<string | null> {
   if (version && Date.now() - version.at < VERSION_TTL_MS) return version.value;
-  const url = (env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL) as string | undefined;
-  const key = (env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) as string | undefined;
-  if (!url || !key) return null;
   pending ??= (async () => {
     try {
-      const r = await fetch(`${url.replace(/\/$/, '')}/rest/v1/content_version?id=eq.1&select=version`, {
-        headers: { apikey: key, authorization: `Bearer ${key}` },
-      });
-      if (!r.ok) return null;
-      const rows = (await r.json()) as { version: number }[];
-      const v = rows[0]?.version;
-      if (v == null) return null;
-      version = { value: String(v), at: Date.now() };
-      return version.value;
+      let v = '';
+      const url = (env.NEXT_PUBLIC_SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL) as string | undefined;
+      const key = (env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) as string | undefined;
+      if (url && key) {
+        // Straight from Supabase when the Worker has the address and key as runtime variables.
+        const r = await fetch(`${url.replace(/\/$/, '')}/rest/v1/content_version?id=eq.1&select=version`, {
+          headers: { apikey: key, authorization: `Bearer ${key}` },
+        });
+        if (r.ok) v = String(((await r.json()) as { version?: number }[])[0]?.version ?? '');
+      } else {
+        // Otherwise through the app, which has them built in (app/api/content-version).
+        const r: Response = await handler.fetch(new Request(new URL('/api/content-version', req.url)), env, ctx);
+        if (r.ok) v = (await r.text()).trim();
+      }
+      if (!/^\d+$/.test(v)) return null;
+      version = { value: v, at: Date.now() };
+      return v;
     } catch {
       return null;
     } finally {
@@ -88,16 +96,25 @@ function cacheKey(req: Request, v: string) {
   return new Request(`https://page-cache.invalid/${v}/${today()}/${variant}/${url.host}${url.pathname}${url.search}`);
 }
 
+/** Builds the page as before; `why` says in a header why it didn't come from the cache. */
+async function pass(req: Request, env: Env, ctx: Ctx, why: string): Promise<Response> {
+  const res: Response = await handler.fetch(req, env, ctx);
+  if (!why) return res;
+  const out = new Response(res.body, res);
+  out.headers.set('x-lot-cache', why);
+  return out;
+}
+
 export default {
   async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
     const url = new URL(req.url);
     const cookie = req.headers.get('cookie') ?? '';
     const cacheable = req.method === 'GET' && !SKIP.test(url.pathname) && !/(?:^|;\s*)sb-/.test(cookie)
       && typeof caches !== 'undefined';
-    if (!cacheable) return handler.fetch(req, env, ctx);
+    if (!cacheable) return pass(req, env, ctx, req.method !== 'GET' ? '' : /(?:^|;\s*)sb-/.test(cookie) ? 'BYPASS signed-in' : 'BYPASS');
 
-    const v = await contentVersion(env);
-    if (!v) return handler.fetch(req, env, ctx);
+    const v = await contentVersion(req, env, ctx);
+    if (!v) return pass(req, env, ctx, 'OFF no-version');
 
     const key = cacheKey(req, v);
     const cache = (caches as unknown as { default: Cache }).default;
