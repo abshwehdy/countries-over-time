@@ -60,6 +60,62 @@ export async function fetchReference(sb: SupabaseClient) {
 /** Everything a public visitor may see. RLS guarantees only published events are returned. */
 export const getArchiveData = cache(async (): Promise<ArchiveData> => {
   if (!isSupabaseConfigured()) return getDemoData();
+  return sharedArchive(loadArchive);
+});
+
+/*
+ * The archive is downloaded from Supabase once per content change, not once per page.
+ *
+ * Every page needs the whole archive (about 0.8 MB with sources, people and translations),
+ * and downloading it for each page build used several GB of Supabase egress a day. The copy
+ * is kept in this Worker instance's memory and in Cloudflare's cache (shared by the Worker
+ * instances in one location), keyed by public.content_version (migration 0010), which goes
+ * up on every change to published content. So a change still shows within ~20 seconds.
+ * Without the cache (e.g. `npm run dev`) or the version table, it simply downloads as before.
+ */
+const VERSION_TTL_MS = 20_000;
+let versionMemo: { value: string; at: number } | null = null;
+let archiveMemo: { version: string; data: ArchiveData } | null = null;
+
+async function contentVersion(): Promise<string | null> {
+  if (versionMemo && Date.now() - versionMemo.at < VERSION_TTL_MS) return versionMemo.value;
+  const { data, error } = await createSupabasePublic().from('content_version').select('version').eq('id', 1).maybeSingle();
+  if (error || data?.version == null) return null;
+  versionMemo = { value: String(data.version), at: Date.now() };
+  return versionMemo.value;
+}
+
+async function sharedArchive(load: () => Promise<ArchiveData>): Promise<ArchiveData> {
+  let version: string | null = null;
+  try { version = await contentVersion(); } catch { /* no version table: download */ }
+  if (!version) return load();
+  if (archiveMemo?.version === version) return archiveMemo.data;
+
+  const store = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+  const key = `https://archive-cache.invalid/v1/${version}`;
+  if (store) {
+    try {
+      const hit = await store.match(key);
+      if (hit) {
+        const data = (await hit.json()) as ArchiveData;
+        archiveMemo = { version, data };
+        return data;
+      }
+    } catch { /* cache unavailable: download */ }
+  }
+  const data = await load();
+  archiveMemo = { version, data };
+  if (store) {
+    try {
+      await store.put(key, new Response(JSON.stringify(data), {
+        headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=604800' },
+      }));
+    } catch { /* not kept this time */ }
+  }
+  return data;
+}
+
+async function loadArchive(): Promise<ArchiveData> {
   const sb = createSupabasePublic();
   const published = (sel: string) => sb.from('events').select(sel).eq('status', 'published').order('event_date', { ascending: false });
   let [{ periods, categories }, ev, tr]: [Awaited<ReturnType<typeof fetchReference>>, { data: any[] | null; error: any }, { data: any[] | null; error: any }] = await Promise.all([
@@ -75,7 +131,7 @@ export const getArchiveData = cache(async (): Promise<ArchiveData> => {
   const ar = new Map<string, EventTranslation>((tr.error ? [] : tr.data ?? []).map((r: any) => [r.event_id, r]));
   const events = (ev.data ?? []).map((row: any) => ({ ...normaliseEvent(row), ar: ar.get(row.id) ?? null }));
   return { events: sortChronological(events), periods, categories, source: 'supabase' };
-});
+}
 
 /**
  * The archive as shown on the Arabic site. Entries with a published Arabic translation show
