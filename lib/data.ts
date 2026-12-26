@@ -77,41 +77,74 @@ const VERSION_TTL_MS = 20_000;
 let versionMemo: { value: string; at: number } | null = null;
 let archiveMemo: { version: string; data: ArchiveData } | null = null;
 
+/**
+ * The content version, or null when the version table doesn't exist (migration 0010 not
+ * run: then the archive is simply downloaded each time). Throws when Supabase can't be
+ * reached or refuses (e.g. over quota), so the last good copy can be served instead.
+ */
 async function contentVersion(): Promise<string | null> {
   if (versionMemo && Date.now() - versionMemo.at < VERSION_TTL_MS) return versionMemo.value;
   const { data, error } = await createSupabasePublic().from('content_version').select('version').eq('id', 1).maybeSingle();
-  if (error || data?.version == null) return null;
+  if (error) {
+    if (error.code === 'PGRST205' || error.code === '42P01') return null;
+    throw dbError(error, 'the content version');
+  }
+  if (data?.version == null) return null;
   versionMemo = { value: String(data.version), at: Date.now() };
   return versionMemo.value;
 }
 
-async function sharedArchive(load: () => Promise<ArchiveData>): Promise<ArchiveData> {
-  let version: string | null = null;
-  try { version = await contentVersion(); } catch { /* no version table: download */ }
-  if (!version) return load();
-  if (archiveMemo?.version === version) return archiveMemo.data;
+const cacheStore = () => (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+const ARCHIVE_KEY = (v: string) => `https://archive-cache.invalid/v1/${v}`;
+/** The last archive downloaded successfully, whatever its version: shown while Supabase is unavailable. */
+const LAST_GOOD_KEY = 'https://archive-cache.invalid/v1/last-good';
 
-  const store = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
-  const key = `https://archive-cache.invalid/v1/${version}`;
-  if (store) {
-    try {
-      const hit = await store.match(key);
-      if (hit) {
-        const data = (await hit.json()) as ArchiveData;
-        archiveMemo = { version, data };
-        return data;
-      }
-    } catch { /* cache unavailable: download */ }
+async function cachedJson(key: string): Promise<ArchiveData | null> {
+  const store = cacheStore();
+  if (!store) return null;
+  try {
+    const hit = await store.match(key);
+    return hit ? ((await hit.json()) as ArchiveData) : null;
+  } catch { return null; }
+}
+
+async function keep(key: string, body: string, seconds: number) {
+  try {
+    await cacheStore()?.put(key, new Response(body, {
+      headers: { 'content-type': 'application/json', 'cache-control': `public, max-age=${seconds}` },
+    }));
+  } catch { /* not kept this time */ }
+}
+
+/**
+ * When Supabase is down or refusing requests (as when the Free plan's quota ran out), the
+ * site keeps showing the last archive it downloaded (from this Worker instance's memory,
+ * or from Cloudflare's cache for up to 30 days) instead of an error page. Edits made in
+ * that time appear once Supabase answers again.
+ */
+async function lastGood(err: unknown): Promise<ArchiveData> {
+  if (archiveMemo) return archiveMemo.data;
+  const data = await cachedJson(LAST_GOOD_KEY);
+  if (data) { archiveMemo = { version: 'last-good', data }; return data; }
+  throw err;
+}
+
+async function sharedArchive(load: () => Promise<ArchiveData>): Promise<ArchiveData> {
+  let version: string | null;
+  try { version = await contentVersion(); } catch (err) { return lastGood(err); }
+  if (version && archiveMemo?.version === version) return archiveMemo.data;
+  if (version) {
+    const hit = await cachedJson(ARCHIVE_KEY(version));
+    if (hit) { archiveMemo = { version, data: hit }; return hit; }
   }
-  const data = await load();
-  archiveMemo = { version, data };
-  if (store) {
-    try {
-      await store.put(key, new Response(JSON.stringify(data), {
-        headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=604800' },
-      }));
-    } catch { /* not kept this time */ }
-  }
+  let data: ArchiveData;
+  try { data = await load(); } catch (err) { return lastGood(err); }
+  archiveMemo = { version: version ?? 'unversioned', data };
+  const body = JSON.stringify(data);
+  await Promise.all([
+    version ? keep(ARCHIVE_KEY(version), body, 7 * 24 * 3600) : null,
+    keep(LAST_GOOD_KEY, body, 30 * 24 * 3600),
+  ]);
   return data;
 }
 
